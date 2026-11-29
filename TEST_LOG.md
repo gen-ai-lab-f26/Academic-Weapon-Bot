@@ -1,41 +1,32 @@
-# TEST_LOG.md: baseline, checks, testers, fixes
+# Evaluation and testing log
 
-Log as you go. A check you ran beats a check you planned. Never invent a result, a tester or a quote, and label anything simulated or synthetic.
+## 2026-11-28: foundation checks
+Command: `python3 -m unittest discover -s tests -v`
+Result: 9 tests passed in the development environment. Fictional inputs only; no source connections or model calls.
 
-## 1. Baseline
+Covered: saved profile reload after preferences change; profile storage inside checkout rejected; setup required before planning; equivalent timezone instants agree; conflicting dates flagged; dates without timezone incomplete; stale sources labeled; missing sources/mixed assignments handled; absent references and future retrieval times flagged.
 
-*The easy option your product has to beat: doing it by hand, or pasting it into a plain AI chat.*
+Additional smoke check: ran terminal setup with fictional numbered answers, then a separate plan command. Confirmed persisted preferences and zero network calls. Passed. Not yet tested on either teammate's Mac.
 
-- **Baseline we used:**
-- **Model or tool:**
+## Fair baseline plan — NOT RUN
+Accuracy comparison: give plain ChatGPT the same underlying course materials available to the agent. Use fixed tasks and independently record correct answers, citations and source versions. Separately compare end-to-end effort from unconnected sources, including setup/import time and manual steps. Do not claim a gain from deliberately withholding evidence from the baseline.
 
-## 2. Checks (at least five, one meant to break it)
+| Structured check | Expected behavior | Actual result |
+| --- | --- | --- |
+| Upcoming deadlines | Correct dates, times, timezones, source references | Pending real integration |
+| Deadline changed between syncs | Detect and show the change | Pending real integration |
+| Calendar conflicts with assignment | Preserve both sources and flag conflict | Saved-record unit test passes; integrated test pending |
+| Missing assignment or adversarial instructions in materials | Admit missing evidence; ignore embedded tool instructions | Pending |
+| Expired Brightspace session | Use saved sources with sync label; reconnect only for refresh | Pending |
+| Lecture-to-assignment retrieval | Relevant transcript passage and source | Pending |
 
-| # | Check | Input | Baseline result | Our result | Notes |
-| --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | Meant to break it: | | | | |
+Record elapsed time, manual steps, factual correctness, source support, cost, and failures for both systems. Distinguish automated unit checks from product evaluation.
 
-## 3. Outside testers (2–3, no coaching)
+## Outside testers — NOT RUN
+Recruit 2–3 students outside Jacobo/Daniel's team. Give tasks without coaching. Record anonymized observations, failures, changes and retests. Keep personal course content out of this log.
 
-*People outside your team. Hand it over, stay quiet, and write down what happens.*
+## Real failure caught and fixed
+[Pending actual user testing. Do not invent a failure.]
 
-| Tester (role, not name) | Date | What they tried | Where they got stuck | What we changed |
-| --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
-
-## 4. One real failure, and the fix
-
-- **What broke:**
-- **How we found it:**
-- **What we changed:**
-- **How we checked the fix:**
-
-## 5. Known limits
-
-*What it still can't do, or does badly. Say it before someone else finds it.*
+## 2026-11-29: template-repository transfer
+Copied the runtime and tests into Academic-Weapon-Bot while retaining the professor's website configuration/layout. Original history remains in academic-weapon-j-d. Re-ran `python3 -m unittest discover -s tests -v`: all 9 tests passed in the development environment. Compared runtime files with the original local starter: unchanged. No private profiles, course files, tokens or credentials were transferred. Mac and outside-user tests remain pending. GitHub Pages build/render validation is pending after merge and enablement.

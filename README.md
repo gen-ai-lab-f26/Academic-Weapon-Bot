@@ -1,65 +1,65 @@
-# [Product name]
+# Academic Weapon Bot
 
-> **One line:** [Who is it for, and what job does it do for them?]
+Academic assistant by Jacobo and Daniel. Goal: connect course sources once, track deadlines, and answer from course materials with clear evidence.
 
-- **Team:** [Names]
-- **Product Page:** `https://gen-ai-lab-f26.github.io/[your-repo]/`
-- **Live app or demo:** [Link, if you have one]
+## What works today
+- Three short onboarding questions in the terminal.
+- Persistent student profile stored outside the code repository.
+- A workflow planner that reads that profile for every request.
+- Deadline comparison for saved, normalized source records.
 
-## Start here
+This is a foundation, not a connected AI assistant yet. Brightspace, Granola, calendar access, web search, an AI model and a dashboard are pending. No paid services are used.
 
-1. **Turn on your Product Page:** Settings → Pages → Deploy from a branch → main → /docs → Save. About a minute later it's live at the address above.
-2. **Add your teammates:** Settings → Collaborators and teams → Add people, with the Write role.
-3. **Start [`INTENT.md`](./INTENT.md) during Week 5 (November 24):** who it's for, their workflow today, and your riskiest assumption.
-4. **Build the smallest version that runs on a real case,** and start testing it early.
-5. **Log your checks and testers in [`TEST_LOG.md`](./TEST_LOG.md) as you go,** not the night before.
-6. **Keep your Product Page current** in [`docs/index.md`](./docs/index.md). It's plain text: replace everything in [brackets].
+## Run on your Mac
+You need Python 3.10 or newer. First check `python3 --version`. If unavailable or older, stop and ask for setup help.
 
-## Make your commits count
-
-Everyone on the team commits to this repo on at least two different days every week. It's part of your own grade. Git only knows a commit is yours if it knows who you are, so run this once in your cube or on your laptop, with your own name and the email on your GitHub account:
+Clone this repository using your GitHub client, or in Terminal:
 
 ```bash
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
+git clone https://github.com/gen-ai-lab-f26/Academic-Weapon-Bot.git
+cd Academic-Weapon-Bot
 ```
 
-If GitHub keeps your email private, use the noreply address it shows under Settings → Emails. Commits you make on GitHub's website count automatically.
-
-## The easiest way to edit
-
-You don't need to install anything. On GitHub, open a file, press the pencil to edit it, then press **Commit changes**. Your Product Page updates about a minute later.
-
-To add your screenshot, open the `docs` folder, choose **Add file → Upload files**, and upload a picture named `demo.png`. It replaces the placeholder.
-
-## Let your agent help
-
-Clone this repo into your cube or onto your laptop, start your agent (Pi, Claude Code or Codex) inside the folder, and try:
-
-- "Read INTENT.md and TEST_LOG.md, then fill in docs/index.md. Don't make anything up: leave a [bracket] wherever we don't have the answer yet."
-- "Show me what changed, write a short commit message that says why, then commit and push."
-
-## What's in this repo
-
-| File | What it's for | Hand in? |
-| --- | --- | --- |
-| [`docs/index.md`](./docs/index.md) | Your public Product Page: pitch, demo, evidence | Its link |
-| [`INTENT.md`](./INTENT.md) | Your one-page product brief | Yes |
-| [`TEST_LOG.md`](./TEST_LOG.md) | Baseline, five checks, testers, fixes | Yes |
-| [`AGENTS.md`](./AGENTS.md) | The rules your agent reads first | |
-| [`.env.example`](./.env.example) | Where API keys go. Your real `.env` stays off GitHub. | |
-
-The [Final Project brief](https://www.icerynk.com/c/fa26-tech-ub-41-7w2-001/content/final-project-ai-product-and-demo) in Icerynk has the rubric and the submission box.
-
-## Working from your cube or laptop
+Then:
 
 ```bash
-git clone https://github.com/gen-ai-lab-f26/<your-repo>.git
-cd <your-repo>
+python3 -m academic_assistant setup
+python3 -m academic_assistant profile
+python3 -m academic_assistant plan "What assignments are due next week?"
+python3 -m unittest discover -s tests -v
 ```
 
-Pull before you start (`git pull`), commit when something works, and push when you're done (`git push`). Pushing from your cube asks for your GitHub username and a password: use a personal access token (GitHub → Settings → Developer settings → Personal access tokens), never your GitHub password. Treat the token like a password and keep it out of the repo.
+The plan command shows the proposed workflow; it does not answer course questions or contact any source. Repeat setup to change preferences. No dependencies need installing.
 
-## Running it
+On macOS the profile is stored under `~/Library/Application Support/AcademicWeapon/profile.json`. Other systems use `~/.local/share/academic-weapon/`. An optional ACADEMIC_ASSISTANT_DATA_DIR shell variable overrides this location; paths inside a Git checkout are rejected. Do not copy real profiles into the repo.
 
-[Ask your agent to write the exact install and run commands here and in `AGENTS.md`.]
+## Understand the files
+| File | Purpose |
+| --- | --- |
+| INTENT.md | Product scope, user and honest claims |
+| docs/WORKFLOW.md | Tools, review steps and data boundaries |
+| academic_assistant/profile.py | Saves and loads each student's preferences |
+| academic_assistant/workflow.py | Plans a request and compares deadline evidence |
+| tests/test_foundation.py | Checks the foundation using fictional data |
+| TEST_LOG.md | Automated results and future user-test records |
+| AGENTS.md | Instructions for Codex and Claude Code |
+| docs/index.md | Draft product page |
+
+## Working together
+Each teammate clones the same repository to their Mac. Each uses their own branch, local data and login credentials. Pull the latest main before starting; open a pull request when a small change is ready. Review and merge it, then pull main again. A branch is a separate workspace for code changes; a pull request is the review page for combining them.
+
+Before creating your own commits, configure your identity in this repository:
+
+```bash
+git config user.name "Your Name"
+git config user.email "YOUR_VERIFIED_GITHUB_EMAIL"
+```
+
+Use your own name and verified GitHub email, not your partner's. The course requires meaningful commits on two different days in each build week (Nov 24–30 and Dec 1–7). Automated uploads should not be treated as proof of both teammates' contributions.
+
+## Class setup and product page
+This is the active, public, template-based class repository. The starter code and completed documentation were transferred from [the original repository](https://github.com/gen-ai-lab-f26/academic-weapon-j-d), which retains the original commits. This transfer copies file contents; it does not recreate the old commit history here. Use this new repository for ongoing work and update any class submission links.
+
+After merging the transfer, enable the Product Page: Settings → Pages → Deploy from a branch → main → /docs → Save. Expected address: https://gen-ai-lab-f26.github.io/Academic-Weapon-Bot/ (not claimed live until verified). This is a description of the product, separate from the future local dashboard.
+
+Template website configuration and layout are retained. The template demo image remains a placeholder and is not displayed as our product. Do not commit personal course files or keys. Each teammate needs repository access and their own correctly attributed meaningful commits on two days per build week.

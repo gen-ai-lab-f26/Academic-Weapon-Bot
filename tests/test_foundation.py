@@ -1,0 +1,59 @@
+import os
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from unittest.mock import patch
+from academic_assistant.profile import USES, GOALS, STYLES, save_profile, load_profile
+from academic_assistant.workflow import plan_request, verify_deadline
+
+class FoundationTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.env = patch.dict(os.environ, {'ACADEMIC_ASSISTANT_DATA_DIR': self.temp.name})
+        self.env.start()
+        self.now = datetime(2026, 11, 28, tzinfo=timezone.utc)
+    def tearDown(self):
+        self.env.stop()
+        self.temp.cleanup()
+    def record(self, **changes):
+        value = dict(assignment_id='fictional-exam', source_id='assignment-page',
+                     source_location='fixture://course/assignment', due_at='2026-12-08T17:00:00-05:00',
+                     retrieved_at='2026-11-27T12:00:00Z')
+        value.update(changes)
+        return value
+    def test_profile_persists_and_reloads_changed_priorities(self):
+        save_profile([USES[0]], [GOALS[0]], STYLES[0])
+        self.assertEqual(load_profile()['main_uses'], [USES[0]])
+        save_profile([USES[1]], [GOALS[1]], STYLES[1])
+        self.assertEqual(plan_request('Study plan')['profile']['main_uses'], [USES[1]])
+        self.assertEqual(plan_request('Study plan')['network_calls'], 0)
+    def test_real_profile_cannot_be_saved_inside_repository(self):
+        with patch.dict(os.environ, {'ACADEMIC_ASSISTANT_DATA_DIR': str(Path(__file__).resolve().parents[1] / 'local_data')}):
+            with self.assertRaises(ValueError):
+                save_profile([USES[0]], [GOALS[0]], STYLES[0])
+    def test_missing_profile_requires_setup(self):
+        with self.assertRaises(ValueError):
+            plan_request('What is due?')
+    def test_equivalent_timezone_instants_agree(self):
+        result=verify_deadline([self.record(), self.record(source_id='calendar', due_at='2026-12-08T22:00:00Z')], self.now)
+        self.assertEqual(result['status'], 'agreement')
+        self.assertFalse(result['checked_live'])
+    def test_conflicting_dates_are_not_silently_resolved(self):
+        result=verify_deadline([self.record(), self.record(source_id='calendar', due_at='2026-12-07T22:00:00Z')], self.now)
+        self.assertEqual(result['status'], 'conflict')
+    def test_date_without_timezone_is_incomplete(self):
+        self.assertEqual(verify_deadline([self.record(due_at='2026-12-08')], self.now)['status'], 'incomplete')
+    def test_stale_sources_are_labeled(self):
+        result=verify_deadline([self.record(retrieved_at='2026-11-01T12:00:00Z')], self.now)
+        self.assertEqual(result['sources'][0]['freshness'], 'stale')
+    def test_missing_sources_and_mixed_assignments(self):
+        self.assertEqual(verify_deadline([], self.now)['status'], 'missing')
+        with self.assertRaises(ValueError):
+            verify_deadline([self.record(), self.record(assignment_id='other-exam')], self.now)
+    def test_invalid_or_unreferenced_source_is_flagged(self):
+        self.assertEqual(verify_deadline([self.record(source_location='')], self.now)['status'], 'incomplete')
+        self.assertEqual(verify_deadline([self.record(retrieved_at='2026-12-01T12:00:00Z')], self.now)['status'], 'incomplete')
+
+if __name__ == '__main__':
+    unittest.main()

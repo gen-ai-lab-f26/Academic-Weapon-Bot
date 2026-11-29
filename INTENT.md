@@ -1,50 +1,32 @@
 # INTENT.md: one-page product brief
 
-Keep it to one page. Write it first, then update it when testing changes your mind.
-
-**Product:** [Name] · **Team:** [Names] · **Product Page:** [Link]
+**Product:** Academic Weapon Bot · **Team:** Jacobo and Daniel
 
 ## 1. Who is it for?
+Initial users: Jacobo and Daniel, NYU students juggling course materials, deadlines and lecture notes. Reach 2–3 additional NYU students for outside testing before December 8; recruitment pending.
 
-*A real person or group you can put the prototype in front of before December 8. Not "students" or "busy professionals."*
+## 2. Their workflow today, and with the product
+Today: check Brightspace, Granola and calendars separately, then repeatedly provide materials to an AI chat. Intended workflow: connect sources, import locally, save a short profile, then ask questions or review upcoming work with source-linked answers. Current foundation only supports terminal setup, saved profiles and deadline-record comparison.
 
-- **The person:**
-- **How you'll reach them to test:**
+## 3. Core claim
+Reduce manual steps and time to find course information while matching or improving deadline accuracy and source support versus a fair plain-chat baseline. Not demonstrated yet.
 
-## 2. Their workflow today, and with your product
-
-- **Today (before):**
-- **With your product (after):**
-
-## 3. Your core claim
-
-*One sentence a tester could prove wrong.*
-
-## 4. Why not just use a plain AI chat?
-
-*What your product does that pasting the problem into ChatGPT, Claude or Gemini does not.*
+## 4. Why not plain AI chat?
+Planned source sync, persistent preferences, change tracking and explicit deadline comparisons reduce repeated uploading and checking. Connections, evidence search and AI answers remain pending.
 
 ## 5. Where a person checks the AI
-
-*The step where a person reviews or approves before anything is sent, spent, saved or published.*
+Student resolves ambiguous source conflicts and signs in when a refresh requires it. Saved evidence remains usable offline with last-sync labels. Sources are not reconnected for every chat. No autonomous submissions or calendar/grade changes. Answer-review logic must flag unsupported claims; it cannot guarantee zero hallucinations.
 
 ## 6. What one run costs
+No paid calls in the current skeleton. Integrated cost per run: [not measured]. Budget: no additional API spending without approval. No cloud model or local model selected yet.
 
-*Run it ten times and divide. In your cube, compare the "On me" credit before and after.*
+## 7. First 50 users
+Proposed: NYU classmates and student groups after successful outside testing. Distribution and support plan: [untested].
 
-- **Cost per run:** `$`
-- **How you measured it:**
-
-## 7. Your first 50 users
-
-*Where they are, and how you'd reach them.*
-
-## 8. Not building (yet)
-
--
--
--
+## 8. Not building yet
+Scheduled refresh prompts, exam notifications and external research tools are deferred. Next priorities are source-access feasibility, graphical onboarding, course search, verified answers and calendar/Granola connections. No finished chat agent or dashboard exists yet.
 
 ## 9. Riskiest assumption
+NYU Brightspace access can support a reliable initial import and practical refresh without frequent manual uploads or sign-ins. Test one AI Lab course before expanding scope.
 
-*The one thing that sinks the product if it's wrong. Test it first.*
+Personalization: three setup questions cover main uses, semester goals and study schedule preferences; course priorities follow import. Store answers locally, reload for every request and let users edit them.
