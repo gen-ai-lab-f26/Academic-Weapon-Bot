@@ -1,0 +1,2 @@
+# Optional dependency for the local Brightspace connection test only.
+playwright>=1.50,<2
