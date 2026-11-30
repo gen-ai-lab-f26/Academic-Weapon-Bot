@@ -3,16 +3,40 @@
 **Product:** Academic Weapon Bot · **Team:** Jacobo and Daniel
 
 ## 1. Who is it for?
-Initial users: Jacobo and Daniel, NYU students juggling course materials, deadlines and lecture notes. Reach 2–3 additional NYU students for outside testing before December 8; recruitment pending.
+
+**User:** Daniel, an NYU Stern senior taking 6 courses. Outside testing: 2-3
+additional NYU students before December 8; recruitment pending.
 
 ## 2. Their workflow today, and with the product
-Today: check Brightspace, Granola and calendars separately, then repeatedly provide materials to an AI chat. Intended workflow: connect sources, import locally, save a short profile, then ask questions or review upcoming work with source-linked answers. Current foundation only supports terminal setup, saved profiles and deadline-record comparison.
+
+**Today:** To see what is due, Daniel opens Brightspace, enters each course and
+opens its Assignments tab: ~30 seconds per course, 6 courses, about twice a day
+(~6 minutes/day, ~40 minutes/week). Brightspace's calendar shows posted due dates
+across courses, but only what professors enter into Brightspace, not what they
+say in lecture about requirements, changes or difficulty. Several deadlines this
+semester caught him off guard, and heavy assignments got crammed because he
+underestimated them.
+
+**With the product:** One page lists every upcoming assignment across all 6
+courses. After each class, a fixed prompt asks his Granola lecture notes what was
+said about assignments; those comments are attached to the matching assignment
+with the professor's words quoted as evidence. Each assignment gets a
+light/medium/heavy effort label with a one-line reason, so he can start heavy
+work early.
+
+Current foundation only supports terminal setup, saved profiles and
+deadline-record comparison.
 
 ## 3. Core claim
 Reduce manual steps and time to find course information while matching or improving deadline accuracy and source support versus a fair plain-chat baseline. Not demonstrated yet.
 
 ## 4. Why not plain AI chat?
-Planned source sync, persistent preferences, change tracking and explicit deadline comparisons reduce repeated uploading and checking. Connections, evidence search and AI answers remain pending.
+
+ChatGPT does not see Brightspace or his lecture notes, so he would have to paste
+context every time, and it can state dates confidently without evidence. Here,
+code pulls and compares the dates, the AI only extracts lecture comments and
+labels effort, and every claim links to its source. Connections, evidence search
+and AI answers remain pending.
 
 ## 5. Where a person checks the AI
 Student resolves ambiguous source conflicts and signs in when a refresh requires it. Saved evidence remains usable offline with last-sync labels. Sources are not reconnected for every chat. No autonomous submissions or calendar/grade changes. Answer-review logic must flag unsupported claims; it cannot guarantee zero hallucinations.
