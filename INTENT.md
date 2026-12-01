@@ -9,20 +9,20 @@ additional NYU students before December 8; recruitment pending.
 
 ## 2. Their workflow today, and with the product
 
-**Today:** To see what is due, Daniel opens Brightspace, enters each course and
-opens its Assignments tab: ~30 seconds per course, 6 courses, about twice a day
-(~6 minutes/day, ~40 minutes/week). Brightspace's calendar shows posted due dates
+**Today (Daniel's self-reported estimate, not a timed baseline):** To see what is
+due, Daniel opens Brightspace, enters each course and opens its Assignments tab:
+~30 seconds per course, 6 courses, about twice a day (~6 minutes/day, ~40 minutes/week). Brightspace's calendar shows posted due dates
 across courses, but only what professors enter into Brightspace, not what they
 say in lecture about requirements, changes or difficulty. Several deadlines this
 semester caught him off guard, and heavy assignments got crammed because he
 underestimated them.
 
-**With the product:** One page lists every upcoming assignment across all 6
+**With the product (planned):** One page would list every upcoming assignment across all 6
 courses. After each class, a fixed prompt asks his Granola lecture notes what was
 said about assignments; those comments are attached to the matching assignment
-with the professor's words quoted as evidence. Each assignment gets a
-light/medium/heavy effort label with a one-line reason, so he can start heavy
-work early.
+with the professor's words quoted as evidence. Each assignment would receive a suggested
+light/medium/heavy effort label with an evidence-based reason, editable by the
+student; this feature proposal has not been implemented or validated.
 
 Current foundation only supports terminal setup, saved profiles and
 deadline-record comparison.
@@ -32,11 +32,12 @@ Reduce manual steps and time to find course information while matching or improv
 
 ## 4. Why not plain AI chat?
 
-ChatGPT does not see Brightspace or his lecture notes, so he would have to paste
-context every time, and it can state dates confidently without evidence. Here,
-code pulls and compares the dates, the AI only extracts lecture comments and
-labels effort, and every claim links to its source. Connections, evidence search
-and AI answers remain pending.
+A plain AI chat without connected course sources requires manually supplying
+context. Some AI products already support connected notes, so our claim is the
+combined course workflow: planned source retrieval, coded date comparisons,
+lecture-to-assignment linking, editable effort suggestions and source references.
+The current checker compares saved records only. Connections, evidence search
+and AI answers remain pending; any advantage must be measured against a fair baseline.
 
 ## 5. Where a person checks the AI
 Student resolves ambiguous source conflicts and signs in when a refresh requires it. Saved evidence remains usable offline with last-sync labels. Sources are not reconnected for every chat. No autonomous submissions or calendar/grade changes. Answer-review logic must flag unsupported claims; it cannot guarantee zero hallucinations.
