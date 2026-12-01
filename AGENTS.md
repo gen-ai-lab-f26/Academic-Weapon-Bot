@@ -4,7 +4,7 @@ Your agent reads this file first. Keep it short and current.
 
 ## Project
 
-- **What this builds:** A local academic assistant that remembers student priorities and checks course evidence. Current version: terminal onboarding and saved-deadline comparison; integrations and dashboard are pending.
+- **What this builds:** A local academic assistant that remembers student priorities and checks course evidence. Current version: local browser/Terminal onboarding, saved-deadline comparison and workflow preview. Source integrations and AI answers are pending.
 - **Who it's for:** see `INTENT.md`
 - **Stack:** Python 3.10+ standard library; no paid API calls
 - **Product Page:** `docs/index.md`, plain Markdown that GitHub Pages turns into the team's public page. Fill it only with facts from `INTENT.md` and `TEST_LOG.md`, and leave a [bracket] where the team has no answer yet.
@@ -12,7 +12,7 @@ Your agent reads this file first. Keep it short and current.
 ## Commands
 
 - **Install:** No packages required. Check `python3 --version` (3.10+).
-- **Run:** `python3 -m academic_assistant setup`
+- **Run:** `python3 -m academic_assistant.web` (dashboard) or `python3 -m academic_assistant setup` (Terminal)
 - **Check:** `python3 -m unittest discover -s tests -v`
 
 ## Rules

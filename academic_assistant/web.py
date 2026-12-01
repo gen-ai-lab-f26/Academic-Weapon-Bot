@@ -1,0 +1,156 @@
+"""Loopback-only dashboard for the existing local foundation. No AI/network calls."""
+import argparse
+import hmac
+import json
+import re
+import secrets
+import threading
+import webbrowser
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+from .profile import USES, GOALS, STYLES, data_directory, load_profile, save_profile
+from .workflow import TOOLS, plan_request, verify_deadline
+
+STATIC = Path(__file__).parent / "static"
+
+def saved_courses():
+    root = data_directory()
+    courses = root / "brightspace" / "courses"
+    if root not in courses.resolve().parents:
+        raise ValueError("Invalid course storage location")
+    result = []
+    for path in sorted(courses.glob("*/homepage.json")):
+        if not path.parent.name.isdigit() or root not in path.resolve().parents or path.stat().st_size > 4000000:
+            continue
+        try:
+            record = json.loads(path.read_text())
+            if not isinstance(record, dict):
+                continue
+            result.append({"course_id": path.parent.name, "title": str(record.get("page_title", "Saved course"))[:200],
+                           "retrieved_at": record.get("retrieved_at"), "coverage": record.get("coverage", "unknown"),
+                           "text_truncated": bool(record.get("text_truncated")),
+                           "source_url": "https://brightspace.nyu.edu/d2l/home/" + path.parent.name})
+        except (ValueError, OSError):
+            continue
+    return result
+
+def deadline_demo(case):
+    if case not in ("conflict", "agreement", "missing"):
+        raise ValueError("Choose a listed sample case")
+    base = {"assignment_id": "fictional-finance-case", "source_id": "sample-assignment",
+            "source_location": "fictional://assignment", "due_at": "2026-12-08T17:00:00-05:00",
+            "retrieved_at": "2026-12-01T12:00:00Z"}
+    records = [] if case == "missing" else [base, dict(base, source_id="sample-calendar",
+               source_location="fictional://calendar", due_at="2026-12-08T22:00:00Z" if case == "agreement" else "2026-12-07T17:00:00-05:00")]
+    result = verify_deadline(records, now=datetime(2026, 12, 1, 15, tzinfo=timezone.utc))
+    result["fictional"] = True
+    result["case"] = case
+    return result
+
+class LocalServer(ThreadingHTTPServer):
+    daemon_threads = True
+    def __init__(self, address):
+        self.token = secrets.token_urlsafe(32)
+        super().__init__(address, Handler)
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass  # Never log student questions or API payloads.
+
+    def send_data(self, status, value, mime="application/json"):
+        content = json.dumps(value).encode() if mime == "application/json" else value
+        self.send_response(status)
+        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(content)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+        self.end_headers()
+        self.wfile.write(content)
+
+    def allowed(self, api=False):
+        port = self.server.server_port
+        allowed = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        host = self.headers.get("Host", "")
+        origin = self.headers.get("Origin")
+        if host not in allowed or (origin and origin not in {"http://" + h for h in allowed}):
+            self.send_data(403, {"error": "Use the local dashboard address."})
+            return False
+        if api and not hmac.compare_digest(self.headers.get("X-App-Token", ""), self.server.token):
+            self.send_data(403, {"error": "Open the local dashboard to access your data."})
+            return False
+        return True
+
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        if not self.allowed(api=path.startswith("/api/")):
+            return
+        try:
+            if path == "/api/state":
+                self.send_data(200, {"profile": load_profile(), "uses": USES, "goals": GOALS, "styles": STYLES,
+                                     "tools": TOOLS, "courses": saved_courses()})
+            elif path in ("/", "/app.js", "/style.css"):
+                name, mime = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[path]
+                content = (STATIC / name).read_text().replace("APP_TOKEN_PLACEHOLDER", self.server.token)
+                self.send_data(200, content.encode(), mime)
+            else:
+                self.send_data(404, {"error": "Page not found"})
+        except (ValueError, OSError):
+            self.send_data(400, {"error": "Local data could not be read. Check your data-directory settings or rerun setup."})
+
+    def do_POST(self):
+        if not self.allowed(api=True):
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length < 1 or length > 16384:
+                raise ValueError("Request is empty or too large")
+            if self.headers.get_content_type() != "application/json":
+                raise ValueError("Expected JSON")
+            value = json.loads(self.rfile.read(length))
+            if not isinstance(value, dict):
+                raise ValueError("Expected a JSON object")
+            path = urlsplit(self.path).path
+            if path == "/api/profile":
+                profile = save_profile(value.get("main_uses"), value.get("semester_goals"), value.get("study_style"))
+                self.send_data(200, {"profile": profile})
+            elif path == "/api/plan":
+                question = value.get("question")
+                if not isinstance(question, str) or len(question) > 2000:
+                    raise ValueError("Enter a question up to 2,000 characters")
+                self.send_data(200, plan_request(question))
+            elif path == "/api/deadline-demo":
+                self.send_data(200, deadline_demo(value.get("case")))
+            else:
+                self.send_data(404, {"error": "Action not found"})
+        except (ValueError, TypeError, OSError):
+            self.send_data(400, {"error": "Check your choices and try again. Set up your profile before previewing a workflow."})
+
+def main():
+    parser = argparse.ArgumentParser(description="Start your local Academic Weapon dashboard")
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--no-browser", action="store_true")
+    args = parser.parse_args()
+    if not 1 <= args.port <= 65535:
+        parser.error("Choose a port from 1 to 65535")
+    try:
+        server = LocalServer(("127.0.0.1", args.port))
+    except OSError:
+        parser.exit(1, "Port unavailable. Try --port 8766.\n")
+    address = f"http://127.0.0.1:{server.server_port}"
+    print("Dashboard:", address)
+    print("Local profile and course data stay outside the repository. No AI provider is connected.")
+    print("Keep this Terminal open. Press Control+C to stop.")
+    if not args.no_browser:
+        threading.Timer(0.5, lambda: webbrowser.open(address)).start()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+if __name__ == "__main__":
+    main()

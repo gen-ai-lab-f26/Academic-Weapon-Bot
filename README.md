@@ -3,12 +3,13 @@
 Academic assistant by Jacobo and Daniel. Goal: connect course sources once, track deadlines, and answer from course materials with clear evidence.
 
 ## What works today
-- Three short onboarding questions in the terminal.
+- Three short onboarding questions in Terminal or a local browser dashboard.
 - Persistent student profile stored outside the code repository.
 - A workflow planner that reads that profile for every request.
 - Deadline comparison for saved, normalized source records.
+- Local dashboard with editable priorities, fictional deadline examples, saved-course summaries and a workflow preview.
 
-This is a foundation, not a connected AI assistant yet. Brightspace, Granola, calendar access, web search, an AI model and a dashboard are pending. No paid services are used.
+This is a foundation, not a connected AI assistant yet. Brightspace, Granola, calendar access, web search, an AI model are pending. The dashboard is a local foundation interface, not an AI chat. No paid services are used.
 
 ## Run on your Mac
 You need Python 3.10 or newer. First check `python3 --version`. If unavailable or older, stop and ask for setup help.
@@ -20,18 +21,39 @@ git clone https://github.com/gen-ai-lab-f26/Academic-Weapon-Bot.git
 cd Academic-Weapon-Bot
 ```
 
-Then:
+Run the browser dashboard:
+
+```bash
+python3 -m academic_assistant.web
+```
+
+It opens http://127.0.0.1:8765/ locally. Keep Terminal running; Control+C stops it. If the browser does not open, paste that address into your browser. Use `--port 8766` if the port is occupied. No dependencies are required for this interface. Do not upload private files to the public GitHub Pages site; it is only the product description page.
+
+Or run Terminal setup **by itself**, answer all three questions, and wait for it to finish:
 
 ```bash
 python3 -m academic_assistant setup
+```
+
+After setup finishes, run each of these separately:
+
+```bash
 python3 -m academic_assistant profile
+```
+
+```bash
 python3 -m academic_assistant plan "What assignments are due next week?"
+```
+
+```bash
 python3 -m unittest discover -s tests -v
 ```
 
 The plan command shows the proposed workflow; it does not answer course questions or contact any source. Repeat setup to change preferences. No dependencies need installing.
 
 On macOS the profile is stored under `~/Library/Application Support/AcademicWeapon/profile.json`. Other systems use `~/.local/share/academic-weapon/`. An optional ACADEMIC_ASSISTANT_DATA_DIR shell variable overrides this location; paths inside a Git checkout are rejected. Do not copy real profiles into the repo.
+
+Dashboard behavior and limits: [DASHBOARD_SETUP.md](docs/DASHBOARD_SETUP.md).
 
 ## Understand the files
 | File | Purpose |
