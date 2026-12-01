@@ -17,7 +17,7 @@ The main assistant orchestrates the workflow. Deadline verification and answer r
 | Tool | Input | Output | Status |
 | --- | --- | --- | --- |
 | Read user profile | Current local installation | Goals, priorities, study preferences | Implemented |
-| Sync Brightspace | Authenticated connection and selected courses | Local sources, sync time, changes, coverage/errors | Pending feasibility test with NYU |
+| Sync Brightspace | Authenticated connection and selected courses | Local sources, sync time, changes, coverage/errors | Local homepage probe implemented; live NYU test, assignment/file import and change tracking pending |
 | Search course repository | Question, course filters | Relevant excerpts and source/page identifiers | Pending |
 | Search Granola transcripts | Authorized account, course/date/query | Passages, lecture identifiers, timestamps | Pending; plan access must be checked |
 | Read calendar | Authorized calendar, date window | Commitments and source-linked deadlines | Pending |
@@ -45,3 +45,6 @@ Code, fictional tests and docs sync through GitHub. Each Mac has its own profile
 
 ## Repository migration
 The active repository is gen-ai-lab-f26/Academic-Weapon-Bot, created from the professor's template. Original code history remains in academic-weapon-j-d; source files were copied, not history-rewritten. Keep the template website layout/configuration. No private data was transferred.
+
+## Current access probe
+Run `python -m academic_assistant.brightspace COURSE_URL` after the optional browser setup in `docs/BRIGHTSPACE_SETUP.md`. It requires explicit student confirmation in Terminal, validates the selected homepage, and saves visible page text/navigation locally. This is the first access test, not the final minimum-touch sync experience. It does not enumerate assignments or documents, extract deadlines, or use AI. No course URL is hardcoded in the shared source. Next live test: the student's selected Private Equity Finance course.

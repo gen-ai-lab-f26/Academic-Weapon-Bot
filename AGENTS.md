@@ -6,12 +6,12 @@ Your agent reads this file first. Keep it short and current.
 
 - **What this builds:** A local academic assistant that remembers student priorities and checks course evidence. Current version: terminal onboarding and saved-deadline comparison; integrations and dashboard are pending.
 - **Who it's for:** see `INTENT.md`
-- **Stack:** Python 3.10+ standard library; no paid API calls
+- **Stack:** Python 3.10+ standard library for the foundation; optional Playwright/Chromium for the local Brightspace probe; no paid API calls
 - **Product Page:** `docs/index.md`, plain Markdown that GitHub Pages turns into the team's public page. Fill it only with facts from `INTENT.md` and `TEST_LOG.md`, and leave a [bracket] where the team has no answer yet.
 
 ## Commands
 
-- **Install:** No packages required. Check `python3 --version` (3.10+).
+- **Install:** No packages for onboarding. Check `python3 --version` (3.10+). For the optional browser probe follow `docs/BRIGHTSPACE_SETUP.md`.
 - **Run:** `python3 -m academic_assistant setup`
 - **Check:** `python3 -m unittest discover -s tests -v`
 

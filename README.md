@@ -63,3 +63,6 @@ This is the active, public, template-based class repository. The starter code an
 After merging the transfer, enable the Product Page: Settings → Pages → Deploy from a branch → main → /docs → Save. Expected address: https://gen-ai-lab-f26.github.io/Academic-Weapon-Bot/ (not claimed live until verified). This is a description of the product, separate from the future local dashboard.
 
 Template website configuration and layout are retained. The template demo image remains a placeholder and is not displayed as our product. Do not commit personal course files or keys. Each teammate needs repository access and their own correctly attributed meaningful commits on two days per build week.
+
+## First local Brightspace access test
+An optional browser-based feasibility probe is now available: see [the setup guide](docs/BRIGHTSPACE_SETUP.md). It opens a separate local browser for student sign-in, then saves a course-homepage text snapshot and navigation outside the repository. Live NYU access has not been validated yet. This is not assignment extraction, document import or a complete sync. Existing onboarding commands still need no dependencies; the probe requires Playwright/Chromium in a virtual environment and a compatible macOS version.
