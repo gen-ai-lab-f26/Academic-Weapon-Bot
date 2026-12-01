@@ -39,11 +39,16 @@ def saved_courses():
 def deadline_demo(case):
     if case not in ("conflict", "agreement", "missing"):
         raise ValueError("Choose a listed sample case")
-    base = {"assignment_id": "fictional-finance-case", "source_id": "sample-assignment",
-            "source_location": "fictional://assignment", "due_at": "2026-12-08T17:00:00-05:00",
-            "retrieved_at": "2026-12-01T12:00:00Z"}
-    records = [] if case == "missing" else [base, dict(base, source_id="sample-calendar",
-               source_location="fictional://calendar", due_at="2026-12-08T22:00:00Z" if case == "agreement" else "2026-12-07T17:00:00-05:00")]
+    base = {"assignment_id": "fictional-finance-case", "source_id": "sample-syllabus",
+            "source_title": "Syllabus", "source_location": "fictional://syllabus#page=3",
+            "locator": "Page 3 · Assessment schedule", "excerpt": "Finance case is due December 8, 2026 at 5:00 PM Eastern.",
+            "due_at": "2026-12-08T17:00:00-05:00", "retrieved_at": "2026-12-01T12:00:00Z"}
+    matching = case == "agreement"
+    records = [] if case == "missing" else [base, dict(base,
+        source_id="sample-assignment", source_title="Brightspace assignment",
+        source_location="fictional://assignment", locator="Finance case · Due date field",
+        excerpt="Due December 8, 2026 at 5:00 PM Eastern." if matching else "Due December 9, 2026 at 4:00 PM Eastern.",
+        due_at="2026-12-08T22:00:00Z" if matching else "2026-12-09T16:00:00-05:00")]
     result = verify_deadline(records, now=datetime(2026, 12, 1, 15, tzinfo=timezone.utc))
     result["fictional"] = True
     result["case"] = case

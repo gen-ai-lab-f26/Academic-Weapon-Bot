@@ -3,6 +3,9 @@
 ## Setup
 Ask three short questions and save answers locally. The local dashboard uses buttons; Terminal uses numbered choices. See `docs/DASHBOARD_SETUP.md` for implementation details. Students can repeat setup to change preferences. On every request, reload the profile from disk.
 
+## Student experience and assistant rules
+See [ASSISTANT_BEHAVIOR.md](ASSISTANT_BEHAVIOR.md) for student page roles, source navigation, deadline warning behavior, study modes, model options and accessibility. These are implementation contracts; AI tutoring and real evidence retrieval remain pending.
+
 ## Request workflow
 1. Read profile and understand request.
 2. Select relevant tools and check saved source freshness.
@@ -45,3 +48,7 @@ Code, fictional tests and docs sync through GitHub. Each Mac has its own profile
 
 ## Repository migration
 The active repository is gen-ai-lab-f26/Academic-Weapon-Bot, created from the professor's template. Original code history remains in academic-weapon-j-d; source files were copied, not history-rewritten. Keep the template website layout/configuration. No private data was transferred.
+
+
+## Student experience and assistant behavior
+See [ASSISTANT_BEHAVIOR.md](ASSISTANT_BEHAVIOR.md) for the implementation contract, source navigation, study modes and model boundary. This is a target contract; pending features are not implemented by writing this document. The dashboard keeps request planning and fictional checker controls under Prototype testing. They are not student navigation or AI answers.

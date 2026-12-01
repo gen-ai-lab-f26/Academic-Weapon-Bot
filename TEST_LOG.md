@@ -1,5 +1,12 @@
 # Evaluation and testing log
 
+## 2026-12-01: student navigation and traceable warning revision
+Jacobo's shared Mac screenshot confirmed the initial dashboard opened and displayed his saved priorities. He reported an edit disappearing on refresh, then confirmed he had not completed the final Save step. No storage bug was established; persistence after final Save remains to be confirmed. A second screenshot showed the sample conflict result. He found the terminology and test-oriented navigation unclear. This is teammate feedback, not an outside-user test.
+
+Changed navigation to My week, Study with me, Course materials and My preferences; moved sample cases and workflow inspection under Prototype testing. The assignment landing page explicitly says no imports yet, rather than implying no work is due. The planned tutor is visibly disconnected. Added text-plus-icon warning, paired sample syllabus/assignment dates, native disclosure controls with highlighted fictional passages and page/section labels, clearer final-save guidance and reduced-motion-aware decorative transitions. Documented the future retrieval, tutoring, citation and refresh contract in docs/ASSISTANT_WORKFLOW.md. Real source viewing, import and model execution remain pending.
+
+Validation: `python3 -m unittest discover -s tests -v` — 18 passed (9 foundation + 9 dashboard/backend); `node --check academic_assistant/static/app.js` — passed. The new check confirms sample conflicts retain source passages and locators without selecting an overall deadline. Fictional inputs only. No new browser, screen-reader, mobile or live-course validation performed; earlier browser environment remains unavailable. Retest on the student's Mac, including keyboard disclosures, reduced motion and completed-save refresh.
+
 ## 2026-12-01: local dashboard iteration
 Added a loopback-only local web UI for existing foundation capabilities: three-step onboarding, editable local priorities, overview, fictional saved-deadline checks, actual local snapshot summaries and a workflow preview. Does not change INTENT.md or integrate an AI model. Also separates README setup from follow-up commands to address Daniel's reported paste-while-prompting problem; user retest pending.
 

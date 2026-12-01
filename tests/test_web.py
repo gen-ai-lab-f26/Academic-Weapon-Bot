@@ -67,6 +67,20 @@ class DashboardTests(unittest.TestCase):
             self.assertEqual(value['status'],expected)
             self.assertTrue(value['fictional'])
             self.assertFalse(value['checked_live'])
+    def test_conflict_keeps_traceable_passages_without_selecting_a_deadline(self):
+        status,raw,_=self.request('/api/deadline-demo',{'case':'conflict'})
+        result=json.loads(raw)
+        self.assertEqual(status,200)
+        self.assertEqual(result['status'],'conflict')
+        self.assertNotIn('due_at',result)  # No overall winner presented as verified.
+        syllabus,assignment=result['sources']
+        self.assertEqual(syllabus['source_location'],'fictional://syllabus#page=3')
+        self.assertIn('Page 3',syllabus['locator'])
+        self.assertIn('December 8',syllabus['excerpt'])
+        self.assertIn('December 9',assignment['excerpt'])
+        self.assertNotEqual(syllabus['due_at'],assignment['due_at'])
+        self.assertTrue(all(source['source_location'].startswith('fictional://') for source in result['sources']))
+
     def test_no_profile_does_not_generate_a_plan(self):
         self.assertEqual(self.request('/api/plan',{'question':'What is due?'})[0],400)
     def test_static_paths_do_not_expose_private_files(self):

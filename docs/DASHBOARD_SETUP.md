@@ -33,3 +33,9 @@ Only the main assistant's request plan and saved-record deadline checker current
 6. Record observed results and failures in TEST_LOG.md using anonymized details.
 
 Browser testing in the development environment was blocked by missing browser executables, so the first Mac run is still needed. Report any browser console error or visible failure without sharing private course files or session data.
+
+
+## Student navigation update
+My week is the assignment landing page (currently empty because import is pending). Study with me describes the future tutor and explicitly says it is disconnected. Course materials lists actual local homepage snapshots; My preferences saves at the final button. Open Prototype testing in the sidebar for the fictional deadline checker and developer workflow inspector.
+
+For the sample mismatch, inspect both dates, then use Show deadline passage on each source card. The passages and page references are invented, not imported. No real course opens or refreshes yet. Motion honors the browser's reduced-motion preference; verify keyboard focus, disclosure controls, narrow layout and reduced motion during Mac testing.
