@@ -45,3 +45,18 @@ Recruit 2–3 students outside Jacobo/Daniel's team. Give tasks without coaching
 
 ## 2026-11-29: template-repository transfer
 Copied the runtime and tests into Academic-Weapon-Bot while retaining the professor's website configuration/layout. Original history remains in academic-weapon-j-d. Re-ran `python3 -m unittest discover -s tests -v`: all 9 tests passed in the development environment. Compared runtime files with the original local starter: unchanged. No private profiles, course files, tokens or credentials were transferred. Mac and outside-user tests remain pending. GitHub Pages build/render validation is pending after merge and enablement.
+
+## Mac browser test of PR #6 local dashboard (Daniel, Dec 4 2026)
+
+Setup: macOS 26.4, Python 3.9.6 (README asks for 3.10+), branch feature/local-dashboard, `python3 -m academic_assistant.web`.
+
+Automated tests: [e.g. Ran 17 tests, OK]
+
+| Check | Result | Notes |
+|---|---|---|
+| 3-step button onboarding | Pass, usability issue | Preferences saved, but no confirmation or next step afterward |
+| Edit priorities, then reload | Pass, usability issue | Persists after clicking Save. First attempt: edited without saving, reloaded, and the change was lost with no unsaved-changes warning |
+| Sample deadline cases (conflict, agreement, missing) | Pass | Each showed a clear message |
+| Workflow preview | Pass | Showed 7-step plan using saved priorities |
+
+Follow-up: consider a post-onboarding confirmation and an unsaved-changes warning; neither blocks merging #6.
