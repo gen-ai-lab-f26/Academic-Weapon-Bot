@@ -93,7 +93,7 @@ $("assignments-form").addEventListener("submit",async event=>{
     renderAssignments(result);
   }catch(error){
     if(error.message.includes("ANTHROPIC_API_KEY")){
-      $("assign-error").textContent="Add ANTHROPIC_API_KEY to your .env file, then restart the server.";
+      $("assign-error").textContent="Add ANTHROPIC_API_KEY to secrets.env in your data folder (see README), then restart the server.";
     }else{
       $("assign-error").textContent=error.message;
     }

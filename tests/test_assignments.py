@@ -16,6 +16,14 @@ class NormalizeTests(unittest.TestCase):
     def test_whitespace_collapsed(self):
         self.assertEqual(_normalize("a  b\n\tc"), "a b c")
 
+    def test_unicode_minus_dashes_and_times_folded(self):
+        self.assertEqual(_normalize("(exit \u2212 entry) \u00d7 margin \u2013 fees"),
+                         "(exit - entry) x margin - fees")
+
+    def test_markdown_emphasis_stripped_and_case_folded(self):
+        self.assertEqual(_normalize("They do **NOT** specify *Coverage*"),
+                         "they do not specify coverage")
+
 
 class QuoteVerifierTests(unittest.TestCase):
     def _run(self, assignments, notes):
@@ -62,6 +70,31 @@ class QuoteVerifierTests(unittest.TestCase):
         result = self._run(items, "some notes")
         self.assertEqual(result[0]["lecture_quotes"], [])
         self.assertEqual(result[0]["rejected_quotes"], [])
+
+    def test_formula_with_unicode_minus_and_times_passes(self):
+        # Real-use failure (Dec 6): notes used Unicode minus and times sign.
+        notes = "Revenue factor = (exit revenue \u2212 entry revenue) \u00d7 entry margin \u00d7 entry multiple"
+        quote = "(exit revenue - entry revenue) x entry margin x entry multiple"
+        result = self._run([{"lecture_quotes": [quote]}], notes)
+        self.assertEqual(result[0]["lecture_quotes"], [quote])
+
+    def test_markdown_in_notes_does_not_block_match(self):
+        notes = "they do **not** specify a required format"
+        quote = "they do not specify a required format."
+        result = self._run([{"lecture_quotes": [quote]}], notes)
+        self.assertEqual(result[0]["lecture_quotes"], [quote])
+
+    def test_added_lead_in_words_still_fail(self):
+        # Real-use failure (Dec 6): model prefixed a quote with its own words.
+        notes = "(exit revenue \u2212 entry revenue) \u00d7 entry margin \u00d7 entry multiple"
+        quote = "the revenue factor as (exit revenue - entry revenue) x entry margin x entry multiple"
+        result = self._run([{"lecture_quotes": [quote]}], notes)
+        self.assertEqual(result[0]["lecture_quotes"], [])
+        self.assertEqual(result[0]["rejected_quotes"], [quote])
+
+    def test_punctuation_only_quote_rejected(self):
+        result = self._run([{"lecture_quotes": [" . "]}], "any notes")
+        self.assertEqual(result[0]["lecture_quotes"], [])
 
 
 class DueDateVerifierTests(unittest.TestCase):
