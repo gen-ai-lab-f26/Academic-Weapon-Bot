@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
-from .profile import USES, GOALS, STYLES, data_directory, load_profile, save_profile
+from .profile import USES, GOALS, STYLES, data_directory, load_profile, save_profile, load_secrets
 from .workflow import TOOLS, plan_request, verify_deadline
 from .assignments import analyze_assignments, _BODY_LIMIT as _ASSIGN_LIMIT
 
@@ -157,6 +157,10 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("Choose a port from 1 to 65535")
+    try:
+        load_secrets()
+    except (ValueError, OSError):
+        pass  # Missing or inaccessible data directory is not fatal at startup.
     try:
         server = LocalServer(("127.0.0.1", args.port))
     except OSError:

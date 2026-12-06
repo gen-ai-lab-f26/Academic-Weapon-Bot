@@ -53,6 +53,29 @@ The plan command shows the proposed workflow; it does not answer course question
 
 On macOS the profile is stored under `~/Library/Application Support/AcademicWeapon/profile.json`. Other systems use `~/.local/share/academic-weapon/`. An optional ACADEMIC_ASSISTANT_DATA_DIR shell variable overrides this location; paths inside a Git checkout are rejected. Do not copy real profiles into the repo.
 
+### Assignments view — API key setup
+
+The Assignments tab uses Claude (Haiku) and requires an Anthropic API key. The dashboard loads it automatically from a file named `secrets.env` in the same data directory as your profile. Create the file once:
+
+**macOS:**
+```
+~/Library/Application Support/AcademicWeapon/secrets.env
+```
+
+**Other systems:**
+```
+~/.local/share/academic-weapon/secrets.env
+```
+
+The file format is one `KEY=VALUE` per line; blank lines and lines starting with `#` are ignored:
+
+```
+# Anthropic API key for the Assignments view
+ANTHROPIC_API_KEY=sk-ant-your-key-here
+```
+
+The key is loaded only if it is not already set in the shell. It is never printed or logged. The file must stay outside this repository — the same rule as your profile. You can also set the variable in your shell before starting the server if you prefer not to use the file.
+
 Dashboard behavior and limits: [DASHBOARD_SETUP.md](docs/DASHBOARD_SETUP.md).
 
 ## Understand the files
