@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from .profile import USES, GOALS, STYLES, data_directory, load_profile, save_profile
 from .workflow import TOOLS, plan_request, verify_deadline
+from .assignments import analyze_assignments, _BODY_LIMIT as _ASSIGN_LIMIT
 
 STATIC = Path(__file__).parent / "static"
 
@@ -109,15 +110,17 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed(api=True):
             return
         try:
+            path = urlsplit(self.path).path
+            is_assignments = path == "/api/assignments"
+            limit = _ASSIGN_LIMIT if is_assignments else 16384
             length = int(self.headers.get("Content-Length", "0"))
-            if length < 1 or length > 16384:
+            if length < 1 or length > limit:
                 raise ValueError("Request is empty or too large")
             if self.headers.get_content_type() != "application/json":
                 raise ValueError("Expected JSON")
             value = json.loads(self.rfile.read(length))
             if not isinstance(value, dict):
                 raise ValueError("Expected a JSON object")
-            path = urlsplit(self.path).path
             if path == "/api/profile":
                 profile = save_profile(value.get("main_uses"), value.get("semester_goals"), value.get("study_style"))
                 self.send_data(200, {"profile": profile})
@@ -128,6 +131,20 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_data(200, plan_request(question))
             elif path == "/api/deadline-demo":
                 self.send_data(200, deadline_demo(value.get("case")))
+            elif path == "/api/assignments":
+                assignment_text = value.get("assignment_text", "")
+                if not isinstance(assignment_text, str) or not assignment_text.strip():
+                    raise ValueError("Paste your assignment description to continue.")
+                syllabus_text = value.get("syllabus_text", "") or ""
+                notes_text = value.get("notes_text", "") or ""
+                if not isinstance(syllabus_text, str) or not isinstance(notes_text, str):
+                    raise ValueError("Syllabus and notes must be text.")
+                try:
+                    result = analyze_assignments(assignment_text, syllabus_text, notes_text)
+                except KeyError as exc:
+                    self.send_data(400, {"error": str(exc)})
+                    return
+                self.send_data(200, result)
             else:
                 self.send_data(404, {"error": "Action not found"})
         except (ValueError, TypeError, OSError):

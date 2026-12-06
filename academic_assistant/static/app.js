@@ -45,3 +45,57 @@ document.querySelectorAll("[data-case]").forEach(button=>button.addEventListener
 }));
 $("question-form").addEventListener("submit",async event=>{event.preventDefault();const button=event.currentTarget.querySelector("button");button.disabled=true;try{const result=await api("/api/plan",{question:$("question").value});$("plan-result").hidden=false;$("plan-priorities").textContent="Using your saved priorities: "+result.profile.main_uses.join(" + ")+". Study preference: "+result.profile.study_style+".";$("plan-steps").replaceChildren();result.steps.forEach(text=>{const li=document.createElement("li");li.textContent=text;$("plan-steps").append(li);});$("tool-list").replaceChildren();Object.entries(result.tools).forEach(([name,status])=>{const row=document.createElement("div");row.className="tool-row";const a=document.createElement("span"),b=document.createElement("span");a.textContent=name.replaceAll("_"," ");b.textContent=status.replaceAll("_"," ");row.append(a,b);$("tool-list").append(row);});message("");}catch(error){message(error.message);}finally{button.disabled=false;}});
 api("/api/state").then(value=>{state=value;render();if(!state.profile)tab("priorities");}).catch(error=>message(error.message));
+
+const effortLabel={light:"Light",medium:"Medium",heavy:"Heavy"};
+function renderAssignments(data){
+  const root=$("assign-results");
+  root.replaceChildren();
+  if(!data.assignments||!data.assignments.length){const p=document.createElement("p");p.className="small";p.textContent="No assignments found in the pasted text.";root.append(p);root.hidden=false;return;}
+  data.assignments.forEach(item=>{
+    const card=document.createElement("article");card.className="assign-card";
+    const titleRow=document.createElement("div");titleRow.className="assign-title-row";
+    const h=document.createElement("h2");h.textContent=item.title||"Untitled";
+    const badge=document.createElement("span");
+    const effort=(item.effort||"unknown").toLowerCase();
+    badge.className="effort-badge effort-"+effort;badge.textContent=effortLabel[effort]||effort;
+    titleRow.append(h,badge);card.append(titleRow);
+    const meta=document.createElement("div");meta.className="assign-meta";
+    const dateEl=document.createElement("span");
+    if(item.due_date==="due date not found in source"){dateEl.className="assign-date-warn";dateEl.textContent="⚠ due date not found in source";}
+    else{dateEl.className="assign-date";dateEl.textContent=item.due_date||"no date";}
+    const reason=document.createElement("span");reason.className="assign-reason";reason.textContent=item.effort_reason||"";
+    meta.append(dateEl,reason);card.append(meta);
+    const quotes=item.lecture_quotes||[];
+    const rejected=item.rejected_quotes||[];
+    if(quotes.length||rejected.length){
+      const ql=document.createElement("div");ql.className="assign-quotes";
+      const qh=document.createElement("p");qh.className="assign-quotes-label";qh.textContent="Lecture notes"+(quotes.length?` (${quotes.length} found)`:"");ql.append(qh);
+      quotes.forEach(q=>{const el=document.createElement("blockquote");el.className="assign-quote";el.textContent=q;ql.append(el);});
+      rejected.forEach(q=>{const el=document.createElement("p");el.className="assign-quote-removed";el.innerHTML='<span class="removed-label">removed: not found in your notes</span> <span class="removed-text">'+escapeHtml(q)+'</span>';ql.append(el);});
+      card.append(ql);
+    }
+    root.append(card);
+  });
+  root.hidden=false;
+}
+function escapeHtml(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML;}
+$("assignments-form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  $("assign-error").textContent="";
+  $("assign-results").hidden=true;
+  const btn=$("assign-submit");btn.disabled=true;btn.textContent="Analyzing…";
+  try{
+    const result=await api("/api/assignments",{
+      assignment_text:$("assign-text").value,
+      syllabus_text:$("syllabus-text").value,
+      notes_text:$("notes-text").value,
+    });
+    renderAssignments(result);
+  }catch(error){
+    if(error.message.includes("ANTHROPIC_API_KEY")){
+      $("assign-error").textContent="Add ANTHROPIC_API_KEY to your .env file, then restart the server.";
+    }else{
+      $("assign-error").textContent=error.message;
+    }
+  }finally{btn.disabled=false;btn.textContent="Analyze →";}
+});

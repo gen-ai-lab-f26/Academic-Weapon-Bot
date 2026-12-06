@@ -6,7 +6,7 @@ Your agent reads this file first. Keep it short and current.
 
 - **What this builds:** A local academic assistant that remembers student priorities and checks course evidence. Current version: local browser/Terminal onboarding, saved-deadline comparison and workflow preview. Source integrations and AI answers are pending.
 - **Who it's for:** see `INTENT.md`
-- **Stack:** Python 3.10+ standard library; no paid API calls
+- **Stack:** Python 3.10+ standard library; `anthropic` package required for the Assignments view (`pip install anthropic`). Set `ANTHROPIC_API_KEY` in `.env` (see `.env.example`). All other features use no paid API calls.
 - **Product Page:** `docs/index.md`, plain Markdown that GitHub Pages turns into the team's public page. Fill it only with facts from `INTENT.md` and `TEST_LOG.md`, and leave a [bracket] where the team has no answer yet.
 
 ## Commands

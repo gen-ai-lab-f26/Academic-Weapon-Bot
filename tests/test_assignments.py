@@ -1,0 +1,231 @@
+import json
+import os
+import threading
+import unittest
+from unittest.mock import MagicMock, patch
+from academic_assistant.assignments import _normalize, _verify_quotes, _verify_due_dates
+
+
+class NormalizeTests(unittest.TestCase):
+    def test_curly_apostrophe_normalized(self):
+        self.assertEqual(_normalize("don’t"), "don't")
+
+    def test_curly_double_quotes_normalized(self):
+        self.assertEqual(_normalize("“hello”"), '"hello"')
+
+    def test_whitespace_collapsed(self):
+        self.assertEqual(_normalize("a  b\n\tc"), "a b c")
+
+
+class QuoteVerifierTests(unittest.TestCase):
+    def _run(self, assignments, notes):
+        import copy
+        return _verify_quotes(copy.deepcopy(assignments), notes)
+
+    def test_exact_quote_passes(self):
+        notes = "The capital structure theorem is central to this analysis."
+        items = [{"lecture_quotes": ["capital structure theorem is central"]}]
+        result = self._run(items, notes)
+        self.assertEqual(result[0]["lecture_quotes"], ["capital structure theorem is central"])
+        self.assertEqual(result[0]["rejected_quotes"], [])
+
+    def test_hallucinated_quote_rejected(self):
+        notes = "We covered leverage ratios."
+        items = [{"lecture_quotes": ["Modigliani-Miller theorem states X"]}]
+        result = self._run(items, notes)
+        self.assertEqual(result[0]["lecture_quotes"], [])
+        self.assertEqual(result[0]["rejected_quotes"], ["Modigliani-Miller theorem states X"])
+
+    def test_whitespace_and_curly_quote_normalized(self):
+        # Quote has curly apostrophe and extra internal space; source has straight and single space
+        notes = "Professor said don't forget the discount rate."
+        items = [{"lecture_quotes": ["don’t  forget the discount rate"]}]
+        result = self._run(items, notes)
+        self.assertEqual(result[0]["lecture_quotes"], ["don’t  forget the discount rate"])
+        self.assertEqual(result[0]["rejected_quotes"], [])
+
+    def test_reworded_quote_still_fails(self):
+        notes = "The discount rate is applied to future cash flows."
+        items = [{"lecture_quotes": ["discount rates are applied to projected cash flows"]}]
+        result = self._run(items, notes)
+        self.assertEqual(result[0]["lecture_quotes"], [])
+        self.assertEqual(len(result[0]["rejected_quotes"]), 1)
+
+    def test_no_notes_all_quotes_rejected(self):
+        items = [{"lecture_quotes": ["some phrase"]}]
+        result = self._run(items, "")
+        self.assertEqual(result[0]["lecture_quotes"], [])
+        self.assertEqual(result[0]["rejected_quotes"], ["some phrase"])
+
+    def test_missing_lecture_quotes_key(self):
+        items = [{"title": "Assignment A"}]
+        result = self._run(items, "some notes")
+        self.assertEqual(result[0]["lecture_quotes"], [])
+        self.assertEqual(result[0]["rejected_quotes"], [])
+
+
+class DueDateVerifierTests(unittest.TestCase):
+    def _run(self, assignments, assignment_text="", syllabus_text=""):
+        import copy
+        return _verify_due_dates(copy.deepcopy(assignments), assignment_text, syllabus_text)
+
+    def test_due_date_phrase_found_in_source(self):
+        items = [{"due_date": "2026-12-08", "due_date_as_written": "December 8, 2026"}]
+        result = self._run(items, assignment_text="Submit by December 8, 2026 at 5 PM.")
+        self.assertEqual(result[0]["due_date"], "2026-12-08")
+
+    def test_due_date_phrase_not_in_source(self):
+        items = [{"due_date": "2026-12-08", "due_date_as_written": "December 8, 2026"}]
+        result = self._run(items, assignment_text="Submit before the holidays.")
+        self.assertEqual(result[0]["due_date"], "due date not found in source")
+
+    def test_due_date_phrase_normalized_match(self):
+        # Source uses curly apostrophe-adjacent whitespace variation
+        items = [{"due_date": "2026-12-08", "due_date_as_written": "December  8, 2026"}]
+        result = self._run(items, assignment_text="Submit by December 8, 2026.")
+        self.assertEqual(result[0]["due_date"], "2026-12-08")
+
+    def test_empty_phrase_becomes_not_found(self):
+        items = [{"due_date": "2026-12-08", "due_date_as_written": ""}]
+        result = self._run(items, assignment_text="Due December 8, 2026.")
+        self.assertEqual(result[0]["due_date"], "due date not found in source")
+
+    def test_missing_phrase_key_becomes_not_found(self):
+        items = [{"due_date": "2026-12-08"}]
+        result = self._run(items, assignment_text="Due December 8, 2026.")
+        self.assertEqual(result[0]["due_date"], "due date not found in source")
+
+    def test_syllabus_text_counts_as_source(self):
+        items = [{"due_date": "2026-12-08", "due_date_as_written": "December 8, 2026"}]
+        result = self._run(items, assignment_text="", syllabus_text="Deadline: December 8, 2026.")
+        self.assertEqual(result[0]["due_date"], "2026-12-08")
+
+
+class AssignmentsEndpointTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.temp = tempfile.TemporaryDirectory()
+        self.env_patch = patch.dict(os.environ, {"ACADEMIC_ASSISTANT_DATA_DIR": self.temp.name})
+        self.env_patch.start()
+        from academic_assistant.web import LocalServer
+        self.server = LocalServer(("127.0.0.1", 0))
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.address = f"http://127.0.0.1:{self.server.server_port}"
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join()
+        self.env_patch.stop()
+        self.temp.cleanup()
+
+    def request(self, path, body, token=True):
+        from urllib.request import Request, urlopen
+        from urllib.error import HTTPError
+        headers = {"Content-Type": "application/json"}
+        if token:
+            headers["X-App-Token"] = self.server.token
+        req = Request(self.address + path, data=json.dumps(body).encode(), headers=headers)
+        try:
+            resp = urlopen(req, timeout=5)
+        except HTTPError as e:
+            resp = e
+        return resp.status, json.loads(resp.read())
+
+    def test_requires_token(self):
+        status, _ = self.request("/api/assignments", {"assignment_text": "x"}, token=False)
+        self.assertEqual(status, 403)
+
+    def test_missing_api_key_returns_400(self):
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("ANTHROPIC_API_KEY", None)
+            status, body = self.request("/api/assignments", {"assignment_text": "Submit by Dec 8."})
+        self.assertEqual(status, 400)
+        self.assertIn("ANTHROPIC_API_KEY", body["error"])
+
+    def test_empty_assignment_text_rejected(self):
+        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test-key"}):
+            status, _ = self.request("/api/assignments", {"assignment_text": "   "})
+        self.assertEqual(status, 400)
+
+    def test_oversized_body_rejected(self):
+        big = "x" * 70000
+        from urllib.request import Request, urlopen
+        from urllib.error import HTTPError
+        headers = {"Content-Type": "application/json", "X-App-Token": self.server.token}
+        req = Request(self.address + "/api/assignments",
+                      data=json.dumps({"assignment_text": big}).encode(), headers=headers)
+        try:
+            resp = urlopen(req, timeout=5)
+            status = resp.status
+        except HTTPError as e:
+            status = e.status
+        self.assertEqual(status, 400)
+
+    def test_malformed_ai_response_returns_400(self):
+        mock_client = MagicMock()
+        mock_msg = MagicMock()
+        mock_msg.content = [MagicMock(text="this is not json")]
+        mock_client.messages.create.return_value = mock_msg
+        with patch("academic_assistant.assignments.Anthropic", return_value=mock_client):
+            with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test-key"}):
+                status, body = self.request("/api/assignments", {"assignment_text": "Due Dec 8."})
+        self.assertEqual(status, 400)
+
+    def test_valid_response_returned_with_verification(self):
+        ai_payload = {
+            "assignments": [{
+                "title": "Case study",
+                "due_date": "2026-12-08",
+                "due_date_as_written": "December 8, 2026",
+                "effort": "medium",
+                "effort_reason": "Requires synthesis of two readings.",
+                "lecture_quotes": ["exact phrase from notes"],
+            }]
+        }
+        mock_client = MagicMock()
+        mock_msg = MagicMock()
+        mock_msg.content = [MagicMock(text=json.dumps(ai_payload))]
+        mock_client.messages.create.return_value = mock_msg
+        with patch("academic_assistant.assignments.Anthropic", return_value=mock_client):
+            with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test-key"}):
+                status, body = self.request("/api/assignments", {
+                    "assignment_text": "Case study due December 8, 2026.",
+                    "notes_text": "exact phrase from notes appears here.",
+                })
+        self.assertEqual(status, 200)
+        item = body["assignments"][0]
+        self.assertEqual(item["due_date"], "2026-12-08")
+        self.assertIn("exact phrase from notes", item["lecture_quotes"])
+        self.assertEqual(item["rejected_quotes"], [])
+
+    def test_hallucinated_quote_stripped_in_endpoint(self):
+        ai_payload = {
+            "assignments": [{
+                "title": "Essay",
+                "due_date": "2026-12-08",
+                "due_date_as_written": "December 8",
+                "effort": "heavy",
+                "effort_reason": "Long essay.",
+                "lecture_quotes": ["phrase not in notes at all"],
+            }]
+        }
+        mock_client = MagicMock()
+        mock_msg = MagicMock()
+        mock_msg.content = [MagicMock(text=json.dumps(ai_payload))]
+        mock_client.messages.create.return_value = mock_msg
+        with patch("academic_assistant.assignments.Anthropic", return_value=mock_client):
+            with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test-key"}):
+                status, body = self.request("/api/assignments", {
+                    "assignment_text": "Essay due December 8.",
+                    "notes_text": "These notes say nothing relevant.",
+                })
+        self.assertEqual(status, 200)
+        item = body["assignments"][0]
+        self.assertEqual(item["lecture_quotes"], [])
+        self.assertEqual(item["rejected_quotes"], ["phrase not in notes at all"])
+
+
+if __name__ == "__main__":
+    unittest.main()
