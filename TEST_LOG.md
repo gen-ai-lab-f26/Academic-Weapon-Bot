@@ -3,7 +3,7 @@
 ## 2026-12-01: student navigation and traceable warning revision
 Jacobo's shared Mac screenshot confirmed the initial dashboard opened and displayed his saved priorities. He reported an edit disappearing on refresh, then confirmed he had not completed the final Save step. No storage bug was established; persistence after final Save remains to be confirmed. A second screenshot showed the sample conflict result. He found the terminology and test-oriented navigation unclear. This is teammate feedback, not an outside-user test.
 
-Changed navigation to My week, Study with me, Course materials and My preferences; moved sample cases and workflow inspection under Prototype testing. The assignment landing page explicitly says no imports yet, rather than implying no work is due. The planned tutor is visibly disconnected. Added text-plus-icon warning, paired sample syllabus/assignment dates, native disclosure controls with highlighted fictional passages and page/section labels, clearer final-save guidance and reduced-motion-aware decorative transitions. Documented the future retrieval, tutoring, citation and refresh contract in docs/ASSISTANT_WORKFLOW.md. Real source viewing, import and model execution remain pending.
+Changed navigation to My week, Study with me, Course materials and My preferences; moved sample cases and workflow inspection under Prototype testing. The assignment landing page explicitly says no imports yet, rather than implying no work is due. The planned tutor is visibly disconnected. Added text-plus-icon warning, paired sample syllabus/assignment dates, native disclosure controls with highlighted fictional passages and page/section labels, clearer final-save guidance and reduced-motion-aware decorative transitions. Documented the future retrieval, tutoring, citation and refresh contract in docs/ASSISTANT_BEHAVIOR.md. Real source viewing, import and model execution remain pending.
 
 Validation: `python3 -m unittest discover -s tests -v` — 18 passed (9 foundation + 9 dashboard/backend); `node --check academic_assistant/static/app.js` — passed. The new check confirms sample conflicts retain source passages and locators without selecting an overall deadline. Fictional inputs only. No new browser, screen-reader, mobile or live-course validation performed; earlier browser environment remains unavailable. Retest on the student's Mac, including keyboard disclosures, reduced motion and completed-save refresh.
 
@@ -45,3 +45,18 @@ Recruit 2–3 students outside Jacobo/Daniel's team. Give tasks without coaching
 
 ## 2026-11-29: template-repository transfer
 Copied the runtime and tests into Academic-Weapon-Bot while retaining the professor's website configuration/layout. Original history remains in academic-weapon-j-d. Re-ran `python3 -m unittest discover -s tests -v`: all 9 tests passed in the development environment. Compared runtime files with the original local starter: unchanged. No private profiles, course files, tokens or credentials were transferred. Mac and outside-user tests remain pending. GitHub Pages build/render validation is pending after merge and enablement.
+
+## Mac browser test of PR #6 local dashboard (Daniel, Dec 4 2026)
+
+Setup: macOS 26.4, Python 3.9.6 (README asks for 3.10+), branch feature/local-dashboard, `python3 -m academic_assistant.web`.
+
+Automated tests: Daniel reports all 18 tests passed on Python 3.9.6 (per the PR #7 description and team update).
+
+| Check | Result | Notes |
+|---|---|---|
+| 3-step button onboarding | Pass, usability issue | Preferences saved, but no confirmation or next step afterward |
+| Edit priorities, then reload | Pass, usability issue | Persists after clicking Save. First attempt: edited without saving, reloaded, and the change was lost with no unsaved-changes warning |
+| Sample deadline cases (conflict, agreement, missing) | Pass | Each showed a clear message |
+| Workflow preview | Pass | Showed 7-step plan using saved priorities |
+
+Follow-up: consider a post-onboarding confirmation and an unsaved-changes warning; neither blocks merging #6.
