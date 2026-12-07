@@ -1,4 +1,4 @@
-"""Loopback-only dashboard for the existing local foundation. No AI/network calls."""
+"""Loopback dashboard. Explicit cloud study calls; local library and optional Drive sync."""
 import argparse
 import hmac
 import json
@@ -13,10 +13,33 @@ from urllib.parse import urlsplit
 from .profile import USES, GOALS, STYLES, data_directory, load_profile, save_profile, load_secrets
 from .workflow import TOOLS, plan_request, verify_deadline
 from .assignments import analyze_assignments, _BODY_LIMIT as _ASSIGN_LIMIT
-from . import calendar_feed
+from . import calendar_feed, materials, tutor, drive_sync, onboarding, providers, google_connection, course_import, course_health
 _ICS_LIMIT = 3_200_000
 
 STATIC = Path(__file__).parent / "static"
+
+def student_calendar(value=None):
+    value=dict(calendar_feed.view() if value is None else value)
+    all_courses=materials.library()['all_courses']
+    included={c['name'].strip().casefold() for c in all_courses if c.get('active',True)}
+    items=list(value.get('items',[]))
+    reports=course_import.saved_reports()
+    value['content_imported']=sum(len(r.get('saved',[])) for r in reports)
+    for report in reports:
+        for item in report.get('dates',[]):
+            same=[x for x in items if x['title'].casefold()==item['title'].casefold() and x['course'].casefold()==item['course'].casefold()]
+            if any(x['due_at']==item['due_at'] for x in same):continue
+            if same:
+                item=dict(item,deadline_conflict=True)
+                for x in same:x['deadline_conflict']=True
+            items.append(item)
+    items.sort(key=lambda i:i['due_at'])
+    profile=load_profile()
+    items=[dict(i,emphasis=course_health.calendar_emphasis(i,profile)) for i in items]
+    value['unselected_items']=sum((i.get('course','').strip().casefold() if i.get('course')!='Course not named' else 'unassigned calendar items') not in included for i in items)
+    value['items']=[i for i in items if (i.get('course','').strip().casefold() if i.get('course')!='Course not named' else 'unassigned calendar items') in included]
+    return value
+
 
 def saved_courses():
     root = data_directory()
@@ -98,11 +121,25 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path == "/api/state":
                 self.send_data(200, {"profile": load_profile(), "uses": USES, "goals": GOALS, "styles": STYLES,
-                                     "tools": TOOLS, "courses": saved_courses()})
+                                     "tools": TOOLS, "courses": saved_courses(), "onboarding": onboarding.status(), "providers":providers.available(),"provider_connections":providers.connection_status(),"ai_preferences":providers.ai_preferences()})
+            elif path == "/api/library":
+                lib=materials.library()
+                if not lib['all_courses']:
+                    # A calendar saved before classes were tracked still lists the student's classes.
+                    items=calendar_feed.load_cache().get('items',[])
+                    if items:
+                        materials.calendar_courses(items);lib=materials.library()
+                self.send_data(200, {**lib, "drive": onboarding.drive_setup_status()})
+            elif path == "/api/import/status":
+                self.send_data(200,{**course_import.status(),'saved_reports':course_import.saved_reports()})
+            elif path == "/api/google/status":
+                self.send_data(200,google_connection.status())
             elif path == "/api/calendar":
-                self.send_data(200, calendar_feed.view())
-            elif path in ("/", "/app.js", "/style.css"):
-                name, mime = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[path]
+                self.send_data(200, student_calendar())
+            elif path in ("/hand-connection.webp","/hands-cutout.webp","/hands-cobalt.webp","/course-swirl.webp","/halftone-clouds.webp"):
+                self.send_data(200,(STATIC / path.lstrip("/")).read_bytes(),"image/webp")
+            elif path in ("/", "/app.js", "/style.css", "/glass.css", "/motion.css", "/motion.js", "/atmosphere.css", "/cobalt.css"):
+                name, mime = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"), "/glass.css": ("glass.css", "text/css"), "/motion.css": ("motion.css", "text/css"), "/motion.js": ("motion.js", "text/javascript"), "/atmosphere.css": ("atmosphere.css", "text/css"), "/cobalt.css": ("cobalt.css", "text/css")}[path]
                 content = (STATIC / name).read_text().replace("APP_TOKEN_PLACEHOLDER", self.server.token)
                 self.send_data(200, content.encode(), mime)
             else:
@@ -116,7 +153,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             path = urlsplit(self.path).path
             is_assignments = path == "/api/assignments"
-            limit = _ICS_LIMIT if path == "/api/calendar/import" else _ASSIGN_LIMIT if is_assignments else 16384
+            limit = 30000000 if path == "/api/import/file" else _ICS_LIMIT if path == "/api/calendar/import" else 850000 if path == "/api/material" else _ASSIGN_LIMIT if is_assignments else 16384
             length = int(self.headers.get("Content-Length", "0"))
             if length < 1 or length > limit:
                 raise ValueError("Request is empty or too large")
@@ -125,7 +162,100 @@ class Handler(BaseHTTPRequestHandler):
             value = json.loads(self.rfile.read(length))
             if not isinstance(value, dict):
                 raise ValueError("Expected a JSON object")
-            if path == "/api/profile":
+            if path in ("/api/assignments","/api/calendar/effort") and not providers.ai_preferences()["enabled"]:raise ValueError("AI is switched off on this Mac.")
+            if path == "/api/import/file":
+                import base64
+                try:
+                    data=base64.b64decode(value.get('data',''),validate=True)
+                    self.send_data(200,course_import.import_local_files(value.get('course_id'),value.get('filename'),data))
+                except (course_import.ImportError,ValueError) as exc:
+                    self.send_data(400,{'error':str(exc) if isinstance(exc,course_import.ImportError) else 'The file upload was invalid.'})
+            elif path == '/api/ai/preferences':
+                self.send_data(200,providers.ai_preferences(value.get('enabled')))
+            elif path == '/api/course/health':
+                self.send_data(200,course_health.inspect(value.get('course_id')))
+            elif path == '/api/material/category':
+                self.send_data(200,materials.recategorize(value.get('id'),value.get('kind')))
+            elif path == "/api/import/action":
+                try:self.send_data(200,course_import.command(value.get('action'),value.get('courses')))
+                except course_import.ImportError as exc:self.send_data(400,{'error':str(exc)})
+            elif path == "/api/google/configure":
+                try:self.send_data(200,google_connection.configure(value.get('credentials')))
+                except google_connection.GoogleError as exc:self.send_data(400,{'error':str(exc)})
+            elif path == "/api/google/connect":
+                try:self.send_data(200,google_connection.begin())
+                except google_connection.GoogleError as exc:self.send_data(400,{'error':str(exc)})
+            elif path == "/api/google/disconnect":
+                self.send_data(200,google_connection.disconnect())
+            elif path == "/api/semester":
+                self.send_data(200,materials.select_semester(value.get('courses')))
+            elif path == "/api/provider/configure":
+                try:
+                    result=providers.configure(value.get('provider'),value.get('key'),value.get('model'))
+                    providers.label_connection(value.get('provider'),value.get('billing_label') or 'Owner not specified')
+                    self.send_data(200,{'providers':result,'connections':providers.connection_status()})
+                except providers.ProviderError as exc:self.send_data(400,{'error':str(exc)})
+            elif path == "/api/research":
+                try:
+                    load_secrets()
+                    result=providers.web_search(value.get('query'),value.get('provider','claude'),value.get('consent'))
+                    if value.get('course_id'):
+                        thread=materials.thread(value.get('thread_id'),value['course_id'])
+                        thread=materials.save_turn(thread,'Public web research: '+value['query'],result)
+                        result.update(thread_id=thread['id'],messages=thread['messages'])
+                    self.send_data(200,result)
+                except providers.ProviderError as exc:self.send_data(400,{'error':str(exc)})
+            elif path == "/api/onboarding":
+                try:self.send_data(200,onboarding.save(value.get('step'),value.get('complete') is True))
+                except onboarding.SetupError as exc:self.send_data(400,{'error':str(exc)})
+            elif path == "/api/onboarding/sample-calendar":
+                content=(Path(__file__).parent.parent/'samples'/'sample-brightspace-calendar.ics').read_text()
+                result=calendar_feed.import_calendar(content,'sample',estimate_effort=False)
+                materials.calendar_courses(result['items'])
+                self.send_data(200,student_calendar(result))
+            elif path == "/api/onboarding/sample-notes":
+                course=materials.add_course('FIN-UB 103 Sample Corporate Finance',selected=False)
+                content=(Path(__file__).parent.parent/'samples'/'sample-finance-notes.md').read_text()
+                materials.add_material(course['id'],'Invented finance practice notes',content,'lecture','manual','sample-finance-notes')
+                self.send_data(200,{'saved':True,'message':'Sample notes saved. Include the sample class explicitly in Classes this semester to use it.'})
+            elif path == "/api/connect/calendar":
+                try:self.send_data(200,student_calendar(onboarding.connect_calendar(value.get('link'))))
+                except onboarding.SetupError as exc:self.send_data(400,{'error':str(exc)})
+            elif path == "/api/connect/drive":
+                try:self.send_data(200,onboarding.configure_drive_folder(value.get('folder')))
+                except onboarding.SetupError as exc:self.send_data(400,{'error':str(exc)})
+            elif path == "/api/course":
+                self.send_data(200, materials.add_course(value.get("name"),selected=True))
+            elif path == "/api/material":
+                doc=materials.add_material(value.get("course_id"),value.get("title"),value.get("text"),value.get("kind","lecture"))
+                self.send_data(200, {k:v for k,v in doc.items() if k!='text'})
+            elif path == "/api/material/read":
+                self.send_data(200, materials.get_material(value.get("id")))
+            elif path == "/api/material/delete":
+                materials.delete_material(value.get("id"));self.send_data(200,{"deleted":True})
+            elif path == "/api/thread":
+                self.send_data(200, materials.thread(value.get("id"),value.get("course_id")))
+            elif path == "/api/chat":
+                try:
+                    load_secrets()
+                    result=tutor.chat(value.get("course_id"),value.get("question"),value.get("mode","auto"),value.get("thread_id"),value.get("consent"),provider=value.get("provider","claude"))
+                    self.send_data(200,result)
+                except tutor.TutorError as exc:
+                    self.send_data(400,{"error":str(exc)})
+            elif path == "/api/drive/sync":
+                try:self.send_data(200,drive_sync.sync())
+                except drive_sync.DriveError as exc:self.send_data(400,{"error":str(exc)})
+            elif path == "/api/calendar/effort":
+                if value.get("consent") is not True:
+                    raise ValueError("AI processing must be explicitly selected")
+                if not calendar_feed.view()['ai_ready']:
+                    self.send_data(400,{"error":"Configure a Claude API key locally and install anthropic to estimate effort. Calendar import works without AI."})
+                    return
+                cache=calendar_feed.load_cache()
+                cache['labels'],_=calendar_feed.label_items(cache.get('items',[]),cache.get('labels',{}))
+                calendar_feed._save_cache(cache)
+                self.send_data(200,student_calendar(calendar_feed.view(cache)))
+            elif path == "/api/profile":
                 profile = save_profile(value.get("main_uses"), value.get("semester_goals"), value.get("study_style"))
                 self.send_data(200, {"profile": profile})
             elif path == "/api/plan":
@@ -162,16 +292,17 @@ class Handler(BaseHTTPRequestHandler):
                             load_secrets()  # pick up a link added after the server started
                         except (ValueError, OSError):
                             pass
-                        result = calendar_feed.sync_feed()
+                        result = calendar_feed.sync_feed(estimate_effort=False)
                     else:
                         ics_text = value.get("ics_text")
                         if not isinstance(ics_text, str) or not ics_text.strip():
                             raise calendar_feed.CalendarError("Choose an .ics calendar file to upload.")
-                        result = calendar_feed.import_calendar(ics_text, "file")
+                        result = calendar_feed.import_calendar(ics_text, "file", estimate_effort=False)
                 except calendar_feed.CalendarError as exc:
                     self.send_data(400, {"error": str(exc)})
                     return
-                self.send_data(200, result)
+                materials.calendar_courses(result.get("items",[]))
+                self.send_data(200, student_calendar(result))
             else:
                 self.send_data(404, {"error": "Action not found"})
         except (ValueError, TypeError, OSError):
@@ -192,9 +323,11 @@ def main():
         server = LocalServer(("127.0.0.1", args.port))
     except OSError:
         parser.exit(1, "Port unavailable. Try --port 8766.\n")
+    stop=threading.Event()
+    drive_sync.start_worker(stop)
     address = f"http://127.0.0.1:{server.server_port}"
     print("Dashboard:", address)
-    print("Local profile and course data stay outside the repository. The Assignments tab calls Claude only when you click Analyze.")
+    print("Local profile and course data stay outside the repository. Calendar and transcript sync do not call AI. Study chat calls the selected Claude/OpenAI provider only with consent. Effort estimates use Claude when selected. Public web research requires its own consent.")
     print("Keep this Terminal open. Press Control+C to stop.")
     if not args.no_browser:
         threading.Timer(0.5, lambda: webbrowser.open(address)).start()
@@ -203,7 +336,9 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
+        stop.set()
         server.server_close()
 
 if __name__ == "__main__":
     main()
+

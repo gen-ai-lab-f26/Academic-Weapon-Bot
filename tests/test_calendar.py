@@ -223,6 +223,15 @@ class EndpointTests(unittest.TestCase):
         raw = resp.read().decode()
         return resp.status, json.loads(raw), raw
 
+    def test_library_recovers_classes_from_older_saved_calendar(self):
+        # A calendar cache written before class tracking existed must still list classes.
+        real = cf.events_to_assignments
+        with patch.object(cf, "events_to_assignments", side_effect=lambda ev, now=None: real(ev, now=NOW)):
+            cf.import_calendar(SAMPLE_ICS, "file")
+        self.assertTrue(cf.load_cache().get("items"))
+        courses = self.call("/api/library")[1]["all_courses"]
+        self.assertTrue(courses)
+
     def test_calendar_requires_token(self):
         status, _, _ = self.call("/api/calendar", token=False)
         self.assertEqual(status, 403)
@@ -232,7 +241,11 @@ class EndpointTests(unittest.TestCase):
         with patch.object(cf, "events_to_assignments", side_effect=lambda ev, now=None: real(ev, now=NOW)):
             status, value, raw = self.call("/api/calendar/import", {"ics_text": SAMPLE_ICS})
         self.assertEqual(status, 200)
-        self.assertEqual(len(value["items"]), 3)
+        self.assertEqual(len(value["items"]), 0)
+        courses=self.call("/api/library")[1]["all_courses"]
+        self.call("/api/semester",{"courses":[c["id"] for c in courses]})
+        value=self.call("/api/calendar")[1]
+        self.assertEqual(len(value["items"]),3)
         self.assertTrue(value["connected"])
         self.assertFalse(value["ai_ready"])
         self.assertEqual(value["items"][0]["effort"], "unlabeled")
@@ -245,9 +258,15 @@ class EndpointTests(unittest.TestCase):
         self.assertNotIn("SECRET123", cache)
 
     def _import_sample(self):
+        """Import the sample calendar and select its classes for this semester
+        (the student workspace only shows selected classes)."""
         real = cf.events_to_assignments
         with patch.object(cf, "events_to_assignments", side_effect=lambda ev, now=None: real(ev, now=NOW)):
-            return self.call("/api/calendar/import", {"ics_text": SAMPLE_ICS})
+            result = self.call("/api/calendar/import", {"ics_text": SAMPLE_ICS})
+        courses = self.call("/api/library")[1]["all_courses"]
+        self.call("/api/semester", {"courses": [c["id"] for c in courses]})
+        status, value, raw = self.call("/api/calendar")
+        return result[0], value, raw
 
     def test_import_never_calls_claude_even_with_a_key(self):
         # Teammate review (Dec 6): importing must stay separate from AI estimates.
@@ -301,3 +320,4 @@ class EndpointTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

@@ -1,54 +1,76 @@
-# Workflow and tool contracts
+# Academic Weapon: implemented workflow and tool contracts
 
-## Setup
-Ask three short questions and save answers locally. The local dashboard uses buttons; Terminal uses numbered choices. See `docs/DASHBOARD_SETUP.md` for implementation details. Students can repeat setup to change preferences. On every request, reload the profile from disk.
+This is the operational contract for the local student app. Source code, fictional tests and this document belong in GitHub. Real course content, calendars, profiles, conversations, credentials, import reports and browser sessions stay in the student's private data directory outside the checkout.
 
-## Student experience and assistant rules
-See [ASSISTANT_BEHAVIOR.md](ASSISTANT_BEHAVIOR.md) for student page roles, source navigation, deadline warning behavior, study modes, model options and accessibility. These are implementation contracts; AI tutoring and real evidence retrieval remain pending.
+## First use and connections
 
-## Request workflow
-1. Read profile and understand request.
-2. Select relevant tools and check saved source freshness.
-3. Retrieve evidence from the local course repository and, when connected, Granola/calendar.
-4. Compare dates, source presence and timestamps with code.
-5. Generate a direct answer from evidence (model integration pending).
-6. Review factual support; unsupported claims must be removed or explicitly uncertain.
-7. Show answer, sources, last sync and unresolved conflicts.
+1. Save priorities, semester goals and study preferences. These change teaching suggestions, never factual due dates or source accuracy.
+2. Sign into NYU in the local course browser. The student enters password and MFA on NYU's pages. Discover accessible courses and select the current semester. Read-only import checks the content table of contents, visible/unlocked topics, the separate course overview and attachment, and assignment instructions/attachments. Calendar subscription is an independent source, not proof of a complete course repository.
+3. Optionally connect Google Drive. An app owner must register a Google Desktop OAuth client once, enable Drive API and configure allowed test users. Google OAuth uses PKCE and a state-checked loopback callback. The read-only Drive scope is broader than one folder; disclose this before authorization. The importer restricts itself to the dedicated folder selected by the student. It checks for changes every five minutes while the app runs, not instantly. A service-account folder remains an alternative.
+4. Review actual source coverage per class. A missing syllabus/slide category means **not identified in the saved files**, not that the professor did not post it. Students can inspect and correct categories. Corrections survive refreshing the same source.
+5. Connect a Claude or OpenAI API key on the Mac where the app is running to enable model conversations. Repository access never transfers a teammate's credentials. A billing label is user-supplied, not verified ownership. Configured means a key/dependency is present, not that provider credit/model access has been verified.
 
-The main assistant orchestrates the workflow. Deadline verification and answer review are steps, not independently deployed agents in this skeleton.
+## What matters in each class
 
-| Tool | Input | Output | Status |
-| --- | --- | --- | --- |
-| Read user profile | Current local installation | Goals, priorities, study preferences | Implemented |
-| Sync Brightspace | Authenticated connection and selected courses | Local sources, sync time, changes, coverage/errors | Pending feasibility test with NYU |
-| Search course repository | Question, course filters | Relevant excerpts and source/page identifiers | Pending |
-| Search Granola transcripts | Authorized account, course/date/query | Passages, lecture identifiers, timestamps | Pending; plan access must be checked |
-| Read calendar | Authorized calendar, date window | Commitments and source-linked deadlines | Pending |
-| Verify deadline | Saved source records for ONE assignment | Agreement/conflict/incomplete status and freshness | Implemented comparison; no extraction yet |
-| Review answer | Claims and retrieved evidence | Supported/unsupported/uncertain claims | Pending |
-| Search web | Research question stripped of private course content | External sources labeled as external | Pending, lower priority |
+The course workspace separates syllabus, lecture slides, lecture transcripts, assignments, personal notes, readings and other files. Automatic categories use file names, module locations and a bounded opening excerpt; they are editable suggestions.
 
-## Source record
-A future import should retain course ID, assignment ID, title, source ID/location, raw date text, timezone-aware due time, retrieved_at, content version/hash and source type. Missing times stay missing. Never infer midnight from a date alone.
+For a class study brief, select bounded representative passages across syllabus, assignments, slides, transcripts and readings, rather than taking six passages from the first file. Supply the selected class name and its saved-file inventory to the tutor alongside the current student goals. The inventory gives titles/categories only; it does not prove the model read every document.
 
-The implemented verifier accepts already-normalized fictional or imported records. It compares timezone-aware instants but does not decide which conflicting source wins. Agreement among saved sources is not proof that Brightspace has not changed. Assignment matching, date extraction and validation of current authoritative sources still need implementation.
+The tutor should:
 
-## Refresh rules
-Use saved sources by default; do not trigger a login on every answer. Explicit refresh attempts may reuse a valid session. If expired, offer reconnect and label cached data. Never claim a live update without fetching it. Scheduled refresh prompts and exam reminders are deferred. Background work requires an app/process to be running; no unattended behavior exists yet.
+- Identify topics, assignment requirements and professor callouts supported by the supplied passages.
+- Ask which exam, assignment or concept the student wants to work on and adapt to their requested format.
+- Separate actual professor statements from general explanations and newly generated practice.
+- Identify unreviewed or missing sources and partial text extraction.
+- Avoid invented exam scope, grade weights, deadlines or a claim that all course files have been reviewed.
 
-## Data boundary
-Code, fictional tests and docs sync through GitHub. Each Mac has its own profile and later course database outside the checkout. Repository access does not grant access to another student's local files. Local storage is not encryption; privacy also depends on the computer's account security. No AI provider is connected yet; cloud processing would require a separate explicit configuration decision.
+This is a bounded source-review workflow, not an autonomous background analysis of every course. Building a brief sends the consented data to the selected model and uses API credit. Source import and repair diagnosis do not.
 
-## Next implementation decisions
-1. Check Python availability and memory on both Macs.
-2. Test Brightspace login and one AI Lab course import locally.
-3. Verify the new dashboard/button onboarding on both Macs, then connect real sources.
-4. Add evidence search, then test an appropriate model without assuming free hosted API access.
-5. Connect Granola and calendar; evaluate with outside students.
+## Conversation workflow
 
-## Repository migration
-The active repository is gen-ai-lab-f26/Academic-Weapon-Bot, created from the professor's template. Original code history remains in academic-weapon-j-d; source files were copied, not history-rewritten. Keep the template website layout/configuration. No private data was transferred.
+1. Validate the active class and local thread; reload saved preferences.
+2. Recognize an explicit missing-file/import maintenance request. Return local source counts, gaps and repair actions without an AI call. Do not claim the repair ran.
+3. Retrieve up to six relevant passages from the selected class. For an explicit class study brief, balance source categories. There is no cross-class fallback. This is lexical retrieval, not an exhaustive semantic search.
+4. Check selected-provider configuration and require explicit consent before sending question, goals, recent messages, class file inventory and relevant excerpts. Provider API billing is separate from consumer ChatGPT/Claude subscriptions.
+5. Let the student converse naturally. Ordinary conceptual questions can receive clearly labelled general explanations even if local retrieval is empty. Exact course-specific dates, grades and professor requirements need course evidence. If absent, explain the gap instead of guessing.
+6. Validate quoted evidence against the supplied passages. Unsupported course blocks are withheld. Exact quote matching does not establish that a claim logically follows or that the source is current.
+7. Show the answer and expandable source passages with saved time/version and original source link where available. Save the class-scoped conversation locally.
 
+## Tool contracts
 
-## Student experience and assistant behavior
-See [ASSISTANT_BEHAVIOR.md](ASSISTANT_BEHAVIOR.md) for the implementation contract, source navigation, study modes and model boundary. This is a target contract; pending features are not implemented by writing this document. The dashboard keeps request planning and fictional checker controls under Prototype testing. They are not student navigation or AI answers.
+| Tool | Inputs | Result and boundaries |
+| --- | --- | --- |
+| Course import | Local NYU session and selected course IDs | Supported readable sources, exact structured assignment dates, partial import report. GET only. No grades, submissions, locked/hidden items or external document hosts. Permission denials remain denials. |
+| Source classification | Title, module location, opening text | Suggested category. Student corrections override the suggestion. Does not establish completeness. |
+| Course diagnosis | Active class ID | Local counts, missing categories, per-file errors and repair actions. No AI/key required. |
+| Retry one class | Student clicks Retry this class; a prior class import report | Queued read-only import using the local session. Re-login may be required. Actual results are reported; no guaranteed recovery. |
+| Manual fallback | Student-selected supported document or bounded course ZIP | Local text extraction with explicit skips/limits; not a live sync. |
+| Course retrieval | Question + selected class | Versioned text passages with locators and source URLs. No cross-class retrieval. |
+| Class study brief | Explicit student request, goals, inventory, representative passages | Model response with source quotations and partial-coverage limitations. Requires AI consent. |
+| Public research | Separately typed public query and explicit consent | Provider web-search result and actual citation links. No automatic class files, profile or private chat context are sent. |
+| Calendar emphasis | Event title and optional saved effort estimate | Label/colour for exam, major assignment or other date; no invented grading weight or changed deadline. |
+| Saved deadline comparison | Structured records for the same title/course | Highlights disagreeing saved dates; does not infer which date is authoritative or verify a new professor correction. |
+
+## Repair experience
+
+Every Home class exposes Fix missing materials. It shows saved categories and the last import report, with original Brightspace links for file-specific failures. The student can retry that class, reconnect NYU, inspect/correct existing file categories, or upload a missing document. The chatbot can direct a maintenance request to this same panel. Repairs do not bypass access restrictions and are never silently performed by model output or instructions inside a document.
+
+Course-file links are limited to the selected course's same-host content store, with no cross-host redirects or path traversal. HTML wrappers may expose permitted linked course documents. External/LTI/Google documents outside that boundary are reported for manual review, not silently fetched. See STUDENT_APP.md for file and storage limits.
+
+## Calendar and exam support
+
+Colours always have accompanying text labels. Exam titles open a prefilled exam-preparation request; major assignments open flexible assignment help. Highlights use title keywords or saved effort estimates, not verified assignment importance. User goals guide coaching, not deadline changes. Unknown times remain unknown in the UI; inherited calendar normalization still needs live-case checking. A saved-source conflict remains unresolved until the student checks originals.
+
+## Current validation limits
+
+Unit/endpoint fixtures are not live NYU/Google/provider validation. The development environment has not authenticated to the student's classes or verified recovery of their missing syllabi. Browser visual behavior and real model quality must be tested on a Mac. Google registration/authorization, provider credit and NYU access must be configured by authorized account holders. Outside-user testing and a fix/retest remain essential assignment evidence.
+
+Pending: exhaustive semantic retrieval, full-course automatic analysis, OCR/audio/video ingestion, native Granola integration, push deadline notifications, NYU-supported managed integration, remote multi-user hosting and verified grade-weight extraction. Do not present these as working features.
+
+## Semester selection and optional AI setup update
+
+Setup now has five steps: goals, Brightspace, Drive, optional AI, then class review. Brightspace import checkboxes save the actual semester choice, excluding previously active extra classes while retaining their data. Calendar and Drive discovery do not automatically include new classes. Older installations receive a class-selection review if they never saved an explicit semester choice. Prototype samples require explicit inclusion.
+
+Send becomes Set up AI when a key is absent and Turn on AI when disabled, keeping the message draft. The setup guide links to official key pages and explains separate API billing. The persistent local AI switch blocks chat generation, public research and legacy AI endpoints when off, without deleting keys. Per-conversation data consent is still required. Source import and local repair diagnostics remain available.
+
+Course imports also check up to 40 accessible module descriptions for text and permitted same-course file links. Reports distinguish content, overview and assignment access: successfully importing assignments does not prove the syllabus and slides were checked. Access restrictions are not bypassed. Live recovery of the reported missing syllabi remains unverified.

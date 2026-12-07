@@ -1,0 +1,6 @@
+# Optional local Brightspace browser and document readers.
+playwright
+pypdf
+python-docx
+python-pptx
+openpyxl
