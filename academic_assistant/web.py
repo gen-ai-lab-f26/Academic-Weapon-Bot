@@ -167,7 +167,7 @@ def main():
         parser.exit(1, "Port unavailable. Try --port 8766.\n")
     address = f"http://127.0.0.1:{server.server_port}"
     print("Dashboard:", address)
-    print("Local profile and course data stay outside the repository. No AI provider is connected.")
+    print("Local profile and course data stay outside the repository. The Assignments tab calls Claude only when you click Analyze.")
     print("Keep this Terminal open. Press Control+C to stop.")
     if not args.no_browser:
         threading.Timer(0.5, lambda: webbrowser.open(address)).start()

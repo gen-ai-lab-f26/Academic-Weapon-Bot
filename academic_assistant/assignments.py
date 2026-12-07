@@ -35,6 +35,7 @@ Required JSON structure:
   ]
 }}
 
+One item per separately submitted assignment. If one assignment has several parts, keep it as one item and mention the largest parts in effort_reason instead of splitting it.
 Effort scale: light < 2 h; medium 2-6 h; heavy > 6 h.
 due_date_as_written: copy the exact due-date phrase from the assignment description or syllabus only. Empty string if no date found.
 lecture_quotes: each item must be a contiguous excerpt copied character-for-character from the lecture notes, about something that affects this assignment. Do not add, remove, reorder or rephrase any words, and do not add labels or lead-ins such as "the notes say". Keep each excerpt under 40 words. If the notes are empty or say nothing about this assignment, return an empty array.

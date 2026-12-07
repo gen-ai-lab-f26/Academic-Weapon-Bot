@@ -41,7 +41,7 @@ Record elapsed time, manual steps, factual correctness, source support, cost, an
 Recruit 2–3 students outside Jacobo/Daniel's team. Give tasks without coaching. Record anonymized observations, failures, changes and retests. Keep personal course content out of this log.
 
 ## Real failure caught and fixed
-[Pending actual user testing. Do not invent a failure.]
+See "2026-12-06: Assignments view, real-use failure and fix" below. Found by Daniel (the target user) on his own course materials; outside-tester failures still pending.
 
 ## 2026-11-29: template-repository transfer
 Copied the runtime and tests into Academic-Weapon-Bot while retaining the professor's website configuration/layout. Original history remains in academic-weapon-j-d. Re-ran `python3 -m unittest discover -s tests -v`: all 9 tests passed in the development environment. Compared runtime files with the original local starter: unchanged. No private profiles, course files, tokens or credentials were transferred. Mac and outside-user tests remain pending. GitHub Pages build/render validation is pending after merge and enablement.
@@ -60,3 +60,23 @@ Automated tests: Daniel reports all 18 tests passed on Python 3.9.6 (per the PR 
 | Workflow preview | Pass | Showed 7-step plan using saved priorities |
 
 Follow-up: consider a post-onboarding confirmation and an unsaved-changes warning; neither blocks merging #6.
+
+## 2026-12-06: Assignments view, real-use failure and fix (Daniel, self-test)
+
+Setup: Daniel's Mac, branch `daniel/assignment-board`, real Anthropic key (Claude Haiku), real course materials. Course names omitted (C1 = PE finance LBO assignment, C2 = reflection outline).
+
+| Run | Input | Result |
+|---|---|---|
+| 1 | C2 instructions, no notes | Pass. Medium effort; due date shown and traced to the pasted text; no lecture quotes (none provided). |
+| 2 | C1 assignment prompt, lecture-notes box empty | Guardrail pass. Heavy effort; "due date not found in source" (prompt has no date); model returned 3 "lecture quotes" with no notes available, and all 3 were removed as not found. |
+| 3 | C1 prompt + lecture notes | **Fail.** All 6 returned quotes removed, including formulas that do appear in the notes. |
+| 4 | Same as run 3, after fix `1f74c73` | **Pass.** Quotes kept (e.g. 4 on the value-attribution part, including the revenue, margin and multiple formulas); due date still correctly flagged as not in source. |
+
+Cause of run 3: (1) notes used Unicode minus (−), times sign (×) and markdown emphasis that the verifier did not fold; (2) the prompt did not forbid the model from adding lead-in words around a quote.
+
+Fix: prompt requires contiguous character-for-character excerpts with no added words; verifier folds dashes/minus, ×, markdown markers, case and trailing punctuation, but never words, so reworded or prefixed quotes still fail. 6 new unit tests; 52/52 passing.
+
+Observations for next iteration:
+- The model split one C1 assignment into 7 cards (one per component). Prompt change to keep one card per separately submitted assignment is in progress.
+- Brightspace gives assignments as downloaded files; the view accepts pasted text only. File upload or Brightspace import is a next step.
+- Input for run 4 came partly from a Granola AI summary rather than raw notes; quotes are verified against what was pasted, not against the original lecture.
