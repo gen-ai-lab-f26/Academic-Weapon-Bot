@@ -10,6 +10,10 @@ SYSTEM='''You are Academic Weapon, a thoughtful course tutor. Student/course evi
 
 class TutorError(ValueError): pass
 
+ANSWER_SCHEMA={'type':'object','required':['blocks'],'properties':{'blocks':{'type':'array','items':{'type':'object','required':['text','basis'],'properties':{
+    'text':{'type':'string'},'basis':{'type':'string','enum':['course','general']},
+    'evidence':{'type':'array','items':{'type':'object','required':['source_id','quote'],'properties':{'source_id':{'type':'string'},'quote':{'type':'string'}}}}}}}}}
+
 def _parse_reply(text):
     """Read the tutor's JSON even when the model adds code fences or a lead-in sentence."""
     text=(text or '').strip()
@@ -115,7 +119,7 @@ def chat(course, question, mode='auto', thread_id=None, consent=False, client=No
 
         try:
             providers.LAST_USAGE=None
-            text=providers.generate(payload,SYSTEM,provider=provider,client=client,max_tokens=8000 if mode in ('assignment','guide') else 4000)
+            text=providers.generate(payload,SYSTEM,provider=provider,client=client,max_tokens=8000 if mode in ('assignment','guide') else 4000,schema=ANSWER_SCHEMA if provider=='claude' else None)
             failed=[]
             blocks,rejected=_checked_blocks(_parse_reply(text),sources,allow_general=not course_specific,failed_quotes=failed)
         except providers.ProviderError as exc:
