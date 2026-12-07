@@ -152,6 +152,10 @@ class Handler(BaseHTTPRequestHandler):
             elif path in ("/api/calendar/sync", "/api/calendar/import"):
                 try:
                     if path == "/api/calendar/sync":
+                        try:
+                            load_secrets()  # pick up a link added after the server started
+                        except (ValueError, OSError):
+                            pass
                         result = calendar_feed.sync_feed()
                     else:
                         ics_text = value.get("ics_text")

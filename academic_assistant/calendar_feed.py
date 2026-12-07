@@ -185,7 +185,7 @@ def feed_url():
 def fetch_feed(url, opener=None):
     opener = opener or urlopen
     if not url:
-        raise CalendarError("Brightspace isn't connected yet. Add your calendar link to secrets.env (see README), or upload an .ics file.")
+        raise CalendarError("Brightspace isn't connected yet: no BRIGHTSPACE_ICAL_URL line was found in secrets.env. Add it on its own line (see README), save, and press Sync again. Or upload an .ics file.")
     if not url.lower().startswith("https://"):
         raise CalendarError("The calendar link must start with https:// or webcal://.")
     request = Request(url, headers={"User-Agent": "AcademicWeapon/0.3 (local student dashboard)"})
