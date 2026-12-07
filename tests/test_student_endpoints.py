@@ -44,7 +44,7 @@ class StudentEndpoints(unittest.TestCase):
     def test_chat_without_sources_does_not_need_cloud_consent(self):
         self.request('/api/profile',{'main_uses':['Deadlines'],'semester_goals':['Stay organized'],'study_style':'A mix'})
         _,course=self.request('/api/course',{'name':'Fictional Finance'})
-        status,result=self.request('/api/chat',{'course_id':course['id'],'question':'Explain a supernova'})
+        status,result=self.request('/api/chat',{'course_id':course['id'],'question':'When is my assignment due?'})
         self.assertEqual(status,200);self.assertEqual(result['network_calls'],0)
         self.assertEqual(len(self.request('/api/thread',{'course_id':course['id'],'id':result['thread_id']})[1]['messages']),2)
     def test_drive_without_setup_does_not_expose_local_paths(self):

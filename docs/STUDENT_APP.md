@@ -1,3 +1,59 @@
+# Functionality update: course import, Google sign-in and flexible chat
+
+This draft now includes the following implementation for live evaluation. Automated tests are not proof that NYU grants access or that model answers are high quality.
+
+## First live test: actual Brightspace course content
+
+1. Stop the old server. In the project folder, use a virtual environment and install the optional import tools:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-import.txt anthropic
+python -m playwright install chromium
+python -m academic_assistant.web
+```
+
+The Mac launcher now uses .venv/bin/python when available. Python 3.10+ is required for these optional tools; earlier Python 3.9 foundation-test results do not establish optional browser/parser compatibility.
+
+2. From Home choose Manage connections → Open NYU sign-in. Password and MFA entry take place only on NYU's normal sign-in page in a separate local browser. The browser profile is stored privately outside the checkout.
+3. Return to the app and select Show my classes. Choose only the classes to import for this semester, then Import selected classes. The importer uses documented read-only enrollment, content and assignment routes with the student's existing session. Some Brightspace deployments require a separately approved API application: if NYU returns 401/403, no protection is bypassed and no successful import is claimed. This must be verified live on the student's Mac.
+4. Review the report: accessible course content, syllabus files and assignment instructions/attachments are cached/extracted where supported. PDF/DOCX/PPTX/XLSX/plain text/HTML readers are supported. Scanned PDFs need OCR; audio/video/legacy formats and external links are not imported. Reports flag errors and partial extraction. No grades or student-submission endpoints are called and no coursework is changed.
+5. Use Home → Classes this semester to exclude old/future classes and include only relevant labels. A calendar feed is not a full semester roster; do not infer semester membership solely from an event date. Class-name differences between feed, roster and Drive folders may need explicit selection/consistent labels; semantic class merging is not implemented.
+
+Limits: at most 12 selected classes per job, 200 content topics/100 assignment folders per class, 20 MB per file, 100 MB per class/job, 500 MB raw-file cache and at least 500 MB disk free. Text extraction is capped at 200,000 characters, 100 PDF pages, 200 slides; spreadsheets use limited cached cell values without evaluating formulas. These limitations travel with the evidence; do not claim a complete import when some sources are inaccessible or truncated.
+
+If API access is denied, a fallback in Class information accepts an ordinary downloaded course ZIP or supported document. ZIPs reject traversal/symlinks and oversized extraction. This imports extracted text locally and reports unsupported files; it is not a live sync or permission bypass. It is an explicit one-time fallback, not the desired automatic workflow. An NYU-approved integration may still be required for fully automatic access.
+
+## Google Drive: normal account authorization
+
+The existing limited shared-folder service account remains optional. A new desktop OAuth connection supports personal Google sign-in and token refresh. The app owner must first create a Google Cloud project, enable Google Drive API, configure OAuth consent/test users, create a Desktop app OAuth client and add its downloaded JSON using the owner setup control in the notes step. A Claude API key does not provide Google credentials. No Google Cloud project or real account connection was created by this development session.
+
+Then the student chooses Connect Google account, completes the Google permission screen in the external browser and returns to paste the dedicated transcript-folder link. PKCE and a loopback callback with state validation protect the flow. Credentials/tokens remain private on the Mac; the client secret and access/refresh tokens are never returned to the app UI or committed. OAuth requests read-only Drive scope, which is broader than folder-only permission; the app explicitly explains that and imports only the selected folder. NYU Google policies or unapproved test-user settings may block authorization. Do not claim least-privilege folder-only OAuth access. The service-account alternative has only the folder access shared to its identity.
+
+After a successful connection, the existing worker refreshes Google Docs/plain text in the root/immediate class subfolders every five minutes while the local process runs. No AI call is made during Drive sync. Live account authorization, refresh, revocation and NYU sharing policies still need tests.
+
+## Flexible chat and provider choice
+
+The student can select Claude or OpenAI models, with a local write-only key setup control. OpenAI uses the Responses API with store=false; Claude uses Messages. Model names can be overridden locally with OPENAI_MODEL / ANTHROPIC_MODEL. Defaults are gpt-4.1-mini and the existing Claude Haiku model. Availability and quality require actual API tests; no paid requests were made during development. This is API access to underlying models, not embedding ChatGPT/Claude's web apps, copying their project memories or charging a ChatGPT subscription.
+
+For each message: reload preferences, retrieve selected-class passages, include recent conversation and generate a helpful response. Course-grounded blocks still require matching source quotations. Ordinary concept questions can receive clearly labeled General explanations without matching course passages; this is model knowledge, not professor guidance. Specific course dates/grades/instructions remain source-bound and must not be guessed. The new behavior intentionally supersedes the earlier blanket refusal for all missing retrieval. Quote matching is not semantic entailment verification.
+
+The public web tool is a separate consented action. The student writes/approves a public query. Only that query goes to the selected provider's actual web-search tool—no local sources, profile or chat history. Results require actual provider-returned HTTPS citations. Errors or uncited output are not presented as successful searches. Provider/search charges may apply. Search results are labeled external and never treated as evidence of a private course deadline.
+
+## Required live acceptance checks
+
+- With one real NYU class: sign in, show roster, select the class, import its syllabus and at least one assignment file, and open the extracted citation in chat. Record exact successes/failures; do not upload private documents or session details to GitHub.
+- Exclude a known next-semester class; verify it disappears from Home, Calendar and retrieval and stays excluded after re-sync.
+- Authorize Drive and add/edit a Google Doc in the selected folder; verify local text changes after sync. Test revoked access and retained cached data honestly.
+- Ask a normal conceptual question with no course match; expect a labeled general explanation. Ask for an unknown class deadline; expect no guessed date.
+- Approve a public web query and inspect real citations. Decline consent and verify no search call.
+- Compare against a plain chat with the same model/materials: lecture-to-assignment match, source relevance, changed-preference adaptation, setup time and ongoing manual steps. No superiority claim without measured results.
+
+Official implementation references: https://docs.valence.desire2learn.com/res/enroll.html , https://docs.valence.desire2learn.com/res/content.html , https://docs.valence.desire2learn.com/res/dropbox.html , https://developers.google.com/identity/protocols/oauth2/native-app , https://developers.openai.com/api/docs/quickstart , https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool .
+
+The earlier setup/library notes below remain background. Where they conflict with this update, use the implementation and acceptance checks above.
+
 # Student workspace: run and evaluate this iteration
 
 This branch builds on Daniel's PR #9 at d7e630250e464b764a5c2257d506279e487ddb3f. It is a reviewable integration, not a verified production release. Do not merge over Daniel's pending date-verification changes without reconciling and rerunning the combined tests.

@@ -1,6 +1,24 @@
 # Evaluation and testing log
 
 
+## Functionality iteration: beyond calendar-only context
+
+Jacobo reported that calendar sync returned only some classes and included a future-semester class, that course files were missing, that Drive setup was unavailable, and that blanket missing-evidence refusals made the chatbot unhelpful. These are user-reported observations. No outside-tester retest is invented.
+
+Implemented a separate local Brightspace browser worker: user signs into NYU normally, requests the accessible enrollment list, explicitly selects classes, and imports supported course content and assignment instructions/attachments through documented read-only routes. Files/text and per-source import reports stay outside Git. Hidden/restricted content is not requested with override flags; 401/403/unsupported data is a reported blocker. Supports text/HTML/PDF/DOCX/PPTX/XLSX extraction with file/cache/text/page limits and explicit partial coverage. No grade or submission routes, no changed coursework. Added a bounded ZIP/document fallback for ordinary downloaded course files; this is labeled a local upload, not a live sync. Live NYU API access through the signed-in local context is UNVERIFIED and may require a separately approved institutional API integration.
+
+Added semester selection, persistent inclusion/exclusion and active-class retrieval/calendar filtering. Background discovery does not silently reactivate an excluded class. Explicitly chosen imported/manually added classes can be activated. Course-label differences between sources still need consistent names or explicit selection; automatic semantic merging is not claimed.
+
+Added desktop Google OAuth/PKCE with a loopback callback, state validation, local refresh tokens and a write-only app-registration upload. Requires a Google Cloud Desktop app registration/test-user setup; no real Google account was authorized here. OAuth permission is read-only Drive and broader than a single folder; the UI discloses that while imports are limited to the selected folder. The older shared-folder service account remains supported.
+
+Chat now supports Claude and OpenAI API adapters, explicit local key configuration and general explanations without course matches. Specific private course dates/instructions remain source-bound; general knowledge is labeled rather than presented as professor guidance. Added a separately consented public-query web-search tool using provider tools and requiring provider-returned HTTPS citations. Only the approved query is sent for web research, not class files, goals or history. OpenAI requests use store=false. No paid calls were made during development.
+
+Validation: 125 tests passed, JS syntax and HTML target/duplicate-ID checks passed. Added tests for semester filtering/resync behavior, private key storage, source-backed search/no-consent denial, OpenAI adapter settings, real local OAuth callback state rejection and denial (no Google exchange), accessible course roster parsing, hidden topic skipping, HTML extraction, read-only import with source files/assignment dates, denied import reports, ZIP extraction/traversal rejection, and general help despite missing retrieval. Fictional fixtures and mocked remote providers only. The missing-course test expectations were updated deliberately: general questions may now call a model with consent; unknown private deadlines still must not be guessed.
+
+Not verified: live NYU sign-in/API permissions or real course file import; Google Cloud registration/real authorization/refresh; provider model/web-tool availability/cost/quality; visual browser/Mac/mobile behavior; outside-user retest; superiority over an equal-evidence plain chatbot. The environment still lacks an executable Chromium browser for visual/live tests. The tool code and tests do not establish a working NYU integration. Next required evidence is a real local import of one syllabus and assignment, or a recorded permission failure and a decision on an approved integration.
+
+
+
 ## Guided setup revision after reported user confusion
 
 Jacobo reports that one friend found the Materials page and connection setup confusing. Jacobo also reported opening the app without receiving the initial goal questions; screenshots showed technical calendar/Drive error messages and an empty library. This is a reported observation, not an independently observed or fully documented outside-test session. No tester details or retest results are invented.

@@ -14,4 +14,8 @@ if [ -n "$old" ]; then
     PORT=8766
   fi
 fi
-exec python3 -m academic_assistant.web --port $PORT
+if [ -x ".venv/bin/python" ]; then
+  exec .venv/bin/python -m academic_assistant.web --port "$PORT"
+fi
+exec python3 -m academic_assistant.web --port "$PORT"
+

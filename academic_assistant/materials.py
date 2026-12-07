@@ -44,12 +44,13 @@ def _text(value, maximum, name):
 def course_id(name):
     return hashlib.sha256(name.strip().casefold().encode()).hexdigest()[:20]
 
-def add_course(name):
+def add_course(name, selected=None):
     name = _text(name, 120, 'class name')
     key = course_id(name)
     with _LOCK:
         db = _load()
-        db['courses'][key] = {'id': key, 'name': name}
+        db['courses'].setdefault(key, {'id': key, 'name': name, 'active': not db.get('semester_selected',False)})
+        if selected is not None:db['courses'][key]['active']=bool(selected)
         _save(db)
     return db['courses'][key]
 
@@ -72,12 +73,12 @@ def calendar_courses(items):
 
 
 def add_material(course, title, text, kind='lecture', origin='manual', external_id=None,
-                 modified_at=None, source_url=None):
+                 modified_at=None, source_url=None, coverage=None):
     title = _text(title, 200, 'document title')
     text = _text(text, 200000, 'document text (maximum 200,000 characters)')
-    if kind not in KINDS or origin not in ('manual', 'drive', 'calendar'):
+    if kind not in KINDS or origin not in ('manual', 'drive', 'calendar', 'brightspace', 'upload'):
         raise ValueError('Invalid material type')
-    if source_url and not re.fullmatch(r'https://docs\.google\.com/document/d/[A-Za-z0-9_-]+/edit', source_url):
+    if source_url and not (re.fullmatch(r'https://docs\.google\.com/document/d/[A-Za-z0-9_-]+/edit', source_url) or re.fullmatch(r'https://brightspace\.nyu\.edu/d2l/[A-Za-z0-9_./-]+(?:\?(?:db|ou)=[0-9]+(?:&(?:db|ou)=[0-9]+)*)?',source_url)):
         raise ValueError('Invalid source link')
     key = hashlib.sha256((origin + ':' + external_id).encode()).hexdigest()[:24] if external_id else uuid.uuid4().hex
     with _LOCK:
@@ -86,16 +87,17 @@ def add_material(course, title, text, kind='lecture', origin='manual', external_
             raise ValueError('Choose a class first')
         db['materials'][key] = dict(id=key, course_id=course, title=title, text=text, kind=kind,
             origin=origin, modified_at=modified_at, saved_at=stamp(), source_url=source_url,
-            active=True, version=hashlib.sha256(text.encode()).hexdigest())
+            active=True, coverage=coverage, version=hashlib.sha256(text.encode()).hexdigest())
         _save(db)
     return db['materials'][key]
 
 def library():
     with _LOCK:
         db = _load()
-    return {'courses': list(db['courses'].values()), 'materials': [dict((k,v) for k,v in m.items() if k != 'text')
-            for m in db['materials'].values() if m.get('active',True)],
-            'threads': [dict(id=t['id'],course_id=t['course_id'],title=t['title']) for t in db['threads'].values()]}
+    active={k for k,c in db['courses'].items() if c.get('active',True)}
+    return {'all_courses':list(db['courses'].values()),'courses':[c for k,c in db['courses'].items() if k in active], 'materials': [dict((k,v) for k,v in m.items() if k != 'text')
+            for m in db['materials'].values() if m.get('active',True) and m['course_id'] in active],
+            'threads': [dict(id=t['id'],course_id=t['course_id'],title=t['title']) for t in db['threads'].values() if t['course_id'] in active]}
 
 def get_material(key):
     with _LOCK:
@@ -122,11 +124,11 @@ def reconcile_drive(active_ids):
 
 def retrieve(course, question, limit=6, fallback=False):
     """Lexical retrieval over numbered text passages; no cross-class fallback."""
-    terms = set(re.findall(r'[\w-]{3,}', question.lower())) - {'the','and','what','with','this','that','from','have','help','please'}
+    terms = {w.rstrip('s') for w in re.findall(r'[\w-]{3,}', question.lower())} - {'the','and','what','with','this','that','from','have','help','please'}
     with _LOCK:
         db = _load()
-    if course not in db['courses']:
-        raise ValueError('Choose a class')
+    if course not in db['courses'] or not db['courses'][course].get('active',True):
+        raise ValueError('Choose a class included in this semester')
     passages = []
     for m in db['materials'].values():
         if m['course_id'] != course or not m.get('active', True):
@@ -144,11 +146,11 @@ def retrieve(course, question, limit=6, fallback=False):
                 buf.append(line)
         if buf: chunks.append((start,len(lines),'\n'.join(buf)))
         for a,b,text in chunks:
-            words=set(re.findall(r'[\w-]{3,}', (m['title']+' '+text).lower()))
+            words={w.rstrip('s') for w in re.findall(r'[\w-]{3,}', (m['title']+' '+text).lower())}
             score=len(terms & words)
             passages.append(dict(id=m['id']+':'+str(a)+':'+str(len(passages)), material_id=m['id'],
                 title=m['title'], locator='Lines %s–%s'%(a,b), text=text, source_url=m.get('source_url'),
-                version=m['version'],saved_at=m['saved_at'],score=score))
+                version=m['version'],saved_at=m['saved_at'],extraction_coverage=m.get('coverage'),score=score))
     passages.sort(key=lambda x:x['score'],reverse=True)
     # If no lexical match, surface this limitation instead of unrelated sources.
     found=[p for p in passages if p['score']>0]
@@ -157,7 +159,7 @@ def retrieve(course, question, limit=6, fallback=False):
 def thread(key, course):
     with _LOCK:
         db=_load()
-    if course not in db['courses']: raise ValueError('Choose a class')
+    if course not in db['courses'] or not db['courses'][course].get('active',True): raise ValueError('Choose a class included in this semester')
     if not key: return {'id':uuid.uuid4().hex,'course_id':course,'title':'New conversation','messages':[]}
     value=db['threads'].get(key)
     if not value or value['course_id']!=course: raise ValueError('Conversation not found for this class')
@@ -169,3 +171,14 @@ def save_turn(value, question, response):
     with _LOCK:
         db=_load();db['threads'][value['id']]=value;_save(db)
     return value
+
+
+def select_semester(ids):
+    if not isinstance(ids,list) or any(not isinstance(x,str) for x in ids):raise ValueError('Choose the classes for this semester.')
+    with _LOCK:
+        db=_load()
+        if not set(ids)<=set(db['courses']):raise ValueError('Choose known classes.')
+        db['semester_selected']=True
+        for key,c in db['courses'].items():c['active']=key in ids
+        _save(db)
+    return library()

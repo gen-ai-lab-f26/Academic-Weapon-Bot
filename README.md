@@ -1,5 +1,7 @@
 # Academic Weapon Bot
 
+**Functionality update:** see the first section of [docs/STUDENT_APP.md](docs/STUDENT_APP.md) for the local course-content importer, Google sign-in registration, semester filtering, Claude/OpenAI chat and consented web search. Live NYU/Google/API validation is still required; calendar sync alone is not full course import.
+
 **Student onboarding iteration:** see [docs/STUDENT_APP.md](docs/STUDENT_APP.md) for the guided first-run setup, three-page navigation, class chat, optional dedicated Drive folder setup, privacy boundaries and a reproducible sample test. This branch is stacked on PR #9; reconcile Daniel’s fixes before merging.
 
 Academic assistant by Jacobo and Daniel. Goal: connect course sources once, track deadlines, and answer from course materials with clear evidence.

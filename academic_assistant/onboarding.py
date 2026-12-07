@@ -6,7 +6,7 @@ import uuid
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler,build_opener
 from .profile import data_directory,load_profile
-from . import calendar_feed,materials,drive_sync
+from . import calendar_feed,materials,drive_sync,google_connection
 
 _LOCK=threading.RLock()
 
@@ -83,7 +83,8 @@ def connect_calendar(value,opener=None):
 
 def drive_setup_status():
     status=drive_sync.status();key=data_directory()/'drive_service_account.json'
-    status['app_ready']=False
+    status['google']=google_connection.status()
+    status['app_ready']=status['google']['authorized']
     status['sharing_email']=None
     if key.exists() and not key.is_symlink():
         try:

@@ -4,7 +4,7 @@ Your agent reads this file first. Keep it short and current.
 
 ## Project
 
-- **What this builds:** A local academic assistant that remembers student priorities and checks course evidence. Current version: local browser/Terminal onboarding, saved-deadline comparison and workflow preview. Guided setup leads through goals, calendar, notes and source review; three main areas are Home, Calendar and Academic Weapon Chatbot. Student workspace adds class-scoped text retrieval/chat, local conversations and an optional dedicated Drive connector; live cloud/Drive validation remains pending.
+- **What this builds:** A local academic assistant that remembers student priorities and checks course evidence. Current version: local browser/Terminal onboarding, saved-deadline comparison and workflow preview. Guided setup leads through goals, local Brightspace sign-in/course import or calendar, Google transcript authorization and source review; three main areas are Home, Calendar and Academic Weapon Chatbot. Student workspace adds class-scoped text retrieval/chat, local conversations and an optional dedicated Drive connector; Claude/OpenAI general and course chat, consented web search and optional content readers are implemented; live NYU/API/Google validation remains pending.
 - **Who it's for:** see `INTENT.md`
 - **Stack:** Python 3.10+ standard library; `anthropic` package required for the Assignments view (`pip install anthropic`). Set `ANTHROPIC_API_KEY` in `.env` (see `.env.example`). All other features use no paid API calls.
 - **Product Page:** `docs/index.md`, plain Markdown that GitHub Pages turns into the team's public page. Fill it only with facts from `INTENT.md` and `TEST_LOG.md`, and leave a [bracket] where the team has no answer yet.

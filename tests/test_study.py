@@ -33,9 +33,19 @@ class StudyTests(unittest.TestCase):
         self.assertTrue(materials.retrieve(self.other,'supernovae'))
         self.assertTrue(all(x['material_id']==self.doc['id'] for x in materials.retrieve(self.course,'LBO')))
     def test_empty_coverage_does_not_call_model(self):
-        client=self.client();result=tutor.chat(self.course,'supernovae',client=client)
+        client=self.client();result=tutor.chat(self.course,'When is my assignment due?',client=client)
         self.assertEqual(result['network_calls'],0);client.messages.create.assert_not_called()
-        self.assertIn('couldn’t find',result['text'])
+        self.assertIn('won’t guess',result['text'])
+    def test_missing_course_evidence_can_still_give_labeled_general_help(self):
+        client=self.client()
+        client.messages.create.side_effect=None
+        client.messages.create.return_value=SimpleNamespace(content=[SimpleNamespace(text=json.dumps({'blocks':[{'text':'A supernova is a stellar explosion.','basis':'general','evidence':[]}]}))])
+        result=tutor.chat(self.course,'What is a supernova?',consent=True,client=client)
+        self.assertEqual(result['network_calls'],1)
+        self.assertIn('General explanation:',result['text'])
+        self.assertFalse(result['blocks'][0]['evidence'])
+        self.assertNotIn('supernovae',json.dumps(json.loads(client.messages.create.call_args.kwargs['messages'][0]['content'])['passages']))
+
     def test_cloud_consent_required_even_with_a_key(self):
         client=self.client()
         with self.assertRaises(tutor.TutorError):tutor.chat(self.course,'enterprise value',consent=False,client=client)

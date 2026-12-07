@@ -1,3 +1,7 @@
+# Functionality iteration update
+
+Current implementation and live acceptance checks are at the top of [STUDENT_APP.md](STUDENT_APP.md). Adds semester class inclusion/exclusion; a read-only local-session Brightspace roster/content/assignment importer with file extraction and explicit partial reports; a bounded local course ZIP/document fallback; desktop Google OAuth with PKCE and token refresh; Claude/OpenAI provider adapters; separate consented public web research; and general explanations when course retrieval is empty. Exact private course requirements remain source-bound. Authentication/API permission denial is a real blocker, not evidence of a working integration. No live provider/NYU/Google success is claimed by writing code or passing mock tests.
+
 # Current student workspace workflow
 
 See [STUDENT_APP.md](STUDENT_APP.md) for implemented pages, local run steps, privacy boundaries, source coverage, live-test gaps and the dedicated Drive setup. This iteration builds on PR #9 and must be reconciled with Daniel's pending correctness changes.

@@ -43,6 +43,10 @@ def configure(folder):
     if '/folders/' in folder:folder=folder.split('/folders/',1)[1].split('?',1)[0].split('/',1)[0]
     if not _ID.fullmatch(folder):raise DriveError('Use the dedicated folder ID or its Drive folder link.')
     key=data_directory()/'drive_service_account.json'
+    from . import google_connection
+    if google_connection.status()['authorized']:
+        _save(dict(folder=folder,configured=True,automatic=True,synced_at=None,imported=0,skipped=0,error=None))
+        return 'Your connected Google account'
     if not key.exists() or key.is_symlink():raise DriveError('Place the service account JSON in the private data folder first. See docs/STUDENT_APP.md.')
     try:
         info=json.loads(key.read_text())
@@ -53,6 +57,8 @@ def configure(folder):
     return info['client_email']
 
 def _session():
+    from . import google_connection
+    if google_connection.status()['authorized']:return google_connection.Session()
     try:
         from google.oauth2.service_account import Credentials
         from google.auth.transport.requests import AuthorizedSession

@@ -13,10 +13,30 @@ from urllib.parse import urlsplit
 from .profile import USES, GOALS, STYLES, data_directory, load_profile, save_profile, load_secrets
 from .workflow import TOOLS, plan_request, verify_deadline
 from .assignments import analyze_assignments, _BODY_LIMIT as _ASSIGN_LIMIT
-from . import calendar_feed, materials, tutor, drive_sync, onboarding
+from . import calendar_feed, materials, tutor, drive_sync, onboarding, providers, google_connection, course_import
 _ICS_LIMIT = 3_200_000
 
 STATIC = Path(__file__).parent / "static"
+
+def student_calendar(value=None):
+    value=dict(calendar_feed.view() if value is None else value)
+    all_courses=materials.library()['all_courses']
+    hidden={c['name'].strip().casefold() for c in all_courses if not c.get('active',True)}
+    items=list(value.get('items',[]))
+    reports=course_import.saved_reports()
+    value['content_imported']=sum(len(r.get('saved',[])) for r in reports)
+    for report in reports:
+        for item in report.get('dates',[]):
+            same=[x for x in items if x['title'].casefold()==item['title'].casefold() and x['course'].casefold()==item['course'].casefold()]
+            if any(x['due_at']==item['due_at'] for x in same):continue
+            if same:
+                item=dict(item,deadline_conflict=True)
+                for x in same:x['deadline_conflict']=True
+            items.append(item)
+    items.sort(key=lambda i:i['due_at'])
+    value['items']=[i for i in items if i.get('course','').strip().casefold() not in hidden]
+    return value
+
 
 def saved_courses():
     root = data_directory()
@@ -98,11 +118,15 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path == "/api/state":
                 self.send_data(200, {"profile": load_profile(), "uses": USES, "goals": GOALS, "styles": STYLES,
-                                     "tools": TOOLS, "courses": saved_courses(), "onboarding": onboarding.status()})
+                                     "tools": TOOLS, "courses": saved_courses(), "onboarding": onboarding.status(), "providers":providers.available()})
             elif path == "/api/library":
                 self.send_data(200, {**materials.library(), "drive": onboarding.drive_setup_status()})
+            elif path == "/api/import/status":
+                self.send_data(200,{**course_import.status(),'saved_reports':course_import.saved_reports()})
+            elif path == "/api/google/status":
+                self.send_data(200,google_connection.status())
             elif path == "/api/calendar":
-                self.send_data(200, calendar_feed.view())
+                self.send_data(200, student_calendar())
             elif path in ("/", "/app.js", "/style.css"):
                 name, mime = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[path]
                 content = (STATIC / name).read_text().replace("APP_TOKEN_PLACEHOLDER", self.server.token)
@@ -118,7 +142,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             path = urlsplit(self.path).path
             is_assignments = path == "/api/assignments"
-            limit = _ICS_LIMIT if path == "/api/calendar/import" else 850000 if path == "/api/material" else _ASSIGN_LIMIT if is_assignments else 16384
+            limit = 30000000 if path == "/api/import/file" else _ICS_LIMIT if path == "/api/calendar/import" else 850000 if path == "/api/material" else _ASSIGN_LIMIT if is_assignments else 16384
             length = int(self.headers.get("Content-Length", "0"))
             if length < 1 or length > limit:
                 raise ValueError("Request is empty or too large")
@@ -127,27 +151,60 @@ class Handler(BaseHTTPRequestHandler):
             value = json.loads(self.rfile.read(length))
             if not isinstance(value, dict):
                 raise ValueError("Expected a JSON object")
-            if path == "/api/onboarding":
+            if path == "/api/import/file":
+                import base64
+                try:
+                    data=base64.b64decode(value.get('data',''),validate=True)
+                    self.send_data(200,course_import.import_local_files(value.get('course_id'),value.get('filename'),data))
+                except (course_import.ImportError,ValueError) as exc:
+                    self.send_data(400,{'error':str(exc) if isinstance(exc,course_import.ImportError) else 'The file upload was invalid.'})
+            elif path == "/api/import/action":
+                try:self.send_data(200,course_import.command(value.get('action'),value.get('courses')))
+                except course_import.ImportError as exc:self.send_data(400,{'error':str(exc)})
+            elif path == "/api/google/configure":
+                try:self.send_data(200,google_connection.configure(value.get('credentials')))
+                except google_connection.GoogleError as exc:self.send_data(400,{'error':str(exc)})
+            elif path == "/api/google/connect":
+                try:self.send_data(200,google_connection.begin())
+                except google_connection.GoogleError as exc:self.send_data(400,{'error':str(exc)})
+            elif path == "/api/google/disconnect":
+                self.send_data(200,google_connection.disconnect())
+            elif path == "/api/semester":
+                self.send_data(200,materials.select_semester(value.get('courses')))
+            elif path == "/api/provider/configure":
+                try:self.send_data(200,providers.configure(value.get('provider'),value.get('key'),value.get('model')))
+                except providers.ProviderError as exc:self.send_data(400,{'error':str(exc)})
+            elif path == "/api/research":
+                try:
+                    load_secrets()
+                    result=providers.web_search(value.get('query'),value.get('provider','claude'),value.get('consent'))
+                    if value.get('course_id'):
+                        thread=materials.thread(value.get('thread_id'),value['course_id'])
+                        thread=materials.save_turn(thread,'Public web research: '+value['query'],result)
+                        result.update(thread_id=thread['id'],messages=thread['messages'])
+                    self.send_data(200,result)
+                except providers.ProviderError as exc:self.send_data(400,{'error':str(exc)})
+            elif path == "/api/onboarding":
                 try:self.send_data(200,onboarding.save(value.get('step'),value.get('complete') is True))
                 except onboarding.SetupError as exc:self.send_data(400,{'error':str(exc)})
             elif path == "/api/onboarding/sample-calendar":
                 content=(Path(__file__).parent.parent/'samples'/'sample-brightspace-calendar.ics').read_text()
                 result=calendar_feed.import_calendar(content,'sample',estimate_effort=False)
                 materials.calendar_courses(result['items'])
-                self.send_data(200,result)
+                self.send_data(200,student_calendar(result))
             elif path == "/api/onboarding/sample-notes":
                 course=materials.add_course('FIN-UB 103 Sample Corporate Finance')
                 content=(Path(__file__).parent.parent/'samples'/'sample-finance-notes.md').read_text()
                 materials.add_material(course['id'],'Invented finance practice notes',content,'lecture','manual','sample-finance-notes')
                 self.send_data(200,{'saved':True})
             elif path == "/api/connect/calendar":
-                try:self.send_data(200,onboarding.connect_calendar(value.get('link')))
+                try:self.send_data(200,student_calendar(onboarding.connect_calendar(value.get('link'))))
                 except onboarding.SetupError as exc:self.send_data(400,{'error':str(exc)})
             elif path == "/api/connect/drive":
                 try:self.send_data(200,onboarding.configure_drive_folder(value.get('folder')))
                 except onboarding.SetupError as exc:self.send_data(400,{'error':str(exc)})
             elif path == "/api/course":
-                self.send_data(200, materials.add_course(value.get("name")))
+                self.send_data(200, materials.add_course(value.get("name"),selected=True))
             elif path == "/api/material":
                 doc=materials.add_material(value.get("course_id"),value.get("title"),value.get("text"),value.get("kind","lecture"))
                 self.send_data(200, {k:v for k,v in doc.items() if k!='text'})
@@ -160,7 +217,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/chat":
                 try:
                     load_secrets()
-                    result=tutor.chat(value.get("course_id"),value.get("question"),value.get("mode","auto"),value.get("thread_id"),value.get("consent"))
+                    result=tutor.chat(value.get("course_id"),value.get("question"),value.get("mode","auto"),value.get("thread_id"),value.get("consent"),provider=value.get("provider","claude"))
                     self.send_data(200,result)
                 except tutor.TutorError as exc:
                     self.send_data(400,{"error":str(exc)})
@@ -176,7 +233,7 @@ class Handler(BaseHTTPRequestHandler):
                 cache=calendar_feed.load_cache()
                 cache['labels'],_=calendar_feed.label_items(cache.get('items',[]),cache.get('labels',{}))
                 calendar_feed._save_cache(cache)
-                self.send_data(200,calendar_feed.view(cache))
+                self.send_data(200,student_calendar(calendar_feed.view(cache)))
             elif path == "/api/profile":
                 profile = save_profile(value.get("main_uses"), value.get("semester_goals"), value.get("study_style"))
                 self.send_data(200, {"profile": profile})
@@ -218,7 +275,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_data(400, {"error": str(exc)})
                     return
                 materials.calendar_courses(result.get("items",[]))
-                self.send_data(200, result)
+                self.send_data(200, student_calendar(result))
             else:
                 self.send_data(404, {"error": "Action not found"})
         except (ValueError, TypeError, OSError):
