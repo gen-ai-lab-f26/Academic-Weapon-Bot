@@ -5,7 +5,7 @@
 - **Baseline run:** Daniel's December 4 manual, plain ChatGPT and connected-Claude comparisons are recorded in [docs/BASELINE.md](docs/BASELINE.md). This is a teammate self-test with one run per workflow, not outside-user evidence or proof of general superiority.
 - **Real failure, fix and retest recorded:** Daniel's real Claude walkthrough initially failed every tutor question because real model responses did not match the fake client's perfect JSON. The December 6 late/night entries below record parsing/quote/retrieval fixes and actual Mac retests. Syllabus and unanswerable questions passed; exam-prep evidence was partial. Do not treat later automated checks as a new live provider test.
 - **Outside testers:** two outside-student reports: [U1, NYU](docs/USER_TEST_01.md) and [U2, Purdue](docs/USER_TEST_02.md). U1’s first session was uncoached. Jacobo subsequently reported a retest after changes: good overall experience, with API payment/setup and some organization still annoying. This is qualitative follow-up, not verified source recovery/citation correctness. U2’s timing/coaching and live Purdue integration were not established.
-- **Latest integration checks:** all 189 Python tests passed on December 7 including browser-setup checks. Provider-readiness, motion lifecycle and upcoming-date JavaScript checks and JS syntax passed. Fictional fixtures only; no new paid calls or NYU/Drive authorization.
+- **Latest integration checks:** all 185 Python tests passed on December 7 against the latest source/Home revision. Provider-readiness, motion lifecycle and upcoming-date JavaScript checks and JS syntax passed. Fictional fixtures only; no new paid calls or NYU/Drive authorization.
 - **Visual/live release check:** Jacobo supplied screenshots during design iteration. The newest consistent cobalt theme still needs a full Mac walkthrough after integration, including onboarding, import, real chat/citations and calendar. Google Drive authorization and recovery of remaining syllabi remain unverified.
 - **Submission still needs:** final Product Page evidence/video, slides, measured repeated-run costs and live-demo rehearsal; strengthen task-specific fix/retest evidence.
 
@@ -309,6 +309,22 @@ Jacobo reports U1 retested using the incorporated changes. Feedback: app looked 
 
 Rewrote INTENT.md for the actual local dashboard/class tutor/source/calendar workflow, current evidence and adoption risks. Keeps actual repeated-run API cost unmeasured and the first-50-users plan proposed. Explicitly distinguishes NYU import scope, Google setup requirements and keyless source search from free generative AI. Documentation-only revision; prior 185-test/code/UI results remain unchanged.
 
+## 2026-12-07 — Chatbot quality iteration + benchmark vs regular chat (Daniel + Claude)
+
+**Iterating in the UI (screenshots in `docs/iteration/`):** quiz mode works and grades answers from the LBO capital-structure deck. Found: raw `**markdown**` asterisks (02), duplicate citation rows for the same lines (03, 06), the consent box resets for every new conversation (04, by design, but friction), and the tutor **led with the old syllabus due date (Dec 4)** for the extended LBO assignment and told the student to "check Brightspace", though the calendar *is* Brightspace (05, 06). Fixed: calendar-first conflict wording, bold rendering, citation merge by file + lines, stale-tab auto-reload. After (07): "due **today, December 7, 11 PM**", syllabus date noted as the older one.
+
+**Benchmark (`docs/BENCHMARK.md`):** 12 PE Finance questions, same Claude Haiku 4.5 model, three conditions. App went 9 → 8 → 10 → **12/12** over four runs; each miss was read by hand and traced to search or citation checking (stemming, hyphenated slide titles, per-file cap, bullet quotes joined with punctuation). Final: regular chat no files 2/12; regular chat with every file pasted 11/12 (gave the stale Dec 4 date, no citations, $0.065/question); app 12/12 with 12/12 citations at $0.0105/question. Caveat: tuned on the same 12 questions.
+
+**Cost:** token usage now logged locally per call (no content); `/api/usage` reports calls, tokens, dollars and active days. Today's total including all benchmark runs: 125 calls, $2.91 (most of it the paste-everything baseline).
+
+**Remaining limits:** the final run called Dec 7 a "Saturday" (fixed: calendar text now states the weekday); per-conversation consent friction; a fresh question set is needed to show the fixes generalize. 196 automated tests pass.
+
+
+## December 7 — review of Daniel’s chatbot-quality update
+
+Reviewed PR #13 with the current first-use UI. Development checks found no Python regressions in the initial 200-test combination. Before merge, corrected two boundaries: saved calendar origin does not prove a live/newer Brightspace source, and future benchmark answers must be written with private permissions outside the checkout. Tutor receives an explicit New York current date for relative-date wording. Historical benchmark files and reported results remain Daniel’s evidence; this review did not rerun paid models or independently validate the source answers. Added a fictional test that runs the benchmark twice and checks private output placement, permissions and non-overwrite behavior.
+
+
 ## December 7 — new-user browser installation failure
 
 Jacobo's fresh-user screenshot showed “Course import needs the optional local browser installed once by the app owner.” The matching source path is a ModuleNotFoundError importing Playwright. The prior fresh-test instruction launched plain python3 while the normal launcher prefers .venv; a different Python environment can explain the discrepancy, but the Mac's installed environments were not independently inspected. Calendar import remains independent. This is teammate feedback, not another outside participant.
@@ -325,3 +341,14 @@ Jacobo rejected the flat layered onboarding blobs and supplied a short glossy li
 Survey questions now use a restrained dark layout, three-line progress indicator, rounded selection tiles with explicit checked state, staggered entrances and short selection pulses. Input targets stay still; existing question IDs, choices and save workflow are retained. Mobile uses a smaller art panel above the questions. Motion pauses off-screen, in hidden tabs, with the global pause control and for reduced-motion preference. Resolution is capped at 440px/320px, drawing at most 25fps; WebGL failure/context loss shows a static fallback without blocking the form.
 
 Validation: 189 Python tests and all five JS checks pass (provider, existing motion, upcoming agenda, class visuals, new survey lifecycle). New coverage exercises stage changes, pause/resume, hidden tabs, off-screen state, reduced motion, unavailable WebGL, compilation failure and context loss. Exact-byte/MIME HTTP checks and HTML unique-ID/script-file checks pass. The shader was compiled and rendered offline via EGL at 0, 4 and 8 seconds and visually inspected; this is not a browser layout/performance or outside-user retest. Mac browser appearance and interaction still require review.
+
+
+## December 7 — merge review, larger text and blue setup/chat refinement
+
+At Jacobo’s request, reviewed Daniel’s PR #13 before UI work, corrected calendar-origin authority wording and private benchmark output handling, approved and merged via merge commit f45c861. Daniel’s benchmark/quality evidence remains attributed to him and was not rerun with a paid model here.
+
+New user-requested changes: larger body/control text and 18–19px survey priorities; blue raised/inset setup surfaces inspired by the supplied light reference; transparent animated-orb exterior instead of a black square. Every setup step shares the blue material. The study view keeps class selection on the left, help/provider/thread/consent/source/repair controls and conversations, with a compact title, restrained dark-blue surfaces, subtle central orb and simpler composer. Responsive class navigation becomes a horizontal list on narrow screens.
+
+Google report: source inspection did not reproduce a Google handler intentionally routing to Brightspace. The screenshot showed missing Google OAuth registration. Missing registration now opens explicit Google setup without a blank popup; ready accounts use a Google-only validated OAuth destination. Blocked popups do not start an OAuth attempt, errors close the blank popup, configuration refreshes readiness, and status stays visible after authorization. Existing Drive sync continues to use /api/drive/sync; unconfigured Drive opens setup step 3, never the Brightspace step. This is regression-tested routing, not proof of successful authorization on the student’s Mac. Google registration/allowed-account credentials are still required; none were supplied or created in this review.
+
+Validation: 201 Python tests pass, and all seven JS checks pass (provider readiness, existing motion lifecycle, agenda, class visuals, rich text, survey lifecycle and Google/Drive routing). HTML IDs/script references/form ownership and exact-byte/MIME HTTP serving pass. Offline EGL compilation/render confirms the orb’s exterior pixels have zero RGBA and object pixels remain opaque. No browser visual/performance walkthrough, live Google login/folder import, outside-user retest or paid AI call was performed.

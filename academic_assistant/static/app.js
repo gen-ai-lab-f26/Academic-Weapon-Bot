@@ -6,6 +6,11 @@ let state, repairCourse="", step = 0, goalsDirty=false, setupActive=false, setup
 async function api(path, body) {
   const response = await fetch(path, {method: body === undefined ? "GET" : "POST", headers:{"X-App-Token":token,"Content-Type":"application/json"}, body:body===undefined?undefined:JSON.stringify(body)});
   const value = await response.json();
+  if(response.status===403 && /local dashboard/.test(value.error||"")){
+    // The app was restarted and this tab holds an old security code: keep the draft and reload.
+    try{sessionStorage.setItem("aw-draft",(document.getElementById("chat-question")||{}).value||"");}catch(e){}
+    location.reload();throw new Error("The app restarted. Reloading this page…");
+  }
   if(!response.ok) throw new Error(value.error || "Something went wrong.");
   return value;
 }
@@ -19,7 +24,7 @@ function render(){const p=state.profile;
 choices("uses-options",state.uses,"uses",p?.main_uses||[],false);choices("goals-options",state.goals,"goals",p?.semester_goals||[],false);choices("styles-options",state.styles,"style",p?[p.study_style]:[],true);
 displayStep();}
 $("back").addEventListener("click",()=>{step--;displayStep();});
-$("profile-form").addEventListener("submit",async event=>{event.preventDefault();const uses=selected("uses"),goals=selected("goals"),styles=selected("style");if(step===0&&(uses.length<1||uses.length>2)){ $("profile-error").textContent="Choose one or two priorities.";return;}if(step===1&&!goals.length){$("profile-error").textContent="Choose at least one goal.";return;}if(step<2){step++;displayStep();return;}if(styles.length!==1){$("profile-error").textContent="Choose one study preference.";return;}$("next").disabled=true;try{const result=await api("/api/profile",{main_uses:uses,semester_goals:goals,study_style:styles[0]});state.profile=result.profile;goalsDirty=false;step=0;render();if(setupActive){await showSetup(2);message("Your goals are saved. Next, connect your calendar.");}else{tab("overview");message("Your goals are saved on this Mac.");}}catch(error){$("profile-error").textContent=error.message;}finally{$("next").disabled=false;}});
+$("profile-form").addEventListener("submit",async event=>{event.preventDefault();const uses=selected("uses"),goals=selected("goals"),styles=selected("style");if(step===0&&(uses.length<1||uses.length>2)){ $("profile-error").textContent="Choose one or two priorities.";return;}if(step===1&&!goals.length){$("profile-error").textContent="Choose at least one goal.";return;}if(step<2){step++;displayStep();return;}if(styles.length!==1){$("profile-error").textContent="Choose one study preference.";return;}$("next").disabled=true;try{const result=await api("/api/profile",{main_uses:uses,semester_goals:goals,study_style:styles[0]});state.profile=result.profile;goalsDirty=false;step=0;render();if(setupActive){await showSetup(2);message("Your goals are saved. Next, connect Brightspace.");}else{tab("overview");message("Your goals are saved on this Mac.");}}catch(error){$("profile-error").textContent=error.message;}finally{$("next").disabled=false;}});
 const dateLabel=value=>new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"long",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(value));
 document.querySelectorAll("[data-case]").forEach(button=>button.addEventListener("click",async()=>{
   try {
@@ -249,12 +254,21 @@ $("source-close").onclick=()=>$("source-dialog").close();
 $("course-form").onsubmit=async event=>{event.preventDefault();try{await api("/api/course",{name:$("course-name").value});$("course-name").value="";await loadLibrary();message("Class added on this Mac.");}catch(e){showError("library-error",e);}};
 $("material-form").onsubmit=async event=>{event.preventDefault();try{await api("/api/material",{course_id:$("material-course").value,title:$("material-title").value,kind:$("material-kind").value,text:$("material-text").value});$("material-text").value="";$("material-title").value="";await loadLibrary();message("Material saved. It is now available to this class’s study chat.");}catch(e){showError("library-error",e);}};
 $("material-file").onchange=async event=>{const file=event.target.files[0];if(!file)return;try{if(!/\.(txt|md)$/i.test(file.name)||file.size>600000)throw Error("Choose a .txt or .md file under 600 KB.");$("material-text").value=await file.text();if(!$("material-title").value)$("material-title").value=file.name;}catch(e){showError("library-error",e);}};
+// Render **bold** from the tutor as <strong> using text nodes only (no HTML injection).
+function richText(text){
+  const p=el("p",null,"");p.replaceChildren();
+  String(text||"").split(/(\*\*[^*\n]+\*\*)/).forEach(part=>{
+    if(/^\*\*[^*\n]+\*\*$/.test(part)){const b=document.createElement("strong");b.textContent=part.slice(2,-2);p.append(b);}
+    else if(part)p.append(document.createTextNode(part));
+  });
+  return p;
+}
 function renderMessages(messages){
   const root=$("chat-messages");root.dataset.hasMessages=String(messages.length>0);root.replaceChildren();
-  messages.forEach(m=>{const card=el("article","chat-message "+m.role);card.append(el("div","message-author",m.role==="user"?"You":"Academic Weapon"),el("p",null,m.text));
+  messages.forEach(m=>{const card=el("article","chat-message "+m.role);card.append(el("div","message-author",m.role==="user"?"You":"Academic Weapon"),richText(m.text));
     if(m.role==="assistant"){
       const seenEvidence=new Set();
-      (m.blocks||[]).forEach(block=>(block.evidence||[]).forEach(source=>{const key=source.material_id+"|"+source.quote;if(seenEvidence.has(key))return;seenEvidence.add(key);const d=document.createElement("details"),summary=el("summary",null,source.title+" · "+source.locator);d.append(summary,el("blockquote",null,source.quote));const open=el("button","text-button","Open saved source →");open.onclick=()=>openSource(source.material_id,source.quote);d.append(open);if(/^https:\/\//.test(source.source_url||"")){const orig=el("a","text-button","Open original in Brightspace ↗");orig.href=source.source_url;orig.target="_blank";orig.rel="noopener noreferrer";d.append(orig);}card.append(d);}));
+      (m.blocks||[]).forEach(block=>(block.evidence||[]).forEach(source=>{const key=source.material_id+"|"+source.locator;if(seenEvidence.has(key))return;seenEvidence.add(key);const d=document.createElement("details"),summary=el("summary",null,source.title+" · "+source.locator);d.append(summary,el("blockquote",null,source.quote));const open=el("button","text-button","Open saved source →");open.onclick=()=>openSource(source.material_id,source.quote);d.append(open);if(/^https:\/\//.test(source.source_url||"")){const orig=el("a","text-button","Open original in Brightspace ↗");orig.href=source.source_url;orig.target="_blank";orig.rel="noopener noreferrer";d.append(orig);}card.append(d);}));
       (m.web_sources||[]).forEach(source=>{const a=el("a","web-source",source.title+" ↗");a.href=source.url;a.target="_blank";a.rel="noopener noreferrer";card.append(a);});
       (m.actions||[]).forEach(action=>{if(action.type==="repair"){const button=el("button",null,action.label);button.onclick=()=>openRepair(action.course_id);card.append(button);}});
       if(m.rejected_blocks)card.append(el("p","small",m.rejected_blocks+" unsupported response sections were withheld."));
@@ -300,9 +314,12 @@ async function showSetup(number){
 document.querySelectorAll("[data-setup-go]").forEach(button=>button.onclick=()=>showSetup(Number(button.dataset.setupGo)));
 function renderDriveSetup(){
   const drive=libraryData?.drive||{};
+  const google=drive.google||{};
+  $("google-connect").textContent=google.pending?"Google sign-in is open…":google.authorized?"Reconnect Google account":google.client_ready?"Connect Google account":"Set up Google connection";
+  $("google-connect").disabled=!!google.pending;
   $("drive-app-ready").hidden=!drive.app_ready;$("drive-app-pending").hidden=!!drive.app_ready;
   $("drive-sharing-email").textContent=drive.sharing_email||"";$("copy-drive-email").hidden=!drive.sharing_email;if($("drive-share-step"))$("drive-share-step").hidden=!!drive.google?.authorized;
-  $("google-auth-status").textContent=drive.google?.authorized?"Google account connected. Paste the dedicated folder link below.":drive.google?.pending?"Complete sign-in in the Google tab.":drive.google?.error||"";
+  $("google-auth-status").textContent=drive.google?.authorized?"Google account connected. Paste the dedicated folder link below.":drive.google?.pending?"Complete sign-in in the Google tab.":drive.google?.error||(google.client_ready?"Ready to connect your Google account.":"Google sign-in needs one-time registration on this Mac. Open the setup steps below; an AI key does not connect Google.");
   $("drive-connect-success").textContent=drive.synced_at?"✓ "+drive.imported+" documents collected. Last checked "+since(drive.synced_at)+".":drive.configured?"Folder selected; no successful transcript sync yet.":"";
 }
 function classCard(course,review=false){
@@ -385,8 +402,23 @@ function renderImport(data){
   if(data.phase==="finished"&&lastImportPhase!=="finished"){loadLibrary();api("/api/calendar").then(renderCalendar);}
   lastImportPhase=data.phase;
 }
-$("google-connect").onclick=async()=>{const popup=window.open("about:blank","academic-weapon-google");try{const result=await api("/api/google/connect",{});if(popup)popup.location=result.authorization_url;else{message("Allow the Google sign-in tab, then try again.");}}catch(e){if(popup)popup.close();$("google-auth-status").textContent=e.message;}};
-$("google-client-file").onchange=async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>20000)throw Error("Choose the small Desktop OAuth JSON file from Google Cloud.");await api("/api/google/configure",{credentials:JSON.parse(await file.text())});$("google-auth-status").textContent="App registration saved privately. Now select Connect Google account.";}catch(e){$("google-auth-status").textContent=e.message;}finally{event.target.value="";}};
+function googleAuthorizationURL(value){
+  const url=new URL(value);
+  if(url.protocol!=="https:"||url.hostname!=="accounts.google.com"||url.port||url.username||url.password||url.pathname!=="/o/oauth2/v2/auth")throw Error("Google sign-in returned an unexpected address. Stay here and check the Google setup.");
+  return url.href;
+}
+async function connectGoogle(){
+  const google=libraryData?.drive.google||{};
+  if(!google.client_ready){$("google-registration").open=true;$("google-auth-status").textContent="Complete the one-time Google registration below, then select Connect Google account. You can also add downloaded notes in Add materials.";$("google-registration").scrollIntoView({block:"center",behavior:"smooth"});return;}
+  const popup=window.open("about:blank","academic-weapon-google");
+  if(!popup){$("google-auth-status").textContent="Allow the Google sign-in tab in your browser, then try again.";return;}
+  const button=$("google-connect");button.disabled=true;
+  try{const result=await api("/api/google/connect",{});popup.location=googleAuthorizationURL(result.authorization_url);$("google-auth-status").textContent="Finish Google sign-in in the new tab. Return here to choose your notes folder.";}
+  catch(e){popup.close();$("google-auth-status").textContent=e.message;}
+  finally{button.disabled=false;}
+}
+$("google-connect").onclick=connectGoogle;
+$("google-client-file").onchange=async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>20000)throw Error("Choose the small Desktop OAuth JSON file from Google Cloud.");await api("/api/google/configure",{credentials:JSON.parse(await file.text())});await loadLibrary();$("google-auth-status").textContent="Google setup saved on this Mac. Select Connect Google account to sign in.";}catch(e){$("google-auth-status").textContent=e.message;}finally{event.target.value="";}};
 setInterval(async()=>{if(!state)return;try{const result=await api("/api/import/status");if(setupActive&&setupStage===2)renderImport(result);if($("repair-dialog").open&&result.phase!=="idle"){$("repair-status").textContent=result.message||result.phase;if(result.phase==="finished"&&lastRepairPhase!=="finished"){await loadLibrary();await refreshRepair();}lastRepairPhase=result.phase;}if(setupActive&&setupStage===3)await loadLibrary();}catch{}},2500);
 
 $("provider-form").onsubmit=async event=>{event.preventDefault();const key=$("provider-key").value;$("provider-key").value="";try{const result=await api("/api/provider/configure",{provider:$("provider-select").value,key,model:$("provider-model").value||null,billing_label:$("provider-billing-label").value||null});state.providers=result.providers;state.provider_connections=result.connections;state.ai_preferences=await api("/api/ai/preferences",{enabled:true});$("chat-provider").value=$("provider-select").value;$("provider-error").textContent="Key saved on this Mac. Send a message to check provider access; that uses API credits. The app cannot verify who owns the key.";renderProviderConnection();}catch(e){showError("provider-error",e);}};
@@ -484,6 +516,9 @@ $("copy-study-pack").onclick=async()=>{try{await navigator.clipboard.writeText($
 
 /* Persist visual identities locally so each class remains recognizable on reload. */
 $("copy-browser-install").onclick=async()=>{try{await navigator.clipboard.writeText($("browser-install-command").textContent);$("browser-install-reason").textContent="Installer command copied. Stop the app, run it in the project folder, then restart with .venv/bin/python.";}catch{$("browser-install-reason").textContent="Select and copy the installer command above manually.";}};
+
+// Restore a chat draft saved before an automatic reload.
+try{const draft=sessionStorage.getItem("aw-draft");if(draft){sessionStorage.removeItem("aw-draft");const box=document.getElementById("chat-question");if(box&&!box.value)box.value=draft;}}catch(e){}
 
 function allocateCourseVisuals(courses,saved={}){
   const result={};for(const [id,value] of Object.entries(saved||{}))if(Number.isInteger(value)&&value>=0&&value<12)result[id]=value;
