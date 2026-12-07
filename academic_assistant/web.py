@@ -1,4 +1,4 @@
-"""Loopback-only dashboard for the existing local foundation. No AI/network calls."""
+"""Loopback dashboard. Explicit cloud study calls; local library and optional Drive sync."""
 import argparse
 import hmac
 import json
@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from .profile import USES, GOALS, STYLES, data_directory, load_profile, save_profile, load_secrets
 from .workflow import TOOLS, plan_request, verify_deadline
 from .assignments import analyze_assignments, _BODY_LIMIT as _ASSIGN_LIMIT
-from . import calendar_feed
+from . import calendar_feed, materials, tutor, drive_sync
 _ICS_LIMIT = 3_200_000
 
 STATIC = Path(__file__).parent / "static"
@@ -99,6 +99,8 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/state":
                 self.send_data(200, {"profile": load_profile(), "uses": USES, "goals": GOALS, "styles": STYLES,
                                      "tools": TOOLS, "courses": saved_courses()})
+            elif path == "/api/library":
+                self.send_data(200, {**materials.library(), "drive": drive_sync.status()})
             elif path == "/api/calendar":
                 self.send_data(200, calendar_feed.view())
             elif path in ("/", "/app.js", "/style.css"):
@@ -116,7 +118,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             path = urlsplit(self.path).path
             is_assignments = path == "/api/assignments"
-            limit = _ICS_LIMIT if path == "/api/calendar/import" else _ASSIGN_LIMIT if is_assignments else 16384
+            limit = _ICS_LIMIT if path == "/api/calendar/import" else 850000 if path == "/api/material" else _ASSIGN_LIMIT if is_assignments else 16384
             length = int(self.headers.get("Content-Length", "0"))
             if length < 1 or length > limit:
                 raise ValueError("Request is empty or too large")
@@ -125,7 +127,38 @@ class Handler(BaseHTTPRequestHandler):
             value = json.loads(self.rfile.read(length))
             if not isinstance(value, dict):
                 raise ValueError("Expected a JSON object")
-            if path == "/api/profile":
+            if path == "/api/course":
+                self.send_data(200, materials.add_course(value.get("name")))
+            elif path == "/api/material":
+                doc=materials.add_material(value.get("course_id"),value.get("title"),value.get("text"),value.get("kind","lecture"))
+                self.send_data(200, {k:v for k,v in doc.items() if k!='text'})
+            elif path == "/api/material/read":
+                self.send_data(200, materials.get_material(value.get("id")))
+            elif path == "/api/material/delete":
+                materials.delete_material(value.get("id"));self.send_data(200,{"deleted":True})
+            elif path == "/api/thread":
+                self.send_data(200, materials.thread(value.get("id"),value.get("course_id")))
+            elif path == "/api/chat":
+                try:
+                    load_secrets()
+                    result=tutor.chat(value.get("course_id"),value.get("question"),value.get("mode","explain"),value.get("thread_id"),value.get("consent"))
+                    self.send_data(200,result)
+                except tutor.TutorError as exc:
+                    self.send_data(400,{"error":str(exc)})
+            elif path == "/api/drive/sync":
+                try:self.send_data(200,drive_sync.sync())
+                except drive_sync.DriveError as exc:self.send_data(400,{"error":str(exc)})
+            elif path == "/api/calendar/effort":
+                if value.get("consent") is not True:
+                    raise ValueError("AI processing must be explicitly selected")
+                if not calendar_feed.view()['ai_ready']:
+                    self.send_data(400,{"error":"Configure a Claude API key locally and install anthropic to estimate effort. Calendar import works without AI."})
+                    return
+                cache=calendar_feed.load_cache()
+                cache['labels'],_=calendar_feed.label_items(cache.get('items',[]),cache.get('labels',{}))
+                calendar_feed._save_cache(cache)
+                self.send_data(200,calendar_feed.view(cache))
+            elif path == "/api/profile":
                 profile = save_profile(value.get("main_uses"), value.get("semester_goals"), value.get("study_style"))
                 self.send_data(200, {"profile": profile})
             elif path == "/api/plan":
@@ -156,15 +189,16 @@ class Handler(BaseHTTPRequestHandler):
                             load_secrets()  # pick up a link added after the server started
                         except (ValueError, OSError):
                             pass
-                        result = calendar_feed.sync_feed()
+                        result = calendar_feed.sync_feed(estimate_effort=False)
                     else:
                         ics_text = value.get("ics_text")
                         if not isinstance(ics_text, str) or not ics_text.strip():
                             raise calendar_feed.CalendarError("Choose an .ics calendar file to upload.")
-                        result = calendar_feed.import_calendar(ics_text, "file")
+                        result = calendar_feed.import_calendar(ics_text, "file", estimate_effort=False)
                 except calendar_feed.CalendarError as exc:
                     self.send_data(400, {"error": str(exc)})
                     return
+                materials.calendar_courses(result.get("items",[]))
                 self.send_data(200, result)
             else:
                 self.send_data(404, {"error": "Action not found"})
@@ -186,9 +220,11 @@ def main():
         server = LocalServer(("127.0.0.1", args.port))
     except OSError:
         parser.exit(1, "Port unavailable. Try --port 8766.\n")
+    stop=threading.Event()
+    drive_sync.start_worker(stop)
     address = f"http://127.0.0.1:{server.server_port}"
     print("Dashboard:", address)
-    print("Local profile and course data stay outside the repository. The Assignments tab calls Claude only when you click Analyze.")
+    print("Local profile and course data stay outside the repository. Calendar and transcript sync do not call AI. Study chat and effort estimates call Claude only when selected.")
     print("Keep this Terminal open. Press Control+C to stop.")
     if not args.no_browser:
         threading.Timer(0.5, lambda: webbrowser.open(address)).start()
@@ -197,7 +233,9 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
+        stop.set()
         server.server_close()
 
 if __name__ == "__main__":
     main()
+

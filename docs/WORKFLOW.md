@@ -1,3 +1,19 @@
+# Current student workspace workflow
+
+See [STUDENT_APP.md](STUDENT_APP.md) for implemented pages, local run steps, privacy boundaries, source coverage, live-test gaps and the dedicated Drive setup. This iteration builds on PR #9 and must be reconciled with Daniel's pending correctness changes.
+
+1. Onboarding saves three goal/study preference choices outside Git.
+2. Brightspace calendar import stores available event descriptions locally. The student explicitly chooses optional cloud effort estimates; import itself makes no AI call.
+3. Materials holds per-class text, origin, saved time and version. The optional Drive worker imports Google Docs/plain text from a dedicated shared folder every five minutes while running. Live Drive setup/testing remains pending.
+4. Study chat selects a class and conversation, reloads the local profile, retrieves up to six matching text passages, and shows missing coverage when no passage matches. Generic quiz/plan modes use selected-class passages with a partial-coverage label.
+5. Only an explicitly consented chat request sends the question, profile, recent messages and retrieved passages to Claude. No web search or document instructions can trigger additional tools.
+6. Response blocks require quotations found in retrieved passages. Unmatched blocks are withheld. This does not verify semantic relevance or truth. The user can inspect saved passages and their versions; private conversations stay outside Git.
+7. Deterministic deadline comparison and the legacy pasted analyzer remain under Prototype testing. Do not claim automatically verified deadlines or full course ingestion.
+
+Pending: managed OAuth/Picker onboarding; live NYU Drive and Claude tests; PDF/slide/attachment ingestion; native Granola; semantic claim review; notifications; hosted multi-user deployment. Existing legacy due-date normalization needs Daniel's pending fixes. Unknown times must not be presented as known deadlines.
+
+The following earlier design remains background context and may describe pending features rather than current implementations.
+
 # Workflow and tool contracts
 
 ## Setup
@@ -52,3 +68,4 @@ The active repository is gen-ai-lab-f26/Academic-Weapon-Bot, created from the pr
 
 ## Student experience and assistant behavior
 See [ASSISTANT_BEHAVIOR.md](ASSISTANT_BEHAVIOR.md) for the implementation contract, source navigation, study modes and model boundary. This is a target contract; pending features are not implemented by writing this document. The dashboard keeps request planning and fictional checker controls under Prototype testing. They are not student navigation or AI answers.
+

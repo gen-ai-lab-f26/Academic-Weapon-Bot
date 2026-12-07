@@ -305,15 +305,18 @@ def view(cache=None):
     }
 
 
-def import_calendar(ics_text, source, now=None):
+def import_calendar(ics_text, source, now=None, estimate_effort=False):
     items = events_to_assignments(parse_ics(ics_text), now=now)
     old = load_cache()
-    labels, _ = label_items(items, old.get("labels", {}))
+    labels = old.get("labels", {})
+    if estimate_effort:
+        labels, _ = label_items(items, labels)
     cache = {"items": items, "labels": labels, "source": source,
              "synced_at": dt.datetime.now(dt.timezone.utc).isoformat()}
     _save_cache(cache)
     return view(cache)
 
 
-def sync_feed(opener=None, now=None):
-    return import_calendar(fetch_feed(feed_url(), opener=opener), "brightspace", now=now)
+def sync_feed(opener=None, now=None, estimate_effort=False):
+    return import_calendar(fetch_feed(feed_url(), opener=opener), "brightspace", now=now, estimate_effort=estimate_effort)
+

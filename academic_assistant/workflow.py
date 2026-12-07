@@ -4,11 +4,11 @@ from .profile import load_profile
 
 TOOLS = {
     "brightspace_sync": "not_connected",
-    "course_search": "not_implemented",
+    "course_search": "local_class_text_lexical_retrieval",
     "granola_transcript_search": "not_connected",
     "calendar_read": "not_connected",
     "deadline_verifier": "saved_record_comparison_only",
-    "answer_reviewer": "not_implemented",
+    "answer_reviewer": "quote_membership_only_not_semantic_verification",
     "web_search": "not_connected",
 }
 
@@ -69,3 +69,4 @@ def verify_deadline(records, now=None, max_age=timedelta(days=7)):
     status = "conflict" if len(instants) > 1 else "incomplete" if incomplete else "single_source" if len(records) == 1 else "agreement"
     return {"status": status, "sources": evidence, "checked_live": False,
             "notice": "Compared saved records only. A recent sync does not guarantee no later updates."}
+

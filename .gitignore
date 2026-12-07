@@ -56,3 +56,9 @@ __pycache__/
 .DS_Store
 # Invented sample calendars for testers are allowed; real calendars stay ignored.
 !samples/*.ics
+
+
+# Dedicated Drive connector and private study workspace
+drive_service_account.json
+drive_config.json
+study_workspace.json

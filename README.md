@@ -1,5 +1,7 @@
 # Academic Weapon Bot
 
+**Student workspace iteration:** see [docs/STUDENT_APP.md](docs/STUDENT_APP.md) for the five-page interface, class chat, optional dedicated Drive folder setup, privacy boundaries and a reproducible sample test. This branch is stacked on PR #9; reconcile Daniel’s fixes before merging.
+
 Academic assistant by Jacobo and Daniel. Goal: connect course sources once, track deadlines, and answer from course materials with clear evidence.
 
 ## What works today
@@ -125,3 +127,4 @@ This is the active, public, template-based class repository. The starter code an
 After merging the transfer, enable the Product Page: Settings → Pages → Deploy from a branch → main → /docs → Save. Expected address: https://gen-ai-lab-f26.github.io/Academic-Weapon-Bot/ (not claimed live until verified). This is a description of the product, separate from the future local dashboard.
 
 Template website configuration and layout are retained. The template demo image remains a placeholder and is not displayed as our product. Do not commit personal course files or keys. Each teammate needs repository access and their own correctly attributed meaningful commits on two days per build week.
+

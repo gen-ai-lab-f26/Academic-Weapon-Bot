@@ -1,5 +1,18 @@
 # Evaluation and testing log
 
+## 2026-12-07: five-page student workspace, course chat and dedicated transcript connector
+
+Built on Daniel's PR #9 head d7e630250e464b764a5c2257d506279e487ddb3f on a separate integration branch. No changes pushed to Daniel's branch. Jacobo requested Home, Materials, Calendar, My goals and a class-project chat; selected a dedicated Drive folder. This is a prototype integration for Mac evaluation, not a completed product claim.
+
+Implemented five student areas; seven-day calendar strip and class filter; visible connection/saved-time labels; local per-class text library and missing-source categories; source inspection; explain/quiz/plan chat modes and saved conversations; goals reloaded each request; explicit cloud consent; withholding response blocks without matching retrieved quotes; unsaved-goal warning. Synced calendar event descriptions become local assignment evidence. Calendar import makes no AI call; optional effort estimates require a separate action. Dedicated-folder service-account Drive connector imports Google Docs/text and polls every five minutes only while the local process runs. Drive setup, policy restrictions and limitations are in docs/STUDENT_APP.md. No real student content, tokens or credentials were used in this development run.
+
+Validation: 98 standard-library tests passed (78 existing plus 20 new) in the development environment; JavaScript syntax check passed; script-target/HTML check found no missing target IDs or duplicate IDs. New coverage includes missing evidence with zero model calls, class isolation, persisted thread history, changed-profile reload, unmatched quote/source rejection, safe provider errors, local file permissions, calendar source updates, non-AI calendar import despite a configured test key, explicit effort consent, mocked Drive folder import/removal/failure handling and credential-free status responses. Tests use fictional content and mocked providers only.
+
+Visual/browser check BLOCKED: installed /usr/bin/chromium launcher points to missing /usr/lib/chromium/chromium. No new browser screenshot or visual success claimed. No live Claude request, Google service-account authorization, NYU Drive sharing, API cost measurement, mobile/screen-reader check or outside-user evaluation performed. Real model answer quality, relevance and usefulness against an equal-evidence chatbot baseline remain pending. Quote membership is not semantic support verification. Existing legacy date-normalization and calendar-parser correctness review items remain for Daniel's pending PR #9 fixes before final merge.
+
+Retest: use docs/STUDENT_APP.md with the invented calendar and finance notes; verify completed-save refresh, keyboard/source disclosures, all five pages, chat persistence and evidence. With the team's authorized key on their Mac, test an actual response and inspect citations. Connect only the dedicated Drive folder after the documented one-time setup and verify an edited/new/removed document before claiming live auto-sync.
+
+
 ## 2026-12-01: student navigation and traceable warning revision
 Jacobo's shared Mac screenshot confirmed the initial dashboard opened and displayed his saved priorities. He reported an edit disappearing on refresh, then confirmed he had not completed the final Save step. No storage bug was established; persistence after final Save remains to be confirmed. A second screenshot showed the sample conflict result. He found the terminology and test-oriented navigation unclear. This is teammate feedback, not an outside-user test.
 
@@ -104,3 +117,4 @@ NYU Brightspace offers calendar subscription; the private link was added to `sec
 | Link secrecy | Link not shown in the browser or the cache (also covered by automated tests) |
 
 Limits: one user, one sync; only the next ~10 weeks; effort labels judged from Brightspace's event text (descriptions can be short), not from attached files or lecture notes.
+
