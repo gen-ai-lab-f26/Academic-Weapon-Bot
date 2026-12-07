@@ -1,4 +1,5 @@
 """AI-powered assignment parser with server-side quote and date verification."""
+import datetime
 import json
 import os
 import re
@@ -36,6 +37,7 @@ Required JSON structure:
 }}
 
 One item per separately submitted assignment. If one assignment has several parts, keep it as one item and mention the largest parts in effort_reason instead of splitting it.
+Today is {today}. If a due date has no year, use the next occurrence on or after today.
 Effort scale: light < 2 h; medium 2-6 h; heavy > 6 h.
 due_date_as_written: copy the exact due-date phrase from the assignment description or syllabus only. Empty string if no date found.
 lecture_quotes: each item must be a contiguous excerpt copied character-for-character from the lecture notes, about something that affects this assignment. Do not add, remove, reorder or rephrase any words, and do not add labels or lead-ins such as "the notes say". Keep each excerpt under 40 words. If the notes are empty or say nothing about this assignment, return an empty array.
@@ -81,12 +83,41 @@ def _verify_quotes(assignments, notes_text):
     return assignments
 
 
-def _verify_due_dates(assignments, assignment_text, syllabus_text):
+_YEAR = re.compile(r"\b(19|20)\d{2}\b")
+_ISO_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
+_PAST_GRACE = datetime.timedelta(days=14)
+
+
+def _fix_missing_year(due_date, phrase, today):
+    """If the source phrase has no year, choose the year in code, not by the model.
+
+    Uses the next occurrence of that month and day, allowing dates up to two
+    weeks in the past (a recently overdue assignment) to keep the current year.
+    """
+    match = _ISO_DATE.match(due_date or "")
+    if not match or _YEAR.search(phrase):
+        return due_date
+    month, day = int(match.group(2)), int(match.group(3))
+    for year in (today.year, today.year + 1):
+        try:
+            candidate = datetime.date(year, month, day)
+        except ValueError:
+            continue
+        if candidate >= today - _PAST_GRACE:
+            return candidate.isoformat()
+    return due_date
+
+
+def _verify_due_dates(assignments, assignment_text, syllabus_text, today=None):
+    today = today or datetime.date.today()
     source = _normalize(assignment_text + " " + syllabus_text)
     for item in assignments:
         phrase = item.pop("due_date_as_written", "") or ""
         if not (isinstance(phrase, str) and phrase and _normalize(phrase) in source):
             item["due_date"] = "due date not found in source"
+            continue
+        item["due_date"] = _fix_missing_year(item.get("due_date"), phrase, today)
+        item["due_date_source"] = phrase
     return assignments
 
 
@@ -118,6 +149,7 @@ def analyze_assignments(assignment_text, syllabus_text="", notes_text=""):
     client = Anthropic(api_key=api_key)
 
     prompt = _PROMPT.format(
+        today=datetime.date.today().isoformat(),
         assignment_text=assignment_text[:20000],
         syllabus_text=syllabus_text[:20000],
         notes_text=notes_text[:20000],

@@ -62,7 +62,7 @@ function renderAssignments(data){
     const meta=document.createElement("div");meta.className="assign-meta";
     const dateEl=document.createElement("span");
     if(item.due_date==="due date not found in source"){dateEl.className="assign-date-warn";dateEl.textContent="⚠ due date not found in source";}
-    else{dateEl.className="assign-date";dateEl.textContent=item.due_date||"no date";}
+    else{dateEl.className="assign-date";dateEl.textContent=item.due_date||"no date";if(item.due_date_source){const src=document.createElement("span");src.className="assign-date-source";src.textContent=" · as written: “"+item.due_date_source+"”";dateEl.append(src);}}
     const reason=document.createElement("span");reason.className="assign-reason";reason.textContent=item.effort_reason||"";
     meta.append(dateEl,reason);card.append(meta);
     const quotes=item.lecture_quotes||[];

@@ -98,9 +98,34 @@ class QuoteVerifierTests(unittest.TestCase):
 
 
 class DueDateVerifierTests(unittest.TestCase):
-    def _run(self, assignments, assignment_text="", syllabus_text=""):
-        import copy
-        return _verify_due_dates(copy.deepcopy(assignments), assignment_text, syllabus_text)
+    def _run(self, assignments, assignment_text="", syllabus_text="", today=None):
+        import copy, datetime
+        today = today or datetime.date(2026, 12, 6)
+        return _verify_due_dates(copy.deepcopy(assignments), assignment_text, syllabus_text, today)
+
+    def test_missing_year_set_in_code_not_by_model(self):
+        # Real-use failure (Dec 6): "Friday, December 11" was returned as 2025-12-11.
+        items = [{"due_date": "2025-12-11", "due_date_as_written": "Friday, December 11"}]
+        result = self._run(items, assignment_text="Due Friday, December 11 at 11:59 PM ET.")
+        self.assertEqual(result[0]["due_date"], "2026-12-11")
+        self.assertEqual(result[0]["due_date_source"], "Friday, December 11")
+
+    def test_missing_year_rolls_to_next_year_when_long_past(self):
+        import datetime
+        items = [{"due_date": "2026-01-20", "due_date_as_written": "January 20"}]
+        result = self._run(items, assignment_text="Due January 20.", today=datetime.date(2026, 12, 6))
+        self.assertEqual(result[0]["due_date"], "2027-01-20")
+
+    def test_recently_overdue_keeps_current_year(self):
+        import datetime
+        items = [{"due_date": "2026-12-01", "due_date_as_written": "December 1"}]
+        result = self._run(items, assignment_text="Due December 1.", today=datetime.date(2026, 12, 6))
+        self.assertEqual(result[0]["due_date"], "2026-12-01")
+
+    def test_explicit_year_is_not_changed(self):
+        items = [{"due_date": "2025-12-11", "due_date_as_written": "December 11, 2025"}]
+        result = self._run(items, assignment_text="Due December 11, 2025.")
+        self.assertEqual(result[0]["due_date"], "2025-12-11")
 
     def test_due_date_phrase_found_in_source(self):
         items = [{"due_date": "2026-12-08", "due_date_as_written": "December 8, 2026"}]
