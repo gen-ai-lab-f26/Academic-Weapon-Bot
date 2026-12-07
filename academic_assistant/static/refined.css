@@ -137,3 +137,30 @@ footer{color:#a9c5da;border-color:#345570}summary{font-size:16px}.class-coverage
 #motion-toggle,.header-controls>.pill{font-size:12px}.welcome-spark,.chat-ambient-orb{display:none!important}
 @media(max-width:760px){#study .class-projects{border-radius:28px 28px 0 0}#study .chat-space{padding:20px}#study .study-liquid-art{width:180px;height:180px;margin-bottom:0}#study #chat-messages{min-height:280px}#study .chat-topline{gap:10px}#study #chat-class-title{font-size:17px}.shell>aside nav button{border-radius:20px}}
 @media(prefers-contrast:more){#study .study-layout,.shell>aside nav button,.home-class-card,.calendar-event{border-color:#9bc5e3}}
+
+/* Home actions: quiet translucent glass, consistent text and no decorative glyphs. */
+body .home-quick-actions{gap:16px;margin:24px 0 34px}
+body .home-quick-actions button,body .connection-hero .hero-action{
+ display:flex;flex-direction:row;align-items:center;justify-content:center;gap:0;
+ min-height:78px;padding:18px 24px;border-radius:40px;text-align:center;
+ font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:20px;font-weight:400;
+ line-height:1.35;letter-spacing:-.3px;color:#edf4f8;
+ background:linear-gradient(135deg,#d9edf50d,#a9c4d203 62%,#e4f5ff0a);
+ border:1px solid #c1deed38;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+ box-shadow:inset 1px 1px 2px #d8efff38,inset -1px -1px 2px #deefff1f,5px 7px 17px #06142155,-3px -3px 12px #c1dfef0a;
+ animation:none;transform:none;transition:background .15s,border-color .15s;
+}
+body .home-quick-actions button::before{content:none;display:none}
+body .home-quick-actions button:hover,body .connection-hero .hero-action:hover{
+ background:linear-gradient(135deg,#d9edf518,#a9c4d20a);border-color:#c9e5f36b;
+ color:#fff;transform:none;box-shadow:inset 1px 1px 2px #d8efff40,inset -1px -1px 2px #deefff22,5px 7px 17px #06142155;
+}
+body .home-quick-actions button:active,body .connection-hero .hero-action:active{box-shadow:inset 3px 3px 9px #06142166,inset -2px -2px 8px #d5eafa14}
+body .connection-hero .hero-action{display:inline-flex;min-height:60px;min-width:205px;padding:15px 32px}
+body .connection-hero .hand-human{animation:none!important;transform:translateX(.22%);will-change:auto}
+body .connection-hero .hand-robot{animation:none!important;transform:translateX(-.22%);will-change:auto}
+body .connection-hero .hand-touch-glow{animation:none!important;opacity:.2;scale:1}
+@media(max-width:760px){body .home-quick-actions{gap:12px}body .home-quick-actions button{font-size:18px;min-height:76px;padding:16px 18px;border-radius:30px}}
+@media(max-width:400px){body .home-quick-actions{grid-template-columns:1fr}body .home-quick-actions button{min-height:62px}}
+@media(prefers-reduced-motion:reduce){body .home-quick-actions button,body .connection-hero .hero-action{transition:none}}
+@media(prefers-contrast:more){body .home-quick-actions button,body .connection-hero .hero-action{background:#14334e;border-color:#c4dfef;color:#fff}}

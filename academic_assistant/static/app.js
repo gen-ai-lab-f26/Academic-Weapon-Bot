@@ -131,7 +131,7 @@ function renderCalendar(data){
   calendarItems=(data.items||[]).filter(i=>!selector.value||i.course===selector.value);
   $("home-brightspace-status").textContent=data.source==="brightspace"?"✓ Calendar saved · "+since(data.synced_at):data.source==="sample"?"Sample calendar · "+since(data.synced_at):data.source==="file"?"✓ Calendar file imported · "+since(data.synced_at):data.connected?"Connected · Ready for first sync":"Not connected · Set up your calendar";
   if(data.content_imported)$("home-brightspace-status").textContent="✓ "+data.content_imported+" course sources saved · "+(data.connected?"calendar feed connected":"calendar feed not connected");
-  $("home-sync").textContent=data.connected?"↻ Sync Brightspace":"Connect Brightspace";
+  $("home-sync").textContent=data.connected?"Sync Brightspace":"Connect Brightspace";
   $("cal-status").textContent=data.source==="brightspace"?"BRIGHTSPACE":data.source==="sample"?"SAMPLE DATA":data.source==="file"?"FROM CALENDAR FILE":data.connected?"CONNECTED · NOT SYNCED":"NOT CONNECTED";
   $("cal-status").classList.toggle("pill-live",!!data.source);
   const meta=[];if(data.synced_at)meta.push("Updated "+since(data.synced_at));
@@ -215,7 +215,7 @@ function renderLibrary(){
   renderHomeClasses();
   renderDriveSetup();
   if(setupActive&&setupStage===5)renderSetupReview();
-  $("home-drive").textContent=drive.configured?"↻ Sync lecture notes":"Connect lecture notes";
+  $("home-drive").textContent=drive.configured?"Sync lecture notes":"Connect lecture notes";
   $("home-drive-status").textContent=drive.configured?(drive.error?(drive.synced_at?"Needs attention · Last copy retained":"Needs attention · Not synced yet"):drive.synced_at?"✓ Notes saved · "+since(drive.synced_at):"Connected · Awaiting first sync"):"Not connected · One-time folder setup needed";
   $("drive-status").textContent=drive.error?"Transcript sync needs attention. Open Manage connections from Home.": (drive.synced_at?"Last synced "+new Date(drive.synced_at).toLocaleString()+" · "+drive.imported+" documents · "+(drive.skipped||0)+" unsupported/empty entries skipped":"No Drive sync yet");
   const root=$("library-courses");root.replaceChildren();

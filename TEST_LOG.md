@@ -363,3 +363,10 @@ Study replaces the separate particle scene and spark icon with the same liquid-g
 Rendering uses one local WebGL surface copied into visible 2D canvases, so adding class buttons does not create many GPU contexts. It draws at most 25fps with a maximum 440px desktop/320px mobile surface, and scales down when only small icons are visible. Newly inserted icons are observed; removed or hidden canvases do not keep the loop alive. Global pause, system reduced motion, hidden tabs and WebGL fallback/context-loss handling apply to every instance. No remote artwork, video, API call or dependency is added.
 
 Validation: 201 Python tests pass; all seven JS checks pass. Updated motion checks exercise one GPU context shared across survey/study/icons, hidden-target exclusion, dynamic icon addition/removal, stage isolation, pause/reduced-motion and failure fallback. HTML IDs/control references/form ownership and exact-byte/MIME serving passed. JavaScript syntax passed. No rendered Mac browser review or outside-user retest was performed here; user’s supplied screenshots are the style reference, not a test of this new revision.
+
+
+## December 7 — Home text-only glass actions
+
+Jacobo requested a narrow Home styling adjustment based on the supplied translucent Inbox/Draft control reference. The four Home actions now have centered, consistently aligned 20px regular-weight labels, translucent neutral blue-gray glass, fine edge highlights and restrained inset/raised depth. Removed decorative pseudo-element glyphs and dynamic sync-arrow prefixes. The hero study button is text-only with the same glass treatment. Hands stay still at their touching position; study/survey liquid animation is retained. Existing button IDs and actions are unchanged.
+
+Checks: JavaScript syntax, all seven existing JS checks and HTML unique-ID/control-reference checks pass. No Python changes; prior 201-test Python result remains the baseline. No rendered Mac browser check or new user retest performed.
