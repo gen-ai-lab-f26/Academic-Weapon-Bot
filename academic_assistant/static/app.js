@@ -15,7 +15,7 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()
 function choices(id, values, field, selected, radio){$(id).replaceChildren();values.forEach((value,index)=>{const wrap=document.createElement("div");wrap.className="choice";const input=document.createElement("input");input.type=radio?"radio":"checkbox";input.name=field;input.value=value;input.id=field+index;input.checked=selected.includes(value);const label=document.createElement("label");label.htmlFor=input.id;const glyph=document.createElement("span");glyph.className="choice-glyph";glyph.setAttribute("aria-hidden","true");glyph.textContent=["◷","✳","⌁","▦"][index%4];const caption=document.createElement("span");caption.textContent=value;const check=document.createElement("span");check.className="choice-check";check.setAttribute("aria-hidden","true");check.textContent="✓";label.append(glyph,caption,check);wrap.append(input,label);$(id).append(wrap);});}
 function selected(field){return [...document.querySelectorAll(`input[name="${field}"]:checked`)].map(x=>x.value);}
 function displayStep(){$("profile-form").dataset.question=String(step+1);document.querySelectorAll(".form-step").forEach(s=>s.hidden=Number(s.dataset.step)!==step);$("back").hidden=step===0;$("next").textContent=step===2?(setupActive?"Save goals & connect Brightspace →":"Save my goals →"):"Continue →";$("profile-error").textContent="";}
-function render(){const p=state.profile;$("focus").textContent=p?p.main_uses.join(" + "):"Let’s get to know you.";$("goals-summary").textContent=p?p.semester_goals.join(" · "):"Three short questions shape your study desk.";$("setup-button").textContent=p?"Edit my goals →":"Set my goals →";$("course-count").textContent=state.courses.length;
+function render(){const p=state.profile;
 choices("uses-options",state.uses,"uses",p?.main_uses||[],false);choices("goals-options",state.goals,"goals",p?.semester_goals||[],false);choices("styles-options",state.styles,"style",p?[p.study_style]:[],true);
 displayStep();}
 $("back").addEventListener("click",()=>{step--;displayStep();});
@@ -125,10 +125,8 @@ function renderCalendar(data){
   const selector=$("calendar-course");selector.replaceChildren(new Option("All classes",""),...names.map(n=>new Option(n,n)));selector.value=filter;
   calendarItems=(data.items||[]).filter(i=>!selector.value||i.course===selector.value);
   $("home-brightspace-status").textContent=data.source==="brightspace"?"✓ Calendar saved · "+since(data.synced_at):data.source==="sample"?"Sample calendar · "+since(data.synced_at):data.source==="file"?"✓ Calendar file imported · "+since(data.synced_at):data.connected?"Connected · Ready for first sync":"Not connected · Set up your calendar";
-  const upcomingCount=(data.items||[]).filter(i=>new Date(i.due_at)>=new Date()&&new Date(i.due_at)<new Date(Date.now()+7*86400000)).length;
-  $("home-upcoming").textContent=upcomingCount?"⚑ "+upcomingCount+" calendar items in the next seven days":"No imported calendar items in the next seven days";
   if(data.content_imported)$("home-brightspace-status").textContent="✓ "+data.content_imported+" course sources saved · "+(data.connected?"calendar feed connected":"calendar feed not connected");
-  $("home-sync").textContent=data.connected?"↻ Sync calendar":"Connect Brightspace";
+  $("home-sync").textContent=data.connected?"↻ Sync Brightspace":"Connect Brightspace";
   $("cal-status").textContent=data.source==="brightspace"?"BRIGHTSPACE":data.source==="sample"?"SAMPLE DATA":data.source==="file"?"FROM CALENDAR FILE":data.connected?"CONNECTED · NOT SYNCED":"NOT CONNECTED";
   $("cal-status").classList.toggle("pill-live",!!data.source);
   const meta=[];if(data.synced_at)meta.push("Updated "+since(data.synced_at));
@@ -208,7 +206,7 @@ async function loadLibrary(){
 function renderLibrary(){
   const chosenMaterialClass=detailClass||$("material-course").value;
   const {courses,materials:docs,drive}=libraryData;
-  $("home-class-meta").textContent=courses.length+" classes shown · "+Math.max(0,(libraryData.all_courses||courses).length-courses.length)+" excluded · use Classes this semester to review";
+  $("home-class-meta").textContent=courses.length+" classes";
   renderHomeClasses();
   renderDriveSetup();
   if(setupActive&&setupStage===5)renderSetupReview();
@@ -310,10 +308,10 @@ function renderDriveSetup(){
 function classCard(course,review=false){
   const docs=libraryData.materials.filter(d=>d.course_id===course.id),card=el("article","home-class-card illustrated-class");
   const calendar=docs.filter(d=>d.origin==="calendar"),files=docs.filter(d=>d.origin!=="calendar"),counts=Object.fromEntries(Object.keys(materialLabels).map(k=>[k,files.filter(d=>d.kind===k).length]));
-  const hash=[...course.name].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0);const visual=courseVisuals[course.id]??hash%12;card.dataset.palette=String(visual%6);card.dataset.shape=["swirl","orb","rings","wave"][visual%4];
-  const cover=el("div","course-cover");const art=el("div","cover-sculpture");art.setAttribute("aria-hidden","true");const sculpture=el("img","reference-swirl");sculpture.src="/course-swirl.webp";sculpture.alt="";sculpture.loading="lazy";sculpture.width=1536;sculpture.height=1024;art.append(sculpture);const form=el("div","class-art-form");form.append(el("i"),el("i"),el("i"));art.append(form);
-  const top=el("div","cover-topline");top.append(el("span","cover-count",files.length+" saved file"+(files.length===1?"":"s")),el("span","cover-symbol",["✳","⌁","◈","◉","❋","⊙"][visual%6]));top.lastChild.setAttribute("aria-hidden","true");
-  cover.append(art,top,el("h3",null,course.name));card.append(cover);
+  const hash=[...course.name].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0);const visual=courseVisuals[course.id]??hash%12;card.dataset.palette=String(visual%6);card.dataset.art=["water","forest","architecture","glass"][visual%4];card.dataset.crop=String(Math.floor(visual/4));
+  const cover=el("div","course-cover");const art=el("div","cover-sculpture");art.setAttribute("aria-hidden","true");const sculpture=el("img","reference-swirl");sculpture.src=visual%4===3?"/course-swirl.webp":"/card-"+["water","forest","architecture"][visual%4]+".webp";sculpture.alt="";sculpture.loading="lazy";sculpture.width=1536;sculpture.height=1024;art.append(sculpture);
+  const top=el("div","cover-topline");top.append(el("span","cover-count",files.length+" saved file"+(files.length===1?"":"s")));
+  const heading=el("h3"),openClass=el("button","cover-open",course.name);openClass.type="button";openClass.onclick=()=>openClassInfo(course.id);heading.append(openClass);cover.append(art,top,heading);card.append(cover);
   const body=el("div","course-card-body"),health=el("div","cover-health");
   health.append(el("span",counts.syllabus?"health-pill good":"health-pill attention",counts.syllabus?"✓ Syllabus saved":"○ Syllabus not identified"),el("span",counts.slides?"health-pill good":"health-pill attention",counts.slides?"✓ "+counts.slides+" slide files":"○ Slides not identified"));body.append(health);
   const details=el("details","course-source-details"),summary=el("summary",null,"Sources & sync details");details.append(summary);const list=el("ul","class-coverage");
@@ -321,7 +319,7 @@ function classCard(course,review=false){
   ["syllabus","slides","lecture","assignment","reading","other"].forEach(kind=>{const count=counts[kind];if(kind==="reading"&&!count)return;const button=el("button","coverage-button",(count?"✓ "+count+" ":"○ ")+materialLabels[kind]+(count?" saved":" · not identified"));button.onclick=()=>openClassInfo(course.id);const li=el("li",count?"available":"missing");li.append(button);list.append(li);});details.append(list);
   const total=el("button","text-button",files.length+" course file"+(files.length===1?"":"s")+" saved · View files & issues →");total.onclick=()=>openRepair(course.id);details.append(total);
   const latest=docs.map(d=>d.saved_at).sort().at(-1);details.append(el("p","small",latest?"Latest saved information: "+since(latest):"No documents saved for this class yet."));body.append(details);
-  if(!review){const row=el("div","class-actions"),info=el("button","text-button","Class files"),chat=el("button","dark","Let’s study ↗"),repair=el("button","class-repair","Fix missing materials");info.onclick=()=>openClassInfo(course.id);chat.onclick=()=>{selectClass(course.id);tab("study");};repair.onclick=()=>openRepair(course.id);attachStudyOrb(chat);row.append(info,chat);body.append(row,repair);}
+  if(!review){const row=el("div","class-actions"),chat=el("button","dark","Let’s study ↗"),add=el("button","add-class-materials","Add materials ＋");chat.onclick=()=>{selectClass(course.id);tab("study");};add.onclick=()=>{openClassInfo(course.id);$("manual-materials").open=true;$("manual-materials").scrollIntoView({block:"start"});$("material-course").focus();};attachStudyOrb(chat);row.append(chat,add);body.append(row);}
   card.append(body);return card;
 }
 function renderHomeClasses(){
@@ -339,7 +337,7 @@ function renderSetupReview(){
   summary.append(el("p",null,allCalendarData?.source==="brightspace"?"✓ Brightspace calendar imported":allCalendarData?.source?"Sample/file calendar available · not a live connection":"○ Brightspace calendar not connected"),el("p",null,libraryData.drive.synced_at?"✓ Transcript folder synced":"○ Google Drive transcripts not connected"));
 }
 $("home-goals").onclick=()=>{setupActive=false;$("setup-progress").hidden=true;document.body.classList.remove("setup-active");step=0;displayStep();tab("priorities");};
-$("home-connections").onclick=()=>showSetup(2);
+$("home-connections").onclick=()=>tab("settings");
 $("calendar-connect-form").onsubmit=async event=>{
   event.preventDefault();const button=$("calendar-connect");button.disabled=true;button.textContent="Connecting and collecting dates…";$("calendar-connect-error").textContent="";
   const link=$("calendar-link").value;$("calendar-link").value="";
@@ -485,6 +483,6 @@ $("copy-study-pack").onclick=async()=>{try{await navigator.clipboard.writeText($
 function allocateCourseVisuals(courses,saved={}){
   const result={};for(const [id,value] of Object.entries(saved||{}))if(Number.isInteger(value)&&value>=0&&value<12)result[id]=value;
   const used=new Set(Object.values(result));
-  for(const course of [...courses].sort((a,b)=>a.id.localeCompare(b.id))){if(Object.hasOwn(result,course.id))continue;let value=Array.from({length:12},(_,i)=>i).find(i=>!used.has(i));if(value===undefined)value=[...course.id].reduce((n,c)=>n+c.charCodeAt(0),0)%12;result[course.id]=value;used.add(value);}
+  for(const course of [...courses].sort((a,b)=>a.id.localeCompare(b.id))){if(Object.hasOwn(result,course.id))continue;const seed=[...course.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0)%12;let value=Array.from({length:12},(_,i)=>(seed+i*5)%12).find(i=>!used.has(i));if(value===undefined)value=[...course.id].reduce((n,c)=>n+c.charCodeAt(0),0)%12;result[course.id]=value;used.add(value);}
   return result;
 }

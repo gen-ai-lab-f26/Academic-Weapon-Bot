@@ -13,7 +13,7 @@
 
 | Area | Feedback | December 7 response |
 | --- | --- | --- |
-| Class recognition | Same animation on every class makes the cards hard to distinguish | Stable locally saved visual assignments; different glass swirls, spheres, rings and waves plus restrained color accents. Actual class names remain visible; color is not the only cue |
+| Class recognition | Same animation on every class makes the cards hard to distinguish | Initial response used varied glass forms. Follow-up removed moving geometric primitives in favor of persistent still image choices (water, forest, architecture, glass artwork) with crop/color variants. Actual class names remain visible; color is not the only cue |
 | Home wording | Replace marketing-style section heading | “My classes this semester” |
 | Calendar controls | Class filter, Brightspace sync, ICS upload and effort estimate should be together | One top toolbar; existing controls/consent behavior retained |
 | Calendar heading | Clear page name and purpose | “Calendar” and “All upcoming assignments” |
