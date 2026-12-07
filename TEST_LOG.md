@@ -254,3 +254,7 @@ User screenshot showed green from several composited layers: page base, pointer 
 The hands now reach once on entry and hold contact. Short staggered starts, shallow arcs and deceleration replace the repeated in/out translation. This remains layered 2D artwork, not rigged finger animation. Reference: IBM classic animation principles (https://www.ibm.com/design/language/animation/classic-principles/) for arcs, overlapping timing and settling. Reduced motion shows the final touch pose.
 
 Validation: JS provider/motion/upcoming checks passed; no backend behavior changed. Visual review on a Mac is still required; no rendered browser result is claimed.
+
+## Cobalt hand reference revision
+
+Replaced the hero hand artwork with an original transparent, blue rim-lit human hand and graphite/chrome robot with cyan joints. Asset: academic_assistant/static/hands-cobalt.webp. Generated with the built-in image tool from Jacobo's reference; prompt requested a 3:1 transparent pair, human left, robot right, centered near-touch, natural skin, graphite metal, cyan joints and no text/background. Original PNG retained. Cobalt gradient/grid and centered live HTML copy now match the reference mood. Recalibrated split and final translations for the new asset; single reach and reduced-motion final pose retained. No functionality or provider changes. Browser visual review remains outstanding.
