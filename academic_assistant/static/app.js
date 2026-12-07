@@ -1,7 +1,7 @@
 "use strict";
 const token = document.querySelector('meta[name="app-token"]').content;
 const $ = id => document.getElementById(id);
-let state, step = 0, goalsDirty=false;
+let state, step = 0, goalsDirty=false, setupActive=false, setupStage=1, detailClass="";
 async function api(path, body) {
   const response = await fetch(path, {method: body === undefined ? "GET" : "POST", headers:{"X-App-Token":token,"Content-Type":"application/json"}, body:body===undefined?undefined:JSON.stringify(body)});
   const value = await response.json();
@@ -13,12 +13,12 @@ function tab(name){if(goalsDirty&&name!=="priorities"&&!confirm("Your goal chang
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));
 function choices(id, values, field, selected, radio){$(id).replaceChildren();values.forEach((value,index)=>{const wrap=document.createElement("div");wrap.className="choice";const input=document.createElement("input");input.type=radio?"radio":"checkbox";input.name=field;input.value=value;input.id=field+index;input.checked=selected.includes(value);const label=document.createElement("label");label.htmlFor=input.id;label.textContent=value;wrap.append(input,label);$(id).append(wrap);});}
 function selected(field){return [...document.querySelectorAll(`input[name="${field}"]:checked`)].map(x=>x.value);}
-function displayStep(){document.querySelectorAll(".form-step").forEach(s=>s.hidden=Number(s.dataset.step)!==step);$("back").hidden=step===0;$("next").textContent=step===2?"Save my priorities →":"Continue →";$("profile-error").textContent="";}
-function render(){const p=state.profile;$("focus").textContent=p?p.main_uses.join(" + "):"Let’s get to know you.";$("goals-summary").textContent=p?p.semester_goals.join(" · "):"Three short questions shape your study desk.";$("setup-button").textContent=p?"Edit my priorities →":"Set my priorities →";$("course-count").textContent=state.courses.length;
+function displayStep(){document.querySelectorAll(".form-step").forEach(s=>s.hidden=Number(s.dataset.step)!==step);$("back").hidden=step===0;$("next").textContent=step===2?(setupActive?"Save goals & connect Brightspace →":"Save my goals →"):"Continue →";$("profile-error").textContent="";}
+function render(){const p=state.profile;$("focus").textContent=p?p.main_uses.join(" + "):"Let’s get to know you.";$("goals-summary").textContent=p?p.semester_goals.join(" · "):"Three short questions shape your study desk.";$("setup-button").textContent=p?"Edit my goals →":"Set my goals →";$("course-count").textContent=state.courses.length;
 choices("uses-options",state.uses,"uses",p?.main_uses||[],false);choices("goals-options",state.goals,"goals",p?.semester_goals||[],false);choices("styles-options",state.styles,"style",p?[p.study_style]:[],true);
 displayStep();}
 $("back").addEventListener("click",()=>{step--;displayStep();});
-$("profile-form").addEventListener("submit",async event=>{event.preventDefault();const uses=selected("uses"),goals=selected("goals"),styles=selected("style");if(step===0&&(uses.length<1||uses.length>2)){ $("profile-error").textContent="Choose one or two priorities.";return;}if(step===1&&!goals.length){$("profile-error").textContent="Choose at least one goal.";return;}if(step<2){step++;displayStep();return;}if(styles.length!==1){$("profile-error").textContent="Choose one study preference.";return;}$("next").disabled=true;try{const result=await api("/api/profile",{main_uses:uses,semester_goals:goals,study_style:styles[0]});state.profile=result.profile;goalsDirty=false;step=0;render();tab("overview");message("Your priorities are saved on this Mac. You can change them anytime.");}catch(error){$("profile-error").textContent=error.message;}finally{$("next").disabled=false;}});
+$("profile-form").addEventListener("submit",async event=>{event.preventDefault();const uses=selected("uses"),goals=selected("goals"),styles=selected("style");if(step===0&&(uses.length<1||uses.length>2)){ $("profile-error").textContent="Choose one or two priorities.";return;}if(step===1&&!goals.length){$("profile-error").textContent="Choose at least one goal.";return;}if(step<2){step++;displayStep();return;}if(styles.length!==1){$("profile-error").textContent="Choose one study preference.";return;}$("next").disabled=true;try{const result=await api("/api/profile",{main_uses:uses,semester_goals:goals,study_style:styles[0]});state.profile=result.profile;goalsDirty=false;step=0;render();if(setupActive){await showSetup(2);message("Your goals are saved. Next, connect your calendar.");}else{tab("overview");message("Your goals are saved on this Mac.");}}catch(error){$("profile-error").textContent=error.message;}finally{$("next").disabled=false;}});
 const dateLabel=value=>new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"long",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(value));
 document.querySelectorAll("[data-case]").forEach(button=>button.addEventListener("click",async()=>{
   try {
@@ -46,7 +46,6 @@ document.querySelectorAll("[data-case]").forEach(button=>button.addEventListener
 $("question-form").addEventListener("submit",async event=>{event.preventDefault();const button=event.currentTarget.querySelector("button");button.disabled=true;try{const result=await api("/api/plan",{question:$("question").value});$("plan-result").hidden=false;$("plan-priorities").textContent="Using your saved priorities: "+result.profile.main_uses.join(" + ")+". Study preference: "+result.profile.study_style+".";$("plan-steps").replaceChildren();result.steps.forEach(text=>{const li=document.createElement("li");li.textContent=text;$("plan-steps").append(li);});$("tool-list").replaceChildren();Object.entries(result.tools).forEach(([name,status])=>{const row=document.createElement("div");row.className="tool-row";const a=document.createElement("span"),b=document.createElement("span");a.textContent=name.replaceAll("_"," ");b.textContent=status.replaceAll("_"," ");row.append(a,b);$("tool-list").append(row);});message("");}catch(error){message(error.message);}finally{button.disabled=false;}});
 $("profile-form").addEventListener("change",()=>{goalsDirty=true;});
 window.addEventListener("beforeunload",event=>{if(goalsDirty){event.preventDefault();event.returnValue="";}});
-api("/api/state").then(value=>{state=value;render();if(!state.profile)tab("priorities");}).catch(error=>message(error.message));
 
 const effortLabel={light:"Light",medium:"Medium",heavy:"Heavy"};
 function renderAssignments(data){
@@ -118,17 +117,19 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function since(iso){if(!iso)return "";const mins=Math.round((Date.now()-new Date(iso))/60000);if(mins<1)return "just now";if(mins<60)return mins+" min ago";const h=Math.round(mins/60);return h<24?h+" h ago":Math.round(h/24)+" d ago";}
 function renderCalendar(data){
   allCalendarData=data;
+  $("chat-connection").textContent=data.ai_ready?"AI connection is configured. Choose a class and ask what you need.":"AI is not configured on this computer yet. The app owner can enable it; you can still inspect your saved class information.";
   const filter=$("calendar-course").value;
   const names=[...new Set((data.items||[]).map(i=>i.course))];
   const selector=$("calendar-course");selector.replaceChildren(new Option("All classes",""),...names.map(n=>new Option(n,n)));selector.value=filter;
   calendarItems=(data.items||[]).filter(i=>!selector.value||i.course===selector.value);
-  $("home-brightspace-status").textContent=data.source==="brightspace"?"✓ Calendar saved · "+since(data.synced_at):data.source==="file"?"✓ Calendar file imported · "+since(data.synced_at):data.connected?"Connected · Ready for first sync":"Not connected · Add your calendar link locally";
+  $("home-brightspace-status").textContent=data.source==="brightspace"?"✓ Calendar saved · "+since(data.synced_at):data.source==="sample"?"Sample calendar · "+since(data.synced_at):data.source==="file"?"✓ Calendar file imported · "+since(data.synced_at):data.connected?"Connected · Ready for first sync":"Not connected · Set up your calendar";
   const upcomingCount=(data.items||[]).filter(i=>new Date(i.due_at)>=new Date()&&new Date(i.due_at)<new Date(Date.now()+7*86400000)).length;
-  $("home-upcoming").textContent=upcomingCount+" calendar items in the next seven days";
-  $("cal-status").textContent=data.source==="brightspace"?"BRIGHTSPACE":data.source==="file"?"FROM .ICS FILE":data.connected?"CONNECTED · NOT SYNCED":"NOT CONNECTED";
+  $("home-upcoming").textContent=upcomingCount?"⚑ "+upcomingCount+" calendar items in the next seven days":"No imported calendar items in the next seven days";
+  $("home-sync").textContent=data.connected?"↻ Sync calendar":"Connect Brightspace";
+  $("cal-status").textContent=data.source==="brightspace"?"BRIGHTSPACE":data.source==="sample"?"SAMPLE DATA":data.source==="file"?"FROM CALENDAR FILE":data.connected?"CONNECTED · NOT SYNCED":"NOT CONNECTED";
   $("cal-status").classList.toggle("pill-live",!!data.source);
   const meta=[];if(data.synced_at)meta.push("Updated "+since(data.synced_at));
-  if(calendarItems.length&&!data.ai_ready)meta.push("Add your API key for effort labels");
+  if(calendarItems.length&&!data.ai_ready)meta.push("AI effort estimates are optional");
   $("cal-meta").textContent=meta.join(" · ");
   $("cal-empty").hidden=calendarItems.length>0;
   const list=$("cal-list");list.replaceChildren();
@@ -166,7 +167,7 @@ function renderCalendar(data){
     const actions=el("div","cal-actions");
     const notes=el("button","text-button","Add lecture notes →");notes.type="button";
     notes.textContent="Study this assignment →";
-    notes.addEventListener("click",()=>{const course=(libraryData?.courses||[]).find(c=>c.name===item.course);if(!course){message("Add this class in Materials first.");return;}selectClass(course.id);tab("study");$("chat-question").value="Help me plan this assignment: "+item.title;$("chat-question").focus();});
+    notes.addEventListener("click",()=>{const course=(libraryData?.courses||[]).find(c=>c.name===item.course);if(!course){message("This class hasn’t been added yet. Re-import the calendar to collect its available information.");return;}selectClass(course.id);tab("study");$("chat-question").value="Help me plan this assignment: "+item.title;$("chat-question").focus();});
     actions.append(notes);
     if(item.url){const a=el("a","cal-link","Open in Brightspace ↗");a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";actions.append(a);}
     body.append(actions);
@@ -177,10 +178,10 @@ function renderCalendar(data){
 async function calendarAction(path,body,button,busyText){
   $("cal-error").textContent="";
   const original=button?button.textContent:"";if(button){button.disabled=true;button.textContent=busyText;}
-  try{renderCalendar(await api(path,body));await loadLibrary();}catch(error){$("cal-error").textContent=error.message;}
+  try{renderCalendar(await api(path,body));await loadLibrary();}catch(error){$("cal-error").textContent=error.message;message("Calendar import did not finish. Open Manage connections from Home to check your connection.");}
   finally{if(button){button.disabled=false;button.textContent=original;}}
 }
-$("cal-sync").addEventListener("click",()=>calendarAction("/api/calendar/sync",{}, $("cal-sync"),"Importing calendar…"));
+$("cal-sync").addEventListener("click",()=>{if(!allCalendarData?.connected){showSetup(2);return;}calendarAction("/api/calendar/sync",{}, $("cal-sync"),"Importing calendar…");});
 $("cal-file").addEventListener("change",event=>{
   const file=event.target.files[0];event.target.value="";
   if(!file)return;
@@ -202,12 +203,16 @@ async function loadLibrary(){
 }
 function renderLibrary(){
   const {courses,materials:docs,drive}=libraryData;
-  $("home-material-count").textContent=docs.length+" saved documents across "+courses.length+" classes";
-  $("home-drive-status").textContent=drive.configured?(drive.error?"Needs attention · Last copy retained":drive.synced_at?"✓ Notes saved · "+since(drive.synced_at):"Connected · Awaiting first sync"):"Not connected · One-time folder setup needed";
-  $("drive-status").textContent=drive.error|| (drive.synced_at?"Last synced "+new Date(drive.synced_at).toLocaleString()+" · "+drive.imported+" documents · "+(drive.skipped||0)+" unsupported/empty entries skipped":"No Drive sync yet");
+  $("home-class-meta").textContent=courses.length+" classes found in saved sources";
+  renderHomeClasses();
+  renderDriveSetup();
+  if(setupActive&&setupStage===4)renderSetupReview();
+  $("home-drive").textContent=drive.configured?"↻ Sync lecture notes":"Connect lecture notes";
+  $("home-drive-status").textContent=drive.configured?(drive.error?(drive.synced_at?"Needs attention · Last copy retained":"Needs attention · Not synced yet"):drive.synced_at?"✓ Notes saved · "+since(drive.synced_at):"Connected · Awaiting first sync"):"Not connected · One-time folder setup needed";
+  $("drive-status").textContent=drive.error?"Transcript sync needs attention. Open Manage connections from Home.": (drive.synced_at?"Last synced "+new Date(drive.synced_at).toLocaleString()+" · "+drive.imported+" documents · "+(drive.skipped||0)+" unsupported/empty entries skipped":"No Drive sync yet");
   const root=$("library-courses");root.replaceChildren();
-  if(!courses.length)root.append(el("div","empty","Add a class below, or import your Brightspace calendar. No materials have been gathered yet."));
-  courses.forEach(c=>{
+  if(!courses.length)root.append(el("div","empty","No class information is saved yet. Connect your calendar from Home, or add a missing class below."));
+  courses.filter(c=>!detailClass||c.id===detailClass).forEach(c=>{
     const own=docs.filter(d=>d.course_id===c.id),card=el("article","course-card");card.append(el("h2",null,c.name));
     card.append(el("p","coverage-line",own.length+" saved documents · Missing: "+["lecture","assignment","syllabus"].filter(k=>!own.some(d=>d.kind===k)).join(", ")));
     own.forEach(d=>{const row=el("div","document-row"),button=el("button","text-button",d.title+" ↗");button.onclick=()=>openSource(d.id);row.append(button,el("span","small",d.kind+" · "+d.origin+" · saved "+since(d.saved_at)));card.append(row);});
@@ -224,7 +229,7 @@ function updateThreads(){
   const docs=libraryData.materials.filter(d=>d.course_id===currentClass);
   $("chat-coverage").textContent=docs.length?"Available: "+docs.length+" documents in this class. Only matching passages are retrieved for each question.":"No saved text for this class. Add material before expecting a course answer.";
 }
-function selectClass(id){currentClass=id;currentThread="";$("chat-messages").replaceChildren(el("div","chat-welcome","Start with a topic from this class. Your conversation will be saved on this Mac."));updateThreads();document.querySelectorAll("#study-classes button").forEach(b=>b.classList.toggle("selected",b.textContent===libraryData.courses.find(c=>c.id===id)?.name));}
+function selectClass(id){currentClass=id;$("chat-class-title").textContent=libraryData?.courses.find(c=>c.id===id)?.name||"Choose a class";currentThread="";$("chat-messages").replaceChildren(el("div","chat-welcome","Start with a topic from this class. Your conversation will be saved on this Mac."));updateThreads();document.querySelectorAll("#study-classes button").forEach(b=>b.classList.toggle("selected",b.textContent===libraryData.courses.find(c=>c.id===id)?.name));}
 async function openSource(id,quote){
   try{const source=await api("/api/material/read",{id});$("source-title").textContent=source.title;$("source-meta").textContent="Saved "+new Date(source.saved_at).toLocaleString()+" · "+source.kind+" · "+source.origin;
     $("source-original").hidden=!source.source_url;if(source.source_url)$("source-original").href=source.source_url;
@@ -252,13 +257,86 @@ $("chat-form").onsubmit=async event=>{
   event.preventDefault();$("chat-error").textContent="";
   if(!currentClass){$("chat-error").textContent="Add and choose a class first.";return;}
   const button=$("chat-send");button.disabled=true;button.textContent="Reading sources…";$("chat-messages").setAttribute("aria-busy","true");
-  try{const result=await api("/api/chat",{course_id:currentClass,question:$("chat-question").value,mode:$("chat-mode").value,thread_id:currentThread||null,consent:$("chat-consent").checked});currentThread=result.thread_id;renderMessages(result.messages);$("chat-question").value="";await loadLibrary();}
+  try{const result=await api("/api/chat",{course_id:currentClass,question:$("chat-question").value,mode:"auto",thread_id:currentThread||null,consent:$("chat-consent").checked});currentThread=result.thread_id;renderMessages(result.messages);$("chat-question").value="";await loadLibrary();}
   catch(e){showError("chat-error",e);}finally{button.disabled=false;button.textContent="Send ↑";$("chat-messages").setAttribute("aria-busy","false");}
 };
-async function syncDrive(button){const previous=button.textContent;button.disabled=true;button.textContent="Checking notes…";try{await api("/api/drive/sync",{});await loadLibrary();message("Transcript sync finished. Materials shows what was imported and skipped.");}catch(e){message(e.message);}finally{button.disabled=false;button.textContent=previous;}}
-$("drive-sync").onclick=()=>syncDrive($("drive-sync"));$("home-drive").onclick=()=>syncDrive($("home-drive"));
-$("home-sync").onclick=()=>calendarAction("/api/calendar/sync",{},$("home-sync"),"Importing calendar…");
+async function syncDrive(button){if(!libraryData?.drive.configured){showSetup(3);return;}const previous=button.textContent;button.disabled=true;button.textContent="Checking notes…";try{await api("/api/drive/sync",{});await loadLibrary();message("Transcript sync finished. Materials shows what was imported and skipped.");}catch(e){message(e.message);}finally{button.disabled=false;button.textContent=previous;}}
+$("drive-sync").onclick=()=>syncDrive($("drive-sync"));$("home-drive").onclick=()=>libraryData?.drive.configured?syncDrive($("home-drive")):showSetup(3);
+$("home-sync").onclick=()=>allCalendarData?.connected?calendarAction("/api/calendar/sync",{},$("home-sync"),"Syncing…"):showSetup(2);
 $("calendar-course").onchange=()=>{if(allCalendarData)renderCalendar(allCalendarData);};
 $("cal-estimate").onclick=()=>{if(confirm("Send calendar assignment titles, course labels, due dates and descriptions to Claude to estimate effort? This uses API credits."))calendarAction("/api/calendar/effort",{consent:true},$("cal-estimate"),"Estimating effort…");};
-loadLibrary().catch(e=>message(e.message));
-setInterval(()=>loadLibrary().catch(()=>{}),30000);
+
+setInterval(()=>{if(state)loadLibrary().catch(()=>{});},30000);
+
+/* Guided setup: goals → calendar → notes → honest source review. */
+async function showSetup(number){
+  if(goalsDirty&&number!==1){if(!confirm("Your goal changes aren’t saved. Leave without saving?"))return;goalsDirty=false;}
+  setupActive=true;setupStage=number;document.body.classList.add("setup-active");$("setup-progress").hidden=false;
+  document.querySelectorAll("[data-setup-step]").forEach(li=>{li.classList.toggle("current",Number(li.dataset.setupStep)===number);li.classList.toggle("done",Number(li.dataset.setupStep)<number);li.setAttribute("aria-current",Number(li.dataset.setupStep)===number?"step":"false");});
+  $("setup-summary").textContent="Step "+number+" of 4 · You can connect sources now or continue with clearly labeled missing information.";
+  if(state&&!state.onboarding?.complete){try{state.onboarding=await api("/api/onboarding",{step:number});}catch(e){message(e.message);return;}}
+  const views=["priorities","connect-brightspace","connect-drive","setup-review"];
+  tab(views[number-1]);
+  if(number===1){step=0;displayStep();}
+  if(number===2){const source=allCalendarData?.source;$("calendar-connect-success").textContent=source==="brightspace"?"Your saved calendar is already available. Connect again to change the link, or continue.":source?"A calendar file is available. It is not a live Brightspace connection.":"";}
+  if(number===3)renderDriveSetup();
+  if(number===4)renderSetupReview();
+  window.scrollTo({top:0,behavior:"instant"});
+}
+document.querySelectorAll("[data-setup-go]").forEach(button=>button.onclick=()=>showSetup(Number(button.dataset.setupGo)));
+function renderDriveSetup(){
+  const drive=libraryData?.drive||{};
+  $("drive-app-ready").hidden=!drive.app_ready;$("drive-app-pending").hidden=!!drive.app_ready;
+  $("drive-sharing-email").textContent=drive.sharing_email||"";
+  $("drive-connect-success").textContent=drive.synced_at?"✓ "+drive.imported+" documents collected. Last checked "+since(drive.synced_at)+".":drive.configured?"Folder selected; no successful transcript sync yet.":"";
+}
+function classCard(course,review=false){
+  const docs=libraryData.materials.filter(d=>d.course_id===course.id),card=el("article","home-class-card");
+  const calendar=docs.filter(d=>d.origin==="calendar"),notes=docs.filter(d=>d.kind==="lecture"||d.kind==="notes"),syllabus=docs.some(d=>d.kind==="syllabus");
+  card.append(el("span","class-mark",course.name.slice(0,1).toUpperCase()),el("h3",null,course.name));
+  const list=el("ul","class-coverage");
+  list.append(el("li",calendar.length?"available":"missing",calendar.length?"✓ "+calendar.length+" calendar entries saved":"○ No calendar entries saved"),
+    el("li",notes.length?"available":"missing",notes.length?"✓ "+notes.length+" notes/transcripts saved":"○ Lecture notes not connected or added"),
+    el("li",syllabus?"available":"missing",syllabus?"✓ Syllabus saved":"○ Syllabus not imported"),
+    el("li","missing","○ Full Brightspace file import not available"));card.append(list);
+  const latest=docs.map(d=>d.saved_at).sort().at(-1);card.append(el("p","small",latest?"Latest saved information: "+since(latest):"No documents saved for this class yet."));
+  if(!review){const row=el("div","class-actions"),details=el("button",null,"Class information"),chat=el("button","text-button","Open chatbot →");
+    details.onclick=()=>{detailClass=course.id;$("class-detail-title").textContent=course.name;renderLibrary();$("material-course").value=course.id;tab("library");};
+    chat.onclick=()=>{selectClass(course.id);tab("study");};row.append(details,chat);card.append(row);}
+  return card;
+}
+function renderHomeClasses(){
+  const root=$("home-classes");root.replaceChildren();
+  if(!libraryData.courses.length){const empty=el("div","empty");empty.append(el("h3",null,"Let’s find your classes."),el("p",null,"Connect your Brightspace calendar to collect its dates and class labels. Classes with no calendar events may need to be added separately."));const button=el("button","dark","Connect Brightspace →");button.onclick=()=>showSetup(2);empty.append(button);root.append(empty);return;}
+  libraryData.courses.forEach(c=>root.append(classCard(c)));
+}
+function renderSetupReview(){
+  if(!libraryData)return;
+  const root=$("setup-class-list");root.replaceChildren();
+  if(!libraryData.courses.length)root.append(el("div","empty","No classes found yet. You can go back to connect a calendar, try sample data, or start with an empty workspace."));
+  libraryData.courses.forEach(c=>root.append(classCard(c,true)));
+  const summary=$("setup-review-connections");summary.replaceChildren();
+  summary.append(el("p",null,allCalendarData?.source==="brightspace"?"✓ Brightspace calendar imported":allCalendarData?.source?"Sample/file calendar available · not a live connection":"○ Brightspace calendar not connected"),el("p",null,libraryData.drive.synced_at?"✓ Transcript folder synced":"○ Google Drive transcripts not connected"));
+}
+$("home-goals").onclick=()=>{setupActive=false;$("setup-progress").hidden=true;document.body.classList.remove("setup-active");step=0;displayStep();tab("priorities");};
+$("home-connections").onclick=()=>showSetup(2);
+$("calendar-connect-form").onsubmit=async event=>{
+  event.preventDefault();const button=$("calendar-connect");button.disabled=true;button.textContent="Connecting and collecting dates…";$("calendar-connect-error").textContent="";
+  const link=$("calendar-link").value;$("calendar-link").value="";
+  try{const data=await api("/api/connect/calendar",{link});renderCalendar(data);await loadLibrary();$("calendar-connect-success").textContent="✓ Calendar imported. "+data.items.length+" available events collected. Continue to lecture notes.";}
+  catch(e){showError("calendar-connect-error",e);}finally{button.disabled=false;button.textContent="Connect and import dates →";}
+};
+$("drive-connect-form").onsubmit=async event=>{event.preventDefault();const button=$("drive-connect");button.disabled=true;$("drive-connect-error").textContent="";try{await api("/api/connect/drive",{folder:$("drive-folder-link").value});await loadLibrary();renderDriveSetup();}catch(e){showError("drive-connect-error",e);}finally{button.disabled=false;}};
+$("copy-drive-email").onclick=async()=>{try{await navigator.clipboard.writeText(libraryData.drive.sharing_email);$("copy-drive-email").textContent="Copied ✓";}catch{message("Select the displayed address and copy it.");}};
+$("setup-sample-calendar").onclick=async()=>{try{const data=await api("/api/onboarding/sample-calendar",{});renderCalendar(data);await loadLibrary();$("calendar-connect-success").textContent="✓ Invented sample calendar imported. No Brightspace account connected.";}catch(e){showError("calendar-connect-error",e);}};
+$("setup-sample-notes").onclick=async()=>{try{await api("/api/onboarding/sample-notes",{});await loadLibrary();$("drive-connect-success").textContent="✓ Invented finance notes added. Google Drive is not connected.";}catch(e){showError("drive-connect-error",e);}};
+$("setup-calendar-file").onchange=async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>3000000)throw Error("Choose a calendar file under 3 MB.");const data=await api("/api/calendar/import",{ics_text:await file.text()});renderCalendar(data);await loadLibrary();$("calendar-connect-success").textContent="✓ Calendar file imported. This does not enable live refresh.";}catch(e){showError("calendar-connect-error",e);}finally{event.target.value="";}};
+$("finish-setup").onclick=async()=>{try{state.onboarding=await api("/api/onboarding",{complete:true});setupActive=false;document.body.classList.remove("setup-active");$("setup-progress").hidden=true;tab("overview");message("Your workspace is ready with the information shown. You can connect missing sources from Home anytime.");}catch(e){showError("setup-review-error",e);}};
+async function initializeApp(){
+  try{state=await api("/api/state");render();await loadLibrary();renderCalendar(await api("/api/calendar"));
+    if(!state.profile||!state.onboarding.complete)await showSetup(state.profile?(state.onboarding.step||1):1);else tab("overview");
+  }catch(e){message("We couldn’t load your workspace. Refresh this page to retry. "+e.message);}finally{document.body.classList.remove("app-loading");}
+}
+initializeApp();
+
+$("chat-class-info").onclick=()=>{if(!currentClass){showSetup(2);return;}detailClass=currentClass;$("class-detail-title").textContent=libraryData.courses.find(c=>c.id===currentClass)?.name||"Class information";renderLibrary();$("material-course").value=currentClass;tab("library");};

@@ -51,4 +51,37 @@ class StudentEndpoints(unittest.TestCase):
         status,value=self.request('/api/drive/sync',{})
         self.assertEqual(status,400);self.assertNotIn(self.tmp.name,json.dumps(value))
 
+    def test_first_run_requires_goals_then_guides_sample_sources_and_persists_completion(self):
+        status,value=self.request('/api/state')
+        self.assertEqual(status,200)
+        self.assertEqual(value['onboarding'],{'complete':False,'step':1})
+        self.assertEqual(self.request('/api/onboarding',{'complete':True})[0],400)
+        self.request('/api/profile',{'main_uses':['Deadlines'],'semester_goals':['Stay organized'],'study_style':'A mix'})
+        self.assertFalse(self.request('/api/state')[1]['onboarding']['complete'])
+        self.assertEqual(self.request('/api/onboarding',{'step':2})[0],200)
+        with patch('academic_assistant.calendar_feed.label_items') as labels:
+            status,value=self.request('/api/onboarding/sample-calendar',{})
+        labels.assert_not_called();self.assertEqual(status,200);self.assertEqual(value['source'],'sample')
+        self.assertEqual(self.request('/api/onboarding/sample-notes',{})[0],200)
+        library=self.request('/api/library')[1]
+        self.assertTrue(library['courses'])
+        self.assertTrue(any(d['kind']=='lecture' for d in library['materials']))
+        self.assertFalse(library['drive']['configured'])
+        self.assertEqual(self.request('/api/onboarding',{'complete':True})[0],200)
+        self.assertTrue(self.request('/api/state')[1]['onboarding']['complete'])
+    def test_connection_errors_are_student_facing(self):
+        status,value=self.request('/api/connect/calendar',{'link':'https://example.invalid/?token=FICTIONAL_SECRET'})
+        self.assertEqual(status,400)
+        self.assertNotIn('FICTIONAL_SECRET',json.dumps(value))
+        self.assertNotIn('secrets.env',json.dumps(value))
+        status,value=self.request('/api/connect/drive',{'folder':'https://drive.google.com/drive/folders/fictional'})
+        self.assertEqual(status,400)
+        self.assertIn('continue without Drive',value['error'])
+        self.assertNotIn('docs/',value['error'])
+    def test_chat_defaults_to_open_student_request(self):
+        with patch('academic_assistant.tutor.chat',return_value={'text':'Mocked response'}) as chat:
+            status,_=self.request('/api/chat',{'course_id':'fictional','question':'I have a random question about my class','consent':True})
+        self.assertEqual(status,200)
+        self.assertEqual(chat.call_args.args[2],'auto')
+
 if __name__=='__main__':unittest.main()

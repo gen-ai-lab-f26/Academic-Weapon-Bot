@@ -2,7 +2,7 @@
 
 See [STUDENT_APP.md](STUDENT_APP.md) for implemented pages, local run steps, privacy boundaries, source coverage, live-test gaps and the dedicated Drive setup. This iteration builds on PR #9 and must be reconciled with Daniel's pending correctness changes.
 
-1. Onboarding saves three goal/study preference choices outside Git.
+1. Guided setup requires goals first (even with an existing profile), then calendar and transcript connection steps, then honest class/source coverage review. Setup completion is stored outside Git. Goals and connections are editable from Home. Calendar import is not full-course ingestion.
 2. Brightspace calendar import stores available event descriptions locally. The student explicitly chooses optional cloud effort estimates; import itself makes no AI call.
 3. Materials holds per-class text, origin, saved time and version. The optional Drive worker imports Google Docs/plain text from a dedicated shared folder every five minutes while running. Live Drive setup/testing remains pending.
 4. Study chat selects a class and conversation, reloads the local profile, retrieves up to six matching text passages, and shows missing coverage when no passage matches. Generic quiz/plan modes use selected-class passages with a partial-coverage label.

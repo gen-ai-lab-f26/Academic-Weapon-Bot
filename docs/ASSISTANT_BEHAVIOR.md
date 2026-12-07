@@ -1,6 +1,6 @@
 # Implemented workspace iteration and limits
 
-Current implementation details and test procedure: [STUDENT_APP.md](STUDENT_APP.md). Five main pages are Home, Materials, Calendar, My goals and Study with me. Local class chat/retrieval and the optional dedicated Drive service-account connector are now implemented for evaluation; live model/Drive quality is not yet validated. The earlier document below is a design contract and includes pending capabilities; do not treat all of it as implemented.
+Current implementation details and test procedure: [STUDENT_APP.md](STUDENT_APP.md). The three main pages are Home, Calendar and Academic Weapon Chatbot. Goals and connections are edited from Home; class source details open from a class card. The first-run setup covers goals, calendar, notes and source review. The student controls the chat task through natural language; mode selection is not required. Local class chat/retrieval and the optional dedicated Drive service-account connector are now implemented for evaluation; live model/Drive quality is not yet validated. The earlier document below is a design contract and includes pending capabilities; do not treat all of it as implemented.
 
 # Student experience and assistant behavior contract
 

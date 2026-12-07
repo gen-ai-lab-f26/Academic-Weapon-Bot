@@ -2,17 +2,26 @@
 
 This branch builds on Daniel's PR #9 at d7e630250e464b764a5c2257d506279e487ddb3f. It is a reviewable integration, not a verified production release. Do not merge over Daniel's pending date-verification changes without reconciling and rerunning the combined tests.
 
-## Five student areas
+## First opening: guided setup
 
-| Page | Purpose | Working implementation / limitation |
-| --- | --- | --- |
-| Home | Connection buttons and next step | Calendar and transcript connection/saved-time status; shortcuts; saved goals |
-| Materials | Know what the assistant has | Per-class source counts, missing lecture/assignment/syllabus categories, saved time, source inspection, manual text import |
-| Calendar | See upcoming dates across classes | Seven-day strip, class filter, agenda and optional effort labels; only events present in the feed, not a full course crawl |
-| My goals | Initial setup and later changes | Existing three questions, final-save confirmation, warning before leaving unsaved edits |
-| Study with me | Class projects and conversations | Local saved threads, explain/quiz/plan modes, profile reload, class-filtered lexical retrieval and source disclosures. Requires a local Claude key for actual AI answers |
+The app now records setup completion separately from the saved profile. Existing Terminal preferences are prefilled but do not bypass the setup journey. The first incomplete setup opens at its saved step, starting with goals on a new installation:
 
-Diagnostics and the legacy pasted-assignment analyzer remain under Prototype testing. They are not main student navigation.
+1. **Your goals:** answer/save the three short preference questions.
+2. **Brightspace:** open NYU Brightspace, find Calendar → Subscribe, copy the private calendar link, paste it into the masked field, and select Connect and import dates. The backend validates the NYU calendar URL, imports it, and writes the connection outside Git without returning the link to the browser. Calendar-file and invented-sample options are available; skipping is explicit and does not mark the connection as synced.
+3. **Lecture notes:** if the app owner's Drive credentials are ready, the screen supplies the sharing address and a dedicated-folder field. If not, it says Drive is not ready on that computer and offers Continue or sample notes. Students are not sent to credential files or developer documentation as the primary flow. There is no completed Google OAuth sign-in flow in this prototype.
+4. **Your classes:** inspect the classes found in calendar/notes and actual source coverage. Complete setup, including with explicitly missing connections if desired.
+
+The calendar connection does not enumerate the complete semester roster or download syllabi, attached assignments, slides, grades or announcements. Classes without feed events may be absent. Home must not imply a full class import: cards separately show calendar entries, notes and syllabus availability, and explicitly flag full Brightspace-file import as unavailable.
+
+## Main student navigation
+
+| Page | Purpose |
+| --- | --- |
+| Home | My classes and source coverage first; My goals and Manage connections buttons; sync buttons; Calendar and Academic Weapon Chatbot shortcuts |
+| Calendar | Seven-day strip, class filter, upcoming imported dates and optional consented effort estimates |
+| Academic Weapon Chatbot | Free-form class conversation: the student asks what they need without choosing a mandatory quiz/plan mode |
+
+Materials is now **Class information**, opened from a Home class card or the chatbot. My goals remains editable from Home but is not a main navigation tab. Diagnostics and the legacy analyzer stay in Prototype testing.
 
 ## Run locally
 
@@ -32,13 +41,13 @@ Set ANTHROPIC_API_KEY only in secrets.env in the existing private data folder, o
 
 ## Small test you can run now
 
-1. Save the three goal questions. Edit a choice without saving and attempt to switch pages; confirm the warning. Complete Save, refresh and check the result.
-2. In Calendar, import samples/sample-brightspace-calendar.ics. Confirm that the Home status says file imported, not a live Brightspace sync. Sync/import makes no AI call. Optional Estimate effort asks before sending assignment metadata to Claude.
-3. In Materials select FIN-UB 103 Sample Corporate Finance, created from the sample calendar. Add samples/sample-finance-notes.md as a lecture document. These are invented notes, not professor evidence.
-4. In Study with me choose that class. With a configured key, explicitly select cloud processing and ask: "Explain enterprise value using my notes." Open the returned citation and check the highlighted saved passage.
-5. Ask about a topic missing from that class, e.g. "Explain neutron star collapse." Expect a missing-evidence response with zero model calls, not an astronomy answer from another class.
-6. Choose Quiz me and discuss an answer. Open a new conversation, switch classes, return and select the saved conversation. Confirm history and class isolation.
-7. Change your study style in My goals. Ask for a plan in the same class. Check whether the proposed practice adapts to it; this quality check requires actual use, not just automated tests.
+1. Open the app. Even if a profile already exists, incomplete setup should show Your goals first. Finish and save the three questions; confirm the next screen is Brightspace.
+2. Follow the calendar instructions using your own private link, or choose Try the sample calendar. No AI call is made. A sample/file import is explicitly not a live account connection.
+3. At Lecture notes, use invented sample notes if Drive is not configured. Confirm this does not claim Google Drive is connected. Continue to review the classes and missing coverage.
+4. Open Home. Confirm the class cards show actual calendar/notes counts, with missing syllabus/full-import status. My goals and Manage connections are accessible here.
+5. Open the sample Corporate Finance class in Academic Weapon Chatbot. With a configured key, explicitly consent and ask: "Explain enterprise value using my notes." Inspect a citation and its highlighted saved passage.
+6. Ask a specific question absent from that class, e.g. "Explain neutron star collapse." Expect a missing-evidence response rather than another class's answer. Ask for a study plan or a quiz in your own words; no mode selection is required.
+7. Refresh after setup completion. It should open Home. Change goals using the Home button and verify final Save persistence; unsaved edits warn before navigation. Open a saved conversation and check continuity.
 
 ## Dedicated Google Drive transcript folder — optional, one-time setup
 

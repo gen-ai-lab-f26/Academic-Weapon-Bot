@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from .profile import USES, GOALS, STYLES, data_directory, load_profile, save_profile, load_secrets
 from .workflow import TOOLS, plan_request, verify_deadline
 from .assignments import analyze_assignments, _BODY_LIMIT as _ASSIGN_LIMIT
-from . import calendar_feed, materials, tutor, drive_sync
+from . import calendar_feed, materials, tutor, drive_sync, onboarding
 _ICS_LIMIT = 3_200_000
 
 STATIC = Path(__file__).parent / "static"
@@ -98,9 +98,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path == "/api/state":
                 self.send_data(200, {"profile": load_profile(), "uses": USES, "goals": GOALS, "styles": STYLES,
-                                     "tools": TOOLS, "courses": saved_courses()})
+                                     "tools": TOOLS, "courses": saved_courses(), "onboarding": onboarding.status()})
             elif path == "/api/library":
-                self.send_data(200, {**materials.library(), "drive": drive_sync.status()})
+                self.send_data(200, {**materials.library(), "drive": onboarding.drive_setup_status()})
             elif path == "/api/calendar":
                 self.send_data(200, calendar_feed.view())
             elif path in ("/", "/app.js", "/style.css"):
@@ -127,7 +127,26 @@ class Handler(BaseHTTPRequestHandler):
             value = json.loads(self.rfile.read(length))
             if not isinstance(value, dict):
                 raise ValueError("Expected a JSON object")
-            if path == "/api/course":
+            if path == "/api/onboarding":
+                try:self.send_data(200,onboarding.save(value.get('step'),value.get('complete') is True))
+                except onboarding.SetupError as exc:self.send_data(400,{'error':str(exc)})
+            elif path == "/api/onboarding/sample-calendar":
+                content=(Path(__file__).parent.parent/'samples'/'sample-brightspace-calendar.ics').read_text()
+                result=calendar_feed.import_calendar(content,'sample',estimate_effort=False)
+                materials.calendar_courses(result['items'])
+                self.send_data(200,result)
+            elif path == "/api/onboarding/sample-notes":
+                course=materials.add_course('FIN-UB 103 Sample Corporate Finance')
+                content=(Path(__file__).parent.parent/'samples'/'sample-finance-notes.md').read_text()
+                materials.add_material(course['id'],'Invented finance practice notes',content,'lecture','manual','sample-finance-notes')
+                self.send_data(200,{'saved':True})
+            elif path == "/api/connect/calendar":
+                try:self.send_data(200,onboarding.connect_calendar(value.get('link')))
+                except onboarding.SetupError as exc:self.send_data(400,{'error':str(exc)})
+            elif path == "/api/connect/drive":
+                try:self.send_data(200,onboarding.configure_drive_folder(value.get('folder')))
+                except onboarding.SetupError as exc:self.send_data(400,{'error':str(exc)})
+            elif path == "/api/course":
                 self.send_data(200, materials.add_course(value.get("name")))
             elif path == "/api/material":
                 doc=materials.add_material(value.get("course_id"),value.get("title"),value.get("text"),value.get("kind","lecture"))
@@ -141,7 +160,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/chat":
                 try:
                     load_secrets()
-                    result=tutor.chat(value.get("course_id"),value.get("question"),value.get("mode","explain"),value.get("thread_id"),value.get("consent"))
+                    result=tutor.chat(value.get("course_id"),value.get("question"),value.get("mode","auto"),value.get("thread_id"),value.get("consent"))
                     self.send_data(200,result)
                 except tutor.TutorError as exc:
                     self.send_data(400,{"error":str(exc)})

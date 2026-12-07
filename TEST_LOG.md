@@ -1,5 +1,19 @@
 # Evaluation and testing log
 
+
+## Guided setup revision after reported user confusion
+
+Jacobo reports that one friend found the Materials page and connection setup confusing. Jacobo also reported opening the app without receiving the initial goal questions; screenshots showed technical calendar/Drive error messages and an empty library. This is a reported observation, not an independently observed or fully documented outside-test session. No tester details or retest results are invented.
+
+Cause visible in the earlier implementation: initial navigation prompted only when no profile existed, so a prior Terminal profile skipped onboarding despite unconnected sources. Calendar and Drive setup exposed developer-oriented configuration guidance.
+
+Changed to a persistent four-stage setup: goals → Brightspace calendar → lecture notes → class/source review. A new setup record is independent of the profile. Adds a masked write-only NYU calendar link field with in-app directions, protected local storage, explicit file/sample alternatives and honest skip states. Drive shows share/folder instructions only when the app-owner connector is ready; otherwise it clearly states the block and offers Continue/sample notes. This does not implement Google OAuth or full Brightspace-course download.
+
+Main navigation now has Home, Calendar and Academic Weapon Chatbot. Home starts with class cards and explicit saved/missing coverage; goals and connection settings are Home buttons. Class information replaces the standalone Materials tab. Chat accepts the student's request without a required quiz/plan selector. Runtime system instructions support free-form intent while retaining class retrieval, consent and source checks.
+
+Validation: 108 automated tests passed in the combined suite; JS syntax and HTML/script target checks passed. Added coverage for first setup despite an existing profile, required goal save, persistent completion, safe calendar URL validation/private storage without AI, failed connection redaction, clear Drive-not-ready behavior, guided sample-source setup and free-form chat defaults. No real NYU/Drive/Claude calls were made. Browser visual execution remains unavailable in the development environment; Mac visual/keyboard testing and the original friend's retest are pending. Existing PR #9 date-parser fixes still need reconciliation before release.
+
+
 ## 2026-12-07: five-page student workspace, course chat and dedicated transcript connector
 
 Built on Daniel's PR #9 head d7e630250e464b764a5c2257d506279e487ddb3f on a separate integration branch. No changes pushed to Daniel's branch. Jacobo requested Home, Materials, Calendar, My goals and a class-project chat; selected a dedicated Drive folder. This is a prototype integration for Mac evaluation, not a completed product claim.
