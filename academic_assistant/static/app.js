@@ -1,6 +1,7 @@
 "use strict";
 const token = document.querySelector('meta[name="app-token"]').content;
 const $ = id => document.getElementById(id);
+let courseVisuals={};try{courseVisuals=JSON.parse(localStorage.getItem("aw-course-visuals")||"{}");}catch{}
 let state, repairCourse="", step = 0, goalsDirty=false, setupActive=false, setupStage=1, detailClass="";
 async function api(path, body) {
   const response = await fetch(path, {method: body === undefined ? "GET" : "POST", headers:{"X-App-Token":token,"Content-Type":"application/json"}, body:body===undefined?undefined:JSON.stringify(body)});
@@ -9,7 +10,7 @@ async function api(path, body) {
   return value;
 }
 function message(text){$("message").textContent=text;}
-function tab(name){document.body.dataset.view=name;if(name==="study"&&state)renderProviderConnection();if(goalsDirty&&name!=="priorities"&&!confirm("Your goal changes aren’t saved. Leave without saving?"))return;if(name!=="priorities")goalsDirty=false;document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!==name);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("selected",b.dataset.tab===name));message("");}
+function tab(name){document.body.dataset.view=name;if((name==="study"||name==="settings")&&state)renderProviderConnection();if(goalsDirty&&name!=="priorities"&&!confirm("Your goal changes aren’t saved. Leave without saving?"))return;if(name!=="priorities")goalsDirty=false;document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!==name);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("selected",b.dataset.tab===name));message("");}
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));
 function choices(id, values, field, selected, radio){$(id).replaceChildren();values.forEach((value,index)=>{const wrap=document.createElement("div");wrap.className="choice";const input=document.createElement("input");input.type=radio?"radio":"checkbox";input.name=field;input.value=value;input.id=field+index;input.checked=selected.includes(value);const label=document.createElement("label");label.htmlFor=input.id;const glyph=document.createElement("span");glyph.className="choice-glyph";glyph.setAttribute("aria-hidden","true");glyph.textContent=["◷","✳","⌁","▦"][index%4];const caption=document.createElement("span");caption.textContent=value;const check=document.createElement("span");check.className="choice-check";check.setAttribute("aria-hidden","true");check.textContent="✓";label.append(glyph,caption,check);wrap.append(input,label);$(id).append(wrap);});}
 function selected(field){return [...document.querySelectorAll(`input[name="${field}"]:checked`)].map(x=>x.value);}
@@ -268,7 +269,7 @@ $("chat-form").onsubmit=async event=>{
   event.preventDefault();$("chat-error").textContent="";
   if($("chat-access").value==="sources"){await findLocalSources();return;}
   if(state.ai_preferences?.enabled===false){state.ai_preferences=await api("/api/ai/preferences",{enabled:true});renderProviderConnection();$("chat-error").textContent="AI is now on. Connect a provider if needed, then check Allow AI before sending.";return;}
-  if(!state?.providers?.[$("chat-provider").value]){$("chat-error").textContent=state.ai_preferences?.enabled===false?"AI is switched off. Use the AI conversations switch above to turn it on, or continue using your saved sources.":"You haven’t connected this provider yet. Follow the API key steps above; your drafted message is kept.";$("provider-setup").open=true;$("provider-setup").scrollIntoView({block:"center"});return;}
+  if(!state?.providers?.[$("chat-provider").value]){$("chat-error").textContent=state.ai_preferences?.enabled===false?"AI is switched off. Use the AI conversations switch above to turn it on, or continue using your saved sources.":"You haven’t connected this provider yet. Follow the API key steps above; your drafted message is kept.";$("ai-setup-open").click();return;}
   if(!currentClass){$("chat-error").textContent="Add and choose a class first.";return;}
   if(!$("chat-consent").checked){$("chat-error").textContent="Check Allow AI for this conversation before sending class text. It does not create a key or change your account.";return;}
   const button=$("chat-send");document.body.dataset.chatState="thinking";button.disabled=true;button.textContent="Reading sources…";$("chat-messages").setAttribute("aria-busy","true");
@@ -309,9 +310,9 @@ function renderDriveSetup(){
 function classCard(course,review=false){
   const docs=libraryData.materials.filter(d=>d.course_id===course.id),card=el("article","home-class-card illustrated-class");
   const calendar=docs.filter(d=>d.origin==="calendar"),files=docs.filter(d=>d.origin!=="calendar"),counts=Object.fromEntries(Object.keys(materialLabels).map(k=>[k,files.filter(d=>d.kind===k).length]));
-  const hash=[...course.name].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0);card.dataset.palette=String(hash%6);
-  const cover=el("div","course-cover");const art=el("div","cover-sculpture");art.setAttribute("aria-hidden","true");const sculpture=el("img","reference-swirl");sculpture.src="/course-swirl.webp";sculpture.alt="";sculpture.loading="lazy";sculpture.width=1536;sculpture.height=1024;art.append(sculpture);
-  const top=el("div","cover-topline");top.append(el("span","cover-count",files.length+" saved file"+(files.length===1?"":"s")),el("span","cover-symbol",["✳","⌁","◈","◉","❋","⊙"][hash%6]));top.lastChild.setAttribute("aria-hidden","true");
+  const hash=[...course.name].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0);const visual=courseVisuals[course.id]??hash%12;card.dataset.palette=String(visual%6);card.dataset.shape=["swirl","orb","rings","wave"][visual%4];
+  const cover=el("div","course-cover");const art=el("div","cover-sculpture");art.setAttribute("aria-hidden","true");const sculpture=el("img","reference-swirl");sculpture.src="/course-swirl.webp";sculpture.alt="";sculpture.loading="lazy";sculpture.width=1536;sculpture.height=1024;art.append(sculpture);const form=el("div","class-art-form");form.append(el("i"),el("i"),el("i"));art.append(form);
+  const top=el("div","cover-topline");top.append(el("span","cover-count",files.length+" saved file"+(files.length===1?"":"s")),el("span","cover-symbol",["✳","⌁","◈","◉","❋","⊙"][visual%6]));top.lastChild.setAttribute("aria-hidden","true");
   cover.append(art,top,el("h3",null,course.name));card.append(cover);
   const body=el("div","course-card-body"),health=el("div","cover-health");
   health.append(el("span",counts.syllabus?"health-pill good":"health-pill attention",counts.syllabus?"✓ Syllabus saved":"○ Syllabus not identified"),el("span",counts.slides?"health-pill good":"health-pill attention",counts.slides?"✓ "+counts.slides+" slide files":"○ Slides not identified"));body.append(health);
@@ -324,6 +325,7 @@ function classCard(course,review=false){
   card.append(body);return card;
 }
 function renderHomeClasses(){
+  courseVisuals=allocateCourseVisuals(libraryData.courses,courseVisuals);try{localStorage.setItem("aw-course-visuals",JSON.stringify(courseVisuals));}catch{}
   const root=$("home-classes");root.replaceChildren();
   if(!libraryData.courses.length){const empty=el("div","empty");empty.append(el("h3",null,"Let’s find your classes."),el("p",null,"Choose this semester’s classes first. Calendar and Drive can discover additional classes, but they wait for your selection."));const button=el("button","dark","Connect Brightspace →");button.onclick=()=>showSetup(2);empty.append(button);root.append(empty);return;}
   libraryData.courses.forEach(c=>root.append(classCard(c)));
@@ -428,7 +430,7 @@ $("repair-sources").onclick=()=>{$("repair-dialog").close();openClassInfo(repair
 $("chat-repair").onclick=()=>currentClass?openRepair(currentClass):message("Choose a class first.");
 $("repair-question-form").onsubmit=async event=>{event.preventDefault();try{const result=await api("/api/chat",{course_id:repairCourse,question:"Help fix missing materials: "+$("repair-question").value,consent:false});$("repair-answer").textContent=result.text;}catch(e){$("repair-answer").textContent=e.message;}};
 
-$("ai-setup-open").onclick=()=>{$("provider-setup").open=true;$("provider-setup").scrollIntoView({block:"start",behavior:"smooth"});};
+$("ai-setup-open").onclick=()=>{tab("settings");$("provider-setup").open=true;$("provider-setup").scrollIntoView({block:"start",behavior:"smooth"});};
 $("ai-enabled").onchange=async event=>{try{state.ai_preferences=await api("/api/ai/preferences",{enabled:event.target.checked});$("chat-consent").checked=false;renderProviderConnection();}catch(e){message(e.message);}};
 $("onboarding-ai-connect").onclick=()=>{tab("study");$("ai-setup-open").click();};
 $("onboarding-ai-skip").onclick=async()=>{try{state.ai_preferences=await api("/api/ai/preferences",{enabled:false});await showSetup(5);}catch(e){message(e.message);}};
@@ -459,14 +461,14 @@ function upcomingSnapshot(items,now=new Date()){
 function agendaDate(item){return shortFmt.format(new Date(item.all_day||item.time_provided===false?item.due_at.slice(0,10)+"T12:00:00Z":item.due_at));}
 function renderUpcomingPanel(root,items){
   const snapshot=upcomingSnapshot(items);root.replaceChildren();root.className="cal-summary upcoming-glass";
-  const heading=el("div","agenda-heading");heading.append(el("span","eyebrow","A LITTLE LOOK AHEAD"),el("span","agenda-live",allCalendarData?.source==="sample"?"Invented sample dates":"Saved calendar dates"));root.append(heading);
-  if(!snapshot.focus){const empty=el("div","agenda-empty");empty.append(el("h2",null,"Room for what’s next."),el("p",null,"No upcoming dates are available in this view. Check your class filter and connected calendar; this does not mean nothing is due."));const connect=el("button",null,"Check calendar connection →");connect.onclick=()=>showSetup(2);empty.append(connect);root.append(empty);return;}
+  const heading=el("div","agenda-heading");heading.append(el("span","eyebrow","UPCOMING ASSIGNMENTS"),el("span","agenda-live",allCalendarData?.source==="sample"?"Invented sample dates":"Saved calendar dates"));root.append(heading);
+  if(!snapshot.focus){const empty=el("div","agenda-empty");empty.append(el("h2",null,"No upcoming dates found."),el("p",null,"No upcoming dates are available in this view. Check your class filter and connected calendar; this does not mean nothing is due."));const connect=el("button",null,"Check calendar connection →");connect.onclick=()=>showSetup(2);empty.append(connect);root.append(empty);return;}
   const focus=snapshot.focus,left=el("div","agenda-focus"),right=el("div","agenda-list");
-  left.append(el("span","agenda-kicker",focus.deadline_conflict?"⚠ Check conflicting sources":"NEXT SAVED DATE"),el("strong","agenda-day",agendaDate(focus)),el("span","agenda-time",focus.all_day||focus.time_provided===false?"Time not provided":timeFmt.format(new Date(focus.due_at))),el("h2",null,focus.title),el("p","agenda-course",focus.course));
+  left.append(el("p","agenda-course",focus.course),el("span","agenda-kicker",focus.deadline_conflict?"⚠ Check conflicting sources":"NEXT UPCOMING"),el("h2",null,focus.title),el("strong","agenda-day",agendaDate(focus)),el("span","agenda-time",focus.all_day||focus.time_provided===false?"Time not provided":timeFmt.format(new Date(focus.due_at))),el("span","agenda-focus-tag",focus.deadline_conflict?"Check date":focus.emphasis?.category==="exam"?"Exam":focus.emphasis?.category==="major"?"Major assignment":"Assignment"));
   const action=el("button","agenda-study",focus.emphasis?.category==="exam"?"Prepare for this exam":"Open study partner");attachStudyOrb(action);action.onclick=()=>{const course=libraryData?.courses.find(c=>c.name===focus.course);if(!course){message("Choose this class in Classes this semester first.");return;}selectClass(course.id);tab("study");$("chat-question").value=focus.emphasis?.study_prompt||"Help me with "+focus.title;$("chat-question").focus();};left.append(action);
   if(focus.deadline_conflict)left.append(el("p","agenda-warning","Saved dates disagree. Open the original sources before relying on this date."));
-  const counts=el("div","agenda-counts");counts.append(el("strong",null,String(snapshot.week.length)),el("span",null,"items in the next 7 days"));right.append(counts);
-  (snapshot.week.length?snapshot.week:snapshot.upcoming).slice(0,4).forEach(item=>{const row=el("div","agenda-row"),label=el("div","agenda-row-copy");label.append(el("strong",null,item.title),el("span",null,item.course+" · "+agendaDate(item)));const badge=el("span","agenda-tag "+(item.deadline_conflict?"conflict":item.emphasis?.category||"standard"),item.deadline_conflict?"Check date":item.emphasis?.category==="exam"?"Exam":item.emphasis?.category==="major"?"Major":"Due");const view=el("button","agenda-view","↗");view.setAttribute("aria-label","View calendar date for "+item.title);view.onclick=()=>{selectedDay=item.due_at.slice(0,10);renderCalendar(allCalendarData);$("cal-list").scrollIntoView({block:"start",behavior:"smooth"});};row.append(label,badge,view);right.append(row);});
+  const counts=el("div","agenda-counts");counts.append(el("span","agenda-count-label","Upcoming items"),el("strong",null,String(snapshot.week.length)),el("span",null,"Next 7 days"));right.append(counts);
+  (snapshot.week.length?snapshot.week:snapshot.upcoming).slice(0,4).forEach(item=>{const row=el("div","agenda-row"),label=el("div","agenda-row-copy");label.append(el("span","agenda-item-course",item.course),el("strong",null,item.title),el("span","agenda-item-due",agendaDate(item)+" · "+(item.all_day||item.time_provided===false?"Time not provided":timeFmt.format(new Date(item.due_at)))));const badge=el("span","agenda-tag "+(item.deadline_conflict?"conflict":item.emphasis?.category||"standard"),item.deadline_conflict?"Check date":item.emphasis?.category==="exam"?"Exam":item.emphasis?.category==="major"?"Major":"Due");const view=el("button","agenda-view","↗");view.setAttribute("aria-label","View calendar date for "+item.title);view.onclick=()=>{selectedDay=item.due_at.slice(0,10);renderCalendar(allCalendarData);$("cal-list").scrollIntoView({block:"start",behavior:"smooth"});};row.append(label,badge,view);right.append(row);});
   const grid=el("div","agenda-grid");grid.append(left,right);root.append(grid);root.append(el("p","agenda-footnote","Uses saved dates in your selected classes. Highlights are suggestions; review important dates in the original source."));
 }
 
@@ -478,3 +480,11 @@ async function findLocalSources(){
   try{const result=await api("/api/sources/search",{course_id:currentClass,question:$("chat-question").value});$("source-results").hidden=false;$("source-search-status").textContent=result.message;$("study-pack").value=result.study_pack;const root=$("source-search-list");root.replaceChildren();result.sources.forEach(source=>{const detail=document.createElement("details");detail.append(el("summary",null,source.title+" · "+(materialLabels[source.kind]||source.kind)+" · "+source.locator),el("blockquote",null,source.text));const open=el("button","text-button","Open saved source →");open.type="button";open.onclick=()=>openSource(source.material_id);detail.append(open);root.append(detail);});}catch(e){showError("chat-error",e);}finally{button.disabled=false;renderProviderConnection();}
 }
 $("copy-study-pack").onclick=async()=>{try{await navigator.clipboard.writeText($("study-pack").value);$("source-search-status").textContent="Study pack copied. Review it before sharing with your chosen chatbot.";}catch{$("study-pack").focus();$("study-pack").select();$("source-search-status").textContent="Select and copy the study pack manually. Nothing has been shared.";}};
+
+/* Persist visual identities locally so each class remains recognizable on reload. */
+function allocateCourseVisuals(courses,saved={}){
+  const result={};for(const [id,value] of Object.entries(saved||{}))if(Number.isInteger(value)&&value>=0&&value<12)result[id]=value;
+  const used=new Set(Object.values(result));
+  for(const course of [...courses].sort((a,b)=>a.id.localeCompare(b.id))){if(Object.hasOwn(result,course.id))continue;let value=Array.from({length:12},(_,i)=>i).find(i=>!used.has(i));if(value===undefined)value=[...course.id].reduce((n,c)=>n+c.charCodeAt(0),0)%12;result[course.id]=value;used.add(value);}
+  return result;
+}

@@ -6,7 +6,7 @@
 - **Session date:** December 6, 2026, based on Jacobo's December 7 report that the test was yesterday.
 - **Observer/reporter:** Jacobo. This is a team-reported session, not independently observed by the coding assistant.
 - **Coaching:** Jacobo explicitly confirmed no hints were given.
-- **Retest:** Jacobo confirmed a retest occurred. The intervening change, exact retest task and result have not yet been supplied. This does not establish a successful fix/retest, and it cannot validate the new December 7 changes below.
+- **Retest:** **No retest occurred.** Jacobo corrected the earlier answer on December 7. The previous statement that a retest occurred was incorrect and has been removed. The December 7 changes below have not been retested with U1.
 - **Version:** exact branch/commit and model/API configuration not recorded. Supplied screenshots show an earlier green interface; one shows “Claude is not connected on this Mac.” They establish interface/coverage confusion, not a successful model request or Google authorization. Jacobo separately reports a conversation took place.
 - **Method:** notes reconstructed from Jacobo's report and supplied screenshots. No timed recording, raw chat transcript, source-answer ground truth or exact task wording supplied. Feedback below is paraphrased, not verbatim quotation.
 
