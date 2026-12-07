@@ -4,17 +4,24 @@ This draft now includes the following implementation for live evaluation. Automa
 
 ## First live test: actual Brightspace course content
 
-1. Stop the old server. In the project folder, use a virtual environment and install the optional import tools:
+1. Stop the old server with Control+C. In the project folder, run the one-time installer:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-import.txt anthropic
-python -m playwright install chromium
-python -m academic_assistant.web
+bash "Install Browser Tools.command"
+.venv/bin/python -m academic_assistant.web
 ```
 
-The Mac launcher now uses .venv/bin/python when available. Python 3.10+ is required for these optional tools; earlier Python 3.9 foundation-test results do not establish optional browser/parser compatibility.
+The installer creates `.venv` if needed, installs Playwright and the PDF reader there, downloads Chromium and checks that its executable exists. It does not read keys/course data or authorize NYU access. It downloads software and may take a few minutes. Python 3.10+ is required; Office document fallbacks need no extra reader packages. AI provider setup is separate.
+
+Always start this app using `.venv/bin/python` (the normal Mac launcher selects it when available). Starting with plain `python3` can use a different environment and report the browser tools missing even if they were installed in `.venv`.
+
+To test a fresh local profile without changing your normal saved workspace:
+
+```bash
+ACADEMIC_ASSISTANT_DATA_DIR="$(mktemp -d /tmp/academic-weapon-test.XXXXXX)" .venv/bin/python -m academic_assistant.web --port 8766
+```
+
+The initial Brightspace panel checks the package before attempting sign-in and offers Browser setup steps/copyable installer command. Chromium download failures get separate setup guidance. Installing the browser does not establish that NYU permits course API access.
 
 2. From Home choose Manage connections → Open NYU sign-in. Password and MFA entry take place only on NYU's normal sign-in page in a separate local browser. The browser profile is stored privately outside the checkout.
 3. Return to the app and select Show my classes. Choose only the classes to import for this semester, then Import selected classes. The importer uses documented read-only enrollment, content and assignment routes with the student's existing session. Some Brightspace deployments require a separately approved API application: if NYU returns 401/403, no protection is bypassed and no successful import is claimed. This must be verified live on the student's Mac.

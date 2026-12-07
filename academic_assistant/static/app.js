@@ -373,8 +373,11 @@ $("bs-login").onclick=()=>importAction("open");$("bs-discover").onclick=()=>impo
 $("bs-import-selected").onclick=()=>importAction("import",[...document.querySelectorAll('input[name="bs-course"]:checked')].map(x=>x.value));
 let lastImportPhase="";
 function renderImport(data){
+  const browserMissing=!!data.browser_setup?.required;
+  if(browserMissing){$("browser-install-help").open=true;$("browser-install-reason").textContent=data.browser_setup?.package_available?"The browser download needs setup. Run the installer, then restart with .venv/bin/python.":"This app was started with a Python environment that cannot find the browser tools. Install once, then restart with .venv/bin/python.";}
+
   $("bs-import-status").textContent=data.message||"No course-content import has run yet.";
-  ["bs-login","bs-discover","bs-import-selected"].forEach(id=>$(id).disabled=data.phase==="working");
+  ["bs-login","bs-discover","bs-import-selected"].forEach(id=>$(id).disabled=browserMissing||data.phase==="working");
   if(data.phase==="choose_courses"&&lastImportPhase!=="choose_courses"){
     const root=$("bs-course-list");root.replaceChildren();data.courses.forEach(c=>{const label=el("label","semester-choice"),input=document.createElement("input");input.type="checkbox";input.name="bs-course";input.value=c.id;label.append(input,document.createTextNode(c.name+" · "+c.code+(c.start?" · starts "+c.start.slice(0,10):"")));root.append(label);});
   }
@@ -480,9 +483,12 @@ async function findLocalSources(){
 $("copy-study-pack").onclick=async()=>{try{await navigator.clipboard.writeText($("study-pack").value);$("source-search-status").textContent="Study pack copied. Review it before sharing with your chosen chatbot.";}catch{$("study-pack").focus();$("study-pack").select();$("source-search-status").textContent="Select and copy the study pack manually. Nothing has been shared.";}};
 
 /* Persist visual identities locally so each class remains recognizable on reload. */
+$("copy-browser-install").onclick=async()=>{try{await navigator.clipboard.writeText($("browser-install-command").textContent);$("browser-install-reason").textContent="Installer command copied. Stop the app, run it in the project folder, then restart with .venv/bin/python.";}catch{$("browser-install-reason").textContent="Select and copy the installer command above manually.";}};
+
 function allocateCourseVisuals(courses,saved={}){
   const result={};for(const [id,value] of Object.entries(saved||{}))if(Number.isInteger(value)&&value>=0&&value<12)result[id]=value;
   const used=new Set(Object.values(result));
   for(const course of [...courses].sort((a,b)=>a.id.localeCompare(b.id))){if(Object.hasOwn(result,course.id))continue;const seed=[...course.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0)%12;let value=Array.from({length:12},(_,i)=>(seed+i*5)%12).find(i=>!used.has(i));if(value===undefined)value=[...course.id].reduce((n,c)=>n+c.charCodeAt(0),0)%12;result[course.id]=value;used.add(value);}
   return result;
 }
+

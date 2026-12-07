@@ -19,7 +19,7 @@ The local dashboard includes guided setup, source uploads/categories, calendar, 
 Files, profiles, conversations and keys stay outside GitHub on the Mac. Consented AI sends questions, preferences, recent messages and excerpts to the selected provider; public research requires separate consent. Imports/local search make no AI calls. Google setup/authorization and remaining syllabus recovery need further verification. The course connector is NYU-specific; Purdue UI feedback does not prove Purdue integration.
 
 ## Evidence and riskiest assumption
-185 automated tests pass. Daniel recorded real model/import/retrieval failures and fixes. Two outside students gave feedback. In a reported NYU retest, the student found the app good overall but still disliked API payment/setup and some organization; source accuracy and time savings were not measured. [Testing log](TEST_LOG.md)
+189 automated tests pass. Daniel recorded real model/import/retrieval failures and fixes. Two outside students gave feedback. In a reported NYU retest, the student found the app good overall but still disliked API payment/setup and some organization; source accuracy and time savings were not measured. [Testing log](TEST_LOG.md)
 
 **Risk:** gathering/retrieving enough relevant evidence with little enough setup to beat students’ existing workflows. Missing files and API payment remain barriers. Keyless mode provides excerpts/manual chatbot handoff, not free generative AI.
 
