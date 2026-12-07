@@ -1,5 +1,17 @@
 # Evaluation and testing log
 
+## Current evidence summary — December 7, 2026
+
+- **Baseline run:** Daniel's December 4 manual, plain ChatGPT and connected-Claude comparisons are recorded in [docs/BASELINE.md](docs/BASELINE.md). This is a teammate self-test with one run per workflow, not outside-user evidence or proof of general superiority.
+- **Real failure, fix and retest recorded:** Daniel's real Claude walkthrough initially failed every tutor question because real model responses did not match the fake client's perfect JSON. The December 6 late/night entries below record parsing/quote/retrieval fixes and actual Mac retests. Syllabus and unanswerable questions passed; exam-prep evidence was partial. Do not treat later automated checks as a new live provider test.
+- **Outside testers:** still pending documented sessions with 2–3 people outside the team. Jacobo reported a friend's confusion, but no complete observed session/retest is recorded. No invented tester outcomes.
+- **Latest integration checks:** all 177 Python tests passed on December 7 against the latest combined design/student-workspace files. Provider-readiness, motion lifecycle and upcoming-date JavaScript checks and JS syntax passed. Fictional fixtures only; no new paid calls or NYU/Drive authorization.
+- **Visual/live release check:** Jacobo supplied screenshots during design iteration. The newest consistent cobalt theme still needs a full Mac walkthrough after integration, including onboarding, import, real chat/citations and calendar. Google Drive authorization and recovery of remaining syllabi remain unverified.
+- **Submission still needs:** documented outside tests plus a fix/retest, final Product Page evidence/video, slides and live-demo rehearsal.
+
+Older dated entries below describe the state at the time; pending claims there are not the current summary.
+
+
 
 ## Functionality iteration: beyond calendar-only context
 
@@ -68,7 +80,7 @@ Covered: saved profile reload after preferences change; profile storage inside c
 
 Additional smoke check: ran terminal setup with fictional numbered answers, then a separate plan command. Confirmed persisted preferences and zero network calls. Passed. Not yet tested on either teammate's Mac.
 
-## Fair baseline plan — NOT RUN
+## Original baseline plan — superseded by the December 4 results
 Accuracy comparison: give plain ChatGPT the same underlying course materials available to the agent. Use fixed tasks and independently record correct answers, citations and source versions. Separately compare end-to-end effort from unconnected sources, including setup/import time and manual steps. Do not claim a gain from deliberately withholding evidence from the baseline.
 
 | Structured check | Expected behavior | Actual result |
@@ -85,7 +97,7 @@ Record elapsed time, manual steps, factual correctness, source support, cost, an
 ## Outside testers — NOT RUN
 Recruit 2–3 students outside Jacobo/Daniel's team. Give tasks without coaching. Record anonymized observations, failures, changes and retests. Keep personal course content out of this log.
 
-## Real failure caught and fixed
+## Real failure caught and fixed — recorded teammate evidence
 See "2026-12-06: Assignments view, real-use failure and fix" below. Found by Daniel (the target user) on his own course materials; outside-tester failures still pending.
 
 ## 2026-11-29: template-repository transfer
@@ -218,3 +230,49 @@ Still open: class list empty in setup step 5 until a re-sync + reload; LBO effor
 - **Setup step 5:** classes are rebuilt from a saved calendar when none exist, and the chooser refreshes before opening (fixes the empty list).
 - **Display:** effort reason no longer repeated; duplicate citations merged; citations link to the Brightspace original when one exists; class card counts all saved course files.
 - Added `docs/TESTING.md` (15-minute outside tester script). 177 tests pass.
+
+## Human curiosity / glass UI design branch
+
+Jacobo supplied visual references for soft onboarding bubbles, liquid/glass controls, green organic forms, a playful character and a human/robot hand background. Implemented as a separate design branch based on Daniel's PR #10 commit 1210757 so the tested tutor/import work remains intact.
+
+Added an original locally served hand-connection WebP hero (~90 KB), separate glass CSS theme, green ambient shapes and small decorative companion, circular goal choices using the existing real inputs, tactile focus/hover/press states, compact translucent class cards and mobile breakpoints. Existing goals/setup, source coverage, connection setup and all app navigation remain connected to the same behavior. Pointer lighting is local only. Decorative animations stop under reduced-motion preferences; a higher-contrast fallback supplies opaque panels. No external asset/font/animation dependencies or new AI calls.
+
+Validation: all 177 existing Python tests pass against Daniel's current code with these presentation changes. JavaScript syntax and provider readiness UI checks pass. HTML checks found no missing IDs, duplicate IDs, invalid nesting or unclosed tags. Local HTTP checks returned the WebP and CSS with expected content types and confirmed both references in the page.
+
+Visual browser validation remains blocked because no Chromium/Chrome executable is available in this environment. The theme needs a real desktop/mobile-width browser and keyboard review on a Mac; no screenshot, user-test success, contrast certification or live provider check is claimed. See docs/VISUAL_DESIGN.md for reference mapping, asset provenance and review notes.
+
+## Visible companion, illustrated class covers and dark animated study partner
+
+Feedback: Jacobo did not see the companion/ambient effects and requested obvious movement, Panora-style rounded class covers and a dark orb-based chatbot inspired by newly supplied references.
+
+Changed Home to include a visible waving/blinking companion; added looping motion to navigation, connection and goal icons; illustrated class covers with saved-file count pills, large class names, stable colour palettes and animated CSS sculptures. Source gap labels remain visible, with detailed source checks in expandable controls. The chatbot has a dark interface and a 1,000-point locally rendered animated orb. Its pending state corresponds to actual chat requests; no audio feature or fake AI output is implied. Added a persistent pause-motion control, system reduced-motion behavior and throttling/suspension for off-screen/hidden-tab canvas rendering. Existing tutoring/import/provider behavior is retained.
+
+Validation: 177 existing Python tests pass. JS syntax, existing provider UI checks and HTML nesting/reference/duplicate checks pass. `node tests/test_motion_ui.cjs` passes pause, persistence, reduced-motion, hidden-tab and off-screen suspension checks with a minimal drawing stub. Local server checks returned motion.css and motion.js with expected content types.
+
+Visual limitation: the cloud browser could not reach the local preview (connection refused), and its error-page observation was blocked by browser policy. No visual screenshot, actual frame-rate measurement, mobile check or user-test success is claimed. No real credentials or student data were used; no paid provider calls were made. Review the design branch on a Mac before merging.
+
+## Living artwork, touching hands and upcoming calendar panel
+
+Added independently animated transparent human/robot hand layers that approach and touch, an original generated green glass-swirl sculpture in class covers, and the user-supplied halftone cloud texture drifting behind the interface. New local WebP assets total approximately 586 KB. The two artwork assets were generated with the built-in image tool; the cloud texture was supplied by Jacobo. Existing static hero is retained for comparison.
+
+Study entry points now share the particle-orb renderer with the main chatbot. Dynamic canvases are observed, throttled and suspended offscreen/when hidden. Pause-motion and system reduced-motion cover the new effects. The calendar uses a glass capsule with the next saved date, real upcoming counts, category badges and original conflict warnings; unknown times remain unknown and all-day display dates do not shift to the prior day. No invented productivity statistics, API calls, timers or completion states are introduced.
+
+Validation: all 177 Python tests passed. JS syntax, provider readiness, motion lifecycle and new upcoming-date filtering checks passed. HTML checks and local asset endpoint checks passed. Real desktop/mobile visual review remains outstanding: the cloud browser could not reach the local server. No live provider, Brightspace, Drive or outside-tester success is claimed.
+
+## Neutral clouds and settled reach revision
+
+User screenshot showed green from several composited layers: page base, pointer wash, ambient orbs, cloud colour filter and hero gradient. Removed the page wash/orbs and cloud tint, using a charcoal background with grayscale clouds and a neutral ivory/silver hero. Removed the purple decorative companion from Home/setup. Study entry particle orbs remain.
+
+The hands now reach once on entry and hold contact. Short staggered starts, shallow arcs and deceleration replace the repeated in/out translation. This remains layered 2D artwork, not rigged finger animation. Reference: IBM classic animation principles (https://www.ibm.com/design/language/animation/classic-principles/) for arcs, overlapping timing and settling. Reduced motion shows the final touch pose.
+
+Validation: JS provider/motion/upcoming checks passed; no backend behavior changed. Visual review on a Mac is still required; no rendered browser result is claimed.
+
+## Cobalt hand reference revision
+
+Replaced the hero hand artwork with an original transparent, blue rim-lit human hand and graphite/chrome robot with cyan joints. Asset: academic_assistant/static/hands-cobalt.webp. Generated with the built-in image tool from Jacobo's reference; prompt requested a 3:1 transparent pair, human left, robot right, centered near-touch, natural skin, graphite metal, cyan joints and no text/background. Original PNG retained. Cobalt gradient/grid and centered live HTML copy now match the reference mood. Recalibrated split and final translations for the new asset; single reach and reduced-motion final pose retained. No functionality or provider changes. Browser visual review remains outstanding.
+
+## Consistent deep-blue workspace
+
+Added cobalt.css as the final shared palette layer. Sidebar, class covers/bodies, setup/preferences, connection panels, calendar/agenda, inputs, dialogs and tutor now use navy surfaces, pale text and cyan highlights. All class swirls retain motion with one coherent blue treatment; status warnings retain amber/red distinction and text labels. Cloud contrast is reduced to support reading. Existing hero, source controls, consent and provider logic are retained. No extra animation or network dependency.
+
+Validation: provider, motion and upcoming UI checks passed; Python compile and static route wiring checked. Visual desktop/mobile review remains outstanding; no browser rendering or contrast certification claimed.
