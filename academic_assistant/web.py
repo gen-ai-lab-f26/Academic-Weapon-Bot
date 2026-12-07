@@ -235,6 +235,8 @@ class Handler(BaseHTTPRequestHandler):
                 materials.delete_material(value.get("id"));self.send_data(200,{"deleted":True})
             elif path == "/api/thread":
                 self.send_data(200, materials.thread(value.get("id"),value.get("course_id")))
+            elif path == "/api/sources/search":
+                self.send_data(200,materials.source_search(value.get("course_id"),value.get("question")))
             elif path == "/api/chat":
                 try:
                     load_secrets()

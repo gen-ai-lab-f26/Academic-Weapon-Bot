@@ -4,7 +4,7 @@
 
 - **Baseline run:** Daniel's December 4 manual, plain ChatGPT and connected-Claude comparisons are recorded in [docs/BASELINE.md](docs/BASELINE.md). This is a teammate self-test with one run per workflow, not outside-user evidence or proof of general superiority.
 - **Real failure, fix and retest recorded:** Daniel's real Claude walkthrough initially failed every tutor question because real model responses did not match the fake client's perfect JSON. The December 6 late/night entries below record parsing/quote/retrieval fixes and actual Mac retests. Syllabus and unanswerable questions passed; exam-prep evidence was partial. Do not treat later automated checks as a new live provider test.
-- **Outside testers:** still pending documented sessions with 2–3 people outside the team. Jacobo reported a friend's confusion, but no complete observed session/retest is recorded. No invented tester outcomes.
+- **Outside testers:** one NYU student session from December 6 is now documented from Jacobo’s report in [USER_TEST_01](docs/USER_TEST_01.md). No hints were given. A retest was reported, but its change/task/outcome remain unspecified; a successful retest is not claimed. Additional outside participants are still needed.
 - **Latest integration checks:** all 177 Python tests passed on December 7 against the latest combined design/student-workspace files. Provider-readiness, motion lifecycle and upcoming-date JavaScript checks and JS syntax passed. Fictional fixtures only; no new paid calls or NYU/Drive authorization.
 - **Visual/live release check:** Jacobo supplied screenshots during design iteration. The newest consistent cobalt theme still needs a full Mac walkthrough after integration, including onboarding, import, real chat/citations and calendar. Google Drive authorization and recovery of remaining syllabi remain unverified.
 - **Submission still needs:** documented outside tests plus a fix/retest, final Product Page evidence/video, slides and live-demo rehearsal.
@@ -94,7 +94,7 @@ Accuracy comparison: give plain ChatGPT the same underlying course materials ava
 
 Record elapsed time, manual steps, factual correctness, source support, cost, and failures for both systems. Distinguish automated unit checks from product evaluation.
 
-## Outside testers — NOT RUN
+## Outside testers — original plan; see current U1 report above
 Recruit 2–3 students outside Jacobo/Daniel's team. Give tasks without coaching. Record anonymized observations, failures, changes and retests. Keep personal course content out of this log.
 
 ## Real failure caught and fixed — recorded teammate evidence
@@ -276,3 +276,11 @@ Replaced the hero hand artwork with an original transparent, blue rim-lit human 
 Added cobalt.css as the final shared palette layer. Sidebar, class covers/bodies, setup/preferences, connection panels, calendar/agenda, inputs, dialogs and tutor now use navy surfaces, pale text and cyan highlights. All class swirls retain motion with one coherent blue treatment; status warnings retain amber/red distinction and text labels. Cloud contrast is reduced to support reading. Existing hero, source controls, consent and provider logic are retained. No extra animation or network dependency.
 
 Validation: provider, motion and upcoming UI checks passed; Python compile and static route wiring checked. Visual desktop/mobile review remains outstanding; no browser rendering or contrast certification claimed.
+
+## December 7 — outside-user feedback and class-source iteration
+
+[U1 report](docs/USER_TEST_01.md) records Jacobo's December 6 test with an NYU student outside the team. No hints; retest reported but outcome unspecified. Setup was described as relatively easy, with no measured time. Student wanted deeper reflection help, a clear class-based manual-add route, source-type organization and a no-key option. Supplied older screenshots do not establish successful Claude/Drive calls; one shows Claude unconfigured. No private screenshot/course text committed.
+
+Implemented Add materials navigation and class selector, upload/paste controls, grouped/correctable source categories including announcements/content, query-aware source priorities and broader matching-document coverage. Priorities affect retrieval only, never calendar dates or automatic authority. Tutor prompt requests substantive assignment help; real answer improvement requires retest. Local source search and a manual study-pack export work without an API key or AI calls; no free generative AI claim. Compact study/source interface retains cobalt styling.
+
+Validation: 185 Python tests passed, including new source-priority, conflict-preservation, cross-class and keyless endpoint/token checks. JavaScript syntax, provider/keyless readiness, motion lifecycle and upcoming-date checks passed. HTML IDs/script targets checked. No paid calls or live connector requests. New UI and tutor-depth changes have not had a real browser/model/outside-user retest in this environment.
