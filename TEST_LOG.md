@@ -89,3 +89,18 @@ Built on `daniel/brightspace-calendar`. Imports a Brightspace calendar from a pr
 - Browser check on Daniel's Mac with `samples/sample-brightspace-calendar.ics` (invented): 7 of 8 events kept (quiz opening skipped), one AI call, labels: quiz and discussion post light, problem set and study guide medium, case memo and final deck heavy. "Sync Brightspace" with no link shows setup instructions. "Add lecture notes" opens the item in the Assignments tab.
 - Found and fixed during the check: on a Sunday the coming Monday–Sunday was titled "Next week" and the summary counted 0; now "This week" looks ahead and the summary counts the next 7 days.
 - Not yet tested: a real NYU Brightspace calendar link (pending whether NYU enables calendar subscription).
+
+## 2026-12-06: first real Brightspace sync (Daniel's NYU account)
+
+NYU Brightspace offers calendar subscription; the private link was added to `secrets.env` (outside the repo) and **Sync Brightspace** pressed. Course names below are anonymized (C1, C2) as in BASELINE.md.
+
+| Check | Result |
+| --- | --- |
+| Assignments found across all 6 courses | 2 due in the next 7 days, matching the Dec 4 manual scan (2 deadlines) |
+| C1 due date | Mon Dec 7, 11:00 PM: the extended date (the manual baseline had to find this in an announcement) |
+| C2 due date and time | Tue Dec 8, 9:00 PM: a time the connected-Claude baseline reported as "no time given" |
+| Effort labels | C1 heavy, C2 medium, consistent with the baseline estimates (C1 10–14 h; C2 2–5 h) |
+| Time and steps | One click, a few seconds; versus 3 min / ~19 page views by hand |
+| Link secrecy | Link not shown in the browser or the cache (also covered by automated tests) |
+
+Limits: one user, one sync; only the next ~10 weeks; effort labels judged from Brightspace's event text (descriptions can be short), not from attached files or lecture notes.
