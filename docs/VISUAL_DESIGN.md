@@ -74,3 +74,12 @@ Class title buttons open saved materials; each card retains source coverage/disc
 New local assets: academic_assistant/static/card-water.webp (91 KB), card-forest.webp (154 KB), card-architecture.webp (105 KB). Built-in image generation used generic prompts with no class/private information: wide editorial cobalt water ripples; blue-hour pine canopy/mist; ribbed blue architectural glass/steel. Each prompt specified a darker lower third for HTML text, no UI/text/logos/people/floating primitives. Original PNGs retained; WebP copies served locally, no runtime image service.
 
 Checks: 185 Python tests pass. JS syntax, provider/keyless UI, motion lifecycle, upcoming-date and stable class-visual checks pass. Home structure, script-target/unique IDs and exact-byte/content-type HTTP serving of the three assets passed. No live paid/connector calls or rendered browser/outside-user retest performed.
+
+
+## Liquid-glass onboarding
+
+Jacobo rejected the flat layered onboarding blobs and supplied a short glossy liquid-orb recording as the motion reference. Replaced the blobs with an original local WebGL scene: deforming three-dimensional surface, moving blue/orange/white studio reflections, refraction and a subtle change across survey stages. The recording/player itself is not embedded or published. No new app dependencies, network assets, provider calls or student data are involved.
+
+Survey questions now use a restrained dark layout, three-line progress indicator, rounded selection tiles with explicit checked state, staggered entrances and short selection pulses. Input targets stay still; existing question IDs, choices and save workflow are retained. Mobile uses a smaller art panel above the questions. Motion pauses off-screen, in hidden tabs, with the global pause control and for reduced-motion preference. Resolution is capped at 440px/320px, drawing at most 25fps; WebGL failure/context loss shows a static fallback without blocking the form.
+
+Validation: 189 Python tests and all five JS checks pass (provider, existing motion, upcoming agenda, class visuals, new survey lifecycle). New coverage exercises stage changes, pause/resume, hidden tabs, off-screen state, reduced motion, unavailable WebGL, compilation failure and context loss. Exact-byte/MIME HTTP checks and HTML unique-ID/script-file checks pass. The shader was compiled and rendered offline via EGL at 0, 4 and 8 seconds and visually inspected; this is not a browser layout/performance or outside-user retest. Mac browser appearance and interaction still require review.
