@@ -122,6 +122,50 @@ class DueDateVerifierTests(unittest.TestCase):
         result = self._run(items, assignment_text="Due December 1.", today=datetime.date(2026, 12, 6))
         self.assertEqual(result[0]["due_date"], "2026-12-01")
 
+    def test_model_date_that_disagrees_with_wording_is_replaced(self):
+        # Teammate review (Dec 6): a date phrase existing is not enough; the date must match it.
+        items = [{"due_date": "2026-12-09", "due_date_as_written": "December 8, 2026"}]
+        result = self._run(items, assignment_text="Due December 8, 2026 at 5 PM.")
+        self.assertEqual(result[0]["due_date"], "2026-12-08")
+        self.assertTrue(result[0]["due_date_corrected"])
+
+    def test_matching_model_date_not_flagged(self):
+        items = [{"due_date": "2026-12-08", "due_date_as_written": "December 8, 2026"}]
+        result = self._run(items, assignment_text="Due December 8, 2026.")
+        self.assertNotIn("due_date_corrected", result[0])
+
+    def test_abbreviated_month_with_period_and_ordinal(self):
+        items = [{"due_date": "2026-12-08", "due_date_as_written": "Dec. 8th"}]
+        result = self._run(items, assignment_text="Submit by Dec. 8th.")
+        self.assertEqual(result[0]["due_date"], "2026-12-08")
+
+    def test_day_before_month(self):
+        items = [{"due_date": "2026-12-08", "due_date_as_written": "8 December 2026"}]
+        result = self._run(items, assignment_text="Due 8 December 2026.")
+        self.assertEqual(result[0]["due_date"], "2026-12-08")
+
+    def test_numeric_month_day(self):
+        items = [{"due_date": "2026-08-12", "due_date_as_written": "12/8"}]
+        result = self._run(items, assignment_text="Due 12/8 at noon.")
+        self.assertEqual(result[0]["due_date"], "2026-12-08")
+        self.assertTrue(result[0]["due_date_corrected"])
+
+    def test_wording_without_a_date_is_not_confirmed(self):
+        items = [{"due_date": "2026-12-08", "due_date_as_written": "next Tuesday"}]
+        result = self._run(items, assignment_text="This is due next Tuesday.")
+        self.assertEqual(result[0]["due_date"], "due date not confirmed")
+        self.assertEqual(result[0]["due_date_source"], "next Tuesday")
+
+    def test_two_different_dates_in_wording_are_not_guessed(self):
+        items = [{"due_date": "2026-12-08", "due_date_as_written": "moved from December 4 to December 8"}]
+        result = self._run(items, assignment_text="Deadline moved from December 4 to December 8.")
+        self.assertEqual(result[0]["due_date"], "due date not confirmed")
+
+    def test_impossible_date_is_not_confirmed(self):
+        items = [{"due_date": "2027-03-02", "due_date_as_written": "February 30, 2027"}]
+        result = self._run(items, assignment_text="Due February 30, 2027.")
+        self.assertEqual(result[0]["due_date"], "due date not confirmed")
+
     def test_explicit_year_is_not_changed(self):
         items = [{"due_date": "2025-12-11", "due_date_as_written": "December 11, 2025"}]
         result = self._run(items, assignment_text="Due December 11, 2025.")

@@ -62,15 +62,16 @@ function renderAssignments(data){
     titleRow.append(h,badge);card.append(titleRow);
     const meta=document.createElement("div");meta.className="assign-meta";
     const dateEl=document.createElement("span");
-    if(item.due_date==="due date not found in source"){dateEl.className="assign-date-warn";dateEl.textContent="⚠ due date not found in source";}
-    else{dateEl.className="assign-date";dateEl.textContent=item.due_date||"no date";if(item.due_date_source){const src=document.createElement("span");src.className="assign-date-source";src.textContent=" · as written: “"+item.due_date_source+"”";dateEl.append(src);}}
+    const addSource=()=>{if(item.due_date_source){const src=document.createElement("span");src.className="assign-date-source";src.textContent=" · as written: \u201c"+item.due_date_source+"\u201d";dateEl.append(src);}};
+    if(String(item.due_date||"").startsWith("due date not")){dateEl.className="assign-date-warn";dateEl.textContent="⚠ "+item.due_date;addSource();}
+    else{dateEl.className="assign-date";dateEl.textContent=item.due_date||"no date";addSource();if(item.due_date_corrected){const fix=document.createElement("span");fix.className="assign-date-source";fix.textContent=" · date read from the wording (the AI's date differed)";dateEl.append(fix);}}
     const reason=document.createElement("span");reason.className="assign-reason";reason.textContent=item.effort_reason||"";
     meta.append(dateEl,reason);card.append(meta);
     const quotes=item.lecture_quotes||[];
     const rejected=item.rejected_quotes||[];
     if(quotes.length||rejected.length){
       const ql=document.createElement("div");ql.className="assign-quotes";
-      const qh=document.createElement("p");qh.className="assign-quotes-label";qh.textContent="Lecture notes"+(quotes.length?` (${quotes.length} found)`:"");ql.append(qh);
+      const qh=document.createElement("p");qh.className="assign-quotes-label";qh.textContent="Lecture notes"+(quotes.length?` (${quotes.length} found)`:"");ql.append(qh);if(quotes.length){const note=document.createElement("p");note.className="assign-quote-note";note.textContent="This wording appears in your pasted notes. Check in context that it applies to this assignment.";ql.append(note);}
       quotes.forEach(q=>{const el=document.createElement("blockquote");el.className="assign-quote";el.textContent=q;ql.append(el);});
       rejected.forEach(q=>{const el=document.createElement("p");el.className="assign-quote-removed";el.innerHTML='<span class="removed-label">removed: not found in your notes</span> <span class="removed-text">'+escapeHtml(q)+'</span>';ql.append(el);});
       card.append(ql);
@@ -106,7 +107,7 @@ const NY={timeZone:"America/New_York"};
 const dayFmt=new Intl.DateTimeFormat("en-US",{...NY,weekday:"long",month:"short",day:"numeric"});
 const timeFmt=new Intl.DateTimeFormat("en-US",{...NY,hour:"numeric",minute:"2-digit"});
 const shortFmt=new Intl.DateTimeFormat("en-US",{...NY,month:"short",day:"numeric"});
-const effortName={light:"Light",medium:"Medium",heavy:"Heavy",unknown:"Unclear",unlabeled:"Unlabeled"};
+const effortName={light:"Light",medium:"Medium",heavy:"Heavy",unknown:"Unclear",unlabeled:"Not estimated"};
 let calendarItems=[],allCalendarData=null,selectedDay="";
 function localDay(iso){const [y,m,d]=iso.slice(0,10).split("-").map(Number);return new Date(y,m-1,d);}
 function mondayOf(date){const d=new Date(date);const shift=(d.getDay()+6)%7;d.setDate(d.getDate()-shift);d.setHours(0,0,0,0);return d;}

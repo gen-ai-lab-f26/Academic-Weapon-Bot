@@ -1,30 +1,32 @@
 # Academic Weapon
 
-Every assignment from Brightspace in one view, ranked light, medium or heavy, with what your professor said about it in class.
+The assignments in your Brightspace calendar in one view, with optional light / medium / heavy effort estimates and the lines from your lecture notes that mention each one.
 
 [Code](https://github.com/gen-ai-lab-f26/Academic-Weapon-Bot) · [Testing log](https://github.com/gen-ai-lab-f26/Academic-Weapon-Bot/blob/main/TEST_LOG.md) · [Baseline](https://github.com/gen-ai-lab-f26/Academic-Weapon-Bot/blob/main/docs/BASELINE.md)
 
-**Status: working local prototype.** One click imports every upcoming assignment from your Brightspace calendar and ranks each by effort. Paste lecture notes into any assignment to get the exact lines your professor said about it. Automatic Granola import is next.
+**Status: working local prototype.** One click imports the upcoming assignments available in your Brightspace calendar; effort estimates from Claude are a separate, optional step. Paste lecture notes into any assignment to pull out lines that mention it. Automatic Granola import is next.
+
+*Limits: an assignment that a professor never put on the Brightspace calendar will not appear. Quote checking confirms that a quote's wording appears in the notes you pasted; it does not confirm that the line is relevant or correct.*
 
 ## Who it's for
 **Student:** an NYU Stern senior taking six courses (Daniel, a team member) who checks each course page separately and records lectures in Granola. 2–3 outside NYU students are testing it before the demo.
 
 **The problem is not finding dates.** In our timed baseline, scanning all six courses for deadlines took 3 minutes. Understanding one assignment well enough to judge its size took another 5. And the professor's guidance on *how* to do the work lived only in lecture notes, not in Brightspace or the six attachments.
 
-**With Academic Weapon:** press Sync and every upcoming assignment across all courses appears by week and day, each with a light / medium / heavy effort label and a one-line reason. Open any assignment to add lecture notes and get the professor's own words attached, verified word for word.
+**With Academic Weapon:** press Sync and the assignments in your Brightspace calendar appear by week and day. Press *Estimate effort with Claude* to add a light / medium / heavy label and a one-line reason to each. Open any assignment to add lecture notes; lines Claude picks out are shown only if that exact wording appears in your notes.
 
 ## See it work
-![Academic Weapon dashboard: an assignment card with a heavy effort label, a traced due date and verified lecture quotes](screenshot-dashboard.png)
+![Academic Weapon dashboard: an assignment card with a heavy effort label, a due date read from the source wording, and lecture quotes whose wording was found in the pasted notes](screenshot-dashboard.png)
 
 *Screenshot uses an invented sample assignment. 90-second demo video: [link pending].*
 
 ## How it works
-1. **My week:** Sync Brightspace reads your private Brightspace calendar link (or an uploaded .ics file) and lists every upcoming assignment by week and day.
-2. One call to Claude (Haiku) labels each assignment light, medium or heavy with a reason; labels are cached, so re-syncs only pay for new assignments.
+1. **My week:** Sync Brightspace reads your private Brightspace calendar link (or an uploaded .ics file) and lists the upcoming assignments in it by week and day. Syncing sends nothing to Claude. Events with only a date show *Time not provided* rather than a made-up time.
+2. **Optional:** *Estimate effort with Claude* sends each assignment's title, course and description to Claude (Haiku) for a light / medium / heavy label with a reason. The button says what is sent and that it uses API credits; labels are cached, so later syncs do not re-send unchanged assignments.
 3. **Add lecture notes** on any assignment opens it in the Assignments tab: paste notes, and Claude proposes the lecture lines that matter.
-4. **Code checks every claim before you see it:**
-   - each lecture quote must appear word for word in your notes, or it is removed and shown as *removed: not found in your notes*;
-   - each due date must trace to a phrase in the assignment or syllabus, or it is shown as *due date not found in source*; when the source has no year, code (not the model) picks it.
+4. **Code checks quotes and dates before you see them:**
+   - each lecture quote must appear word for word in the notes you pasted, or it is removed and shown as *removed: not found in your notes*. This confirms the wording exists in your notes, not that the line is relevant or correct, so read it in context;
+   - each due date must trace to a phrase in the pasted assignment or syllabus, and code reads the date from that wording: if the AI's date differs, the wording wins and the card says so; if the wording has no single clear date, it shows *due date not confirmed*; if the phrase isn't found, *due date not found in source*. When no year is written, code (not the model) picks it.
 5. You review. Nothing is submitted, scheduled or changed for you.
 
 Everything runs on your laptop. Your profile, API key, Brightspace calendar link and pasted text stay off GitHub; the calendar link is never shown in the browser.

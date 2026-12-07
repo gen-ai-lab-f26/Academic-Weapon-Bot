@@ -150,7 +150,6 @@ NYU Brightspace offers calendar subscription; the private link was added to `sec
 
 Limits: one user, one sync; only the next ~10 weeks; effort labels judged from Brightspace's event text (descriptions can be short), not from attached files or lecture notes.
 
-
 ## Source repair and connection clarity iteration
 
 Trigger: Jacobo reported that classes with known syllabi displayed “Syllabus not imported,” lecture files were counted as transcripts, AI consent/provider setup was confusing, and exams/large assignments were visually indistinguishable. Screenshots show saved source counts; these do not establish correct coverage or identify the cause of every missing file.
@@ -176,3 +175,14 @@ Changes: selected Brightspace import checkboxes now persist the exact semester c
 Checks: 149 Python tests pass. JavaScript syntax, provider-readiness UI checks with a minimal DOM stub and HTML element-reference/duplicate checks pass. New fixtures cover import-selection persistence before work starts, background discoveries, sample exclusion, inactive-class chat rejection, AI-off preventing provider calls, five-step optional onboarding, module-only syllabus links and assignment success alongside content denial. Older calendar tests were updated to explicitly select classes before asserting visible calendar events.
 
 Limits: no live NYU login, recovery of the remaining real syllabi, paid model conversation, Google authorization or browser visual review was performed here. Existing stored files are retained; the student must review their actual semester selection and retry affected classes. A configured API key and sufficient provider access/credit are required to validate real chat quality. No secrets or real course content are committed.
+
+## 2026-12-06: fixes from Jacobo's review of PR #9 (before student-workflow testing)
+
+| Review point | Change | Tests |
+| --- | --- | --- |
+| Due date must match the source wording, not just a phrase existing | Code reads the date from the quoted wording (month names, abbreviations, ordinals, day-first, numeric M/D, ISO). AI date that disagrees is replaced and the card says so; wording with no single clear date (e.g. "next Tuesday", or two dates) shows "due date not confirmed" | 8 new (mismatch corrected, match not flagged, "Dec. 8th", "8 December 2026", "12/8", relative wording, two dates, impossible date) |
+| Date-only calendar events were given 11:59 PM | Date-only events keep the day, `time_provided: false`, and show "Time not provided"; they stay listed through the end of that day | 3 new |
+| AI during sync | Sync and .ics import make no AI call. Separate "Estimate effort with Claude" button with a notice of what is sent and that it uses API credits; disabled with an explanation when no key; earlier estimates kept for unchanged items | 4 new (import never calls Claude even with a key; estimate needs a key; estimate before import; estimates persist across re-sync without new calls) |
+| Product claims | "Assignments available in your Brightspace calendar" (not "every assignment"); quote checking described as confirming wording appears in the pasted notes, not relevance or correctness (Product Page, README, app) | n/a |
+
+92 automated tests passing. Earlier rows of this log that say "verified quotes" mean the wording check described above.
