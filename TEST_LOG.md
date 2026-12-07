@@ -228,3 +228,13 @@ Added an original locally served hand-connection WebP hero (~90 KB), separate gl
 Validation: all 177 existing Python tests pass against Daniel's current code with these presentation changes. JavaScript syntax and provider readiness UI checks pass. HTML checks found no missing IDs, duplicate IDs, invalid nesting or unclosed tags. Local HTTP checks returned the WebP and CSS with expected content types and confirmed both references in the page.
 
 Visual browser validation remains blocked because no Chromium/Chrome executable is available in this environment. The theme needs a real desktop/mobile-width browser and keyboard review on a Mac; no screenshot, user-test success, contrast certification or live provider check is claimed. See docs/VISUAL_DESIGN.md for reference mapping, asset provenance and review notes.
+
+## Visible companion, illustrated class covers and dark animated study partner
+
+Feedback: Jacobo did not see the companion/ambient effects and requested obvious movement, Panora-style rounded class covers and a dark orb-based chatbot inspired by newly supplied references.
+
+Changed Home to include a visible waving/blinking companion; added looping motion to navigation, connection and goal icons; illustrated class covers with saved-file count pills, large class names, stable colour palettes and animated CSS sculptures. Source gap labels remain visible, with detailed source checks in expandable controls. The chatbot has a dark interface and a 1,000-point locally rendered animated orb. Its pending state corresponds to actual chat requests; no audio feature or fake AI output is implied. Added a persistent pause-motion control, system reduced-motion behavior and throttling/suspension for off-screen/hidden-tab canvas rendering. Existing tutoring/import/provider behavior is retained.
+
+Validation: 177 existing Python tests pass. JS syntax, existing provider UI checks and HTML nesting/reference/duplicate checks pass. `node tests/test_motion_ui.cjs` passes pause, persistence, reduced-motion, hidden-tab and off-screen suspension checks with a minimal drawing stub. Local server checks returned motion.css and motion.js with expected content types.
+
+Visual limitation: the cloud browser could not reach the local preview (connection refused), and its error-page observation was blocked by browser policy. No visual screenshot, actual frame-rate measurement, mobile check or user-test success is claimed. No real credentials or student data were used; no paid provider calls were made. Review the design branch on a Mac before merging.

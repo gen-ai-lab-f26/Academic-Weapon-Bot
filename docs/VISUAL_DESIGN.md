@@ -26,3 +26,15 @@ Original image prompt: "Premium photorealistic 3D editorial composition of a nat
 - `prefers-reduced-motion` disables decorative animation and hover motion. Higher-contrast mode provides opaque panels and stronger borders.
 
 The existing 177 Python tests pass after the redesign. JavaScript syntax and provider UI checks pass; HTML reference/duplicate/nesting checks pass. Local asset endpoints are checked separately. No executable browser is available in this development environment: responsive appearance, contrast over imagery and actual pointer/keyboard usability still need a Mac browser review before merging. No new live AI or connector success is claimed by the theme.
+
+## Visible-motion revision
+
+The first companion was confined to goals setup. This revision adds a larger waving/blinking companion directly on Home, so it is visible during normal use. Navigation, connection icons, goal glyphs and Home action symbols now have visible but restrained looping motion.
+
+Class cards use full-bleed rounded illustrated covers inspired by the Panora composition: saved-file count pills, large real class names, colour palettes and moving organic sculptures. These are CSS artwork rather than copied mountain photographs. Syllabus/slide gaps remain visible; detailed source controls remain in an expandable section and repair remains a direct action.
+
+The study partner has a dark masthead and interface with a locally drawn 1,000-point rotating/rippling orb. Its brighter state is tied only to an actual pending chat request. This is decorative art, not an audio/microphone feature or an indication that AI is configured. No fake voice controls or generated study answers were added.
+
+A persistent Motion control pauses decorative CSS effects and the orb loop. System reduced-motion settings default to a static presentation. The orb throttles to roughly 30 frames per second and stops scheduling frames when off-screen or the tab is hidden. No class text is used in the artwork; colour comes from a local stable hash of the class name. No network/analytics/AI calls are made by the motion code.
+
+Checks: all 177 existing Python tests pass. JavaScript syntax/provider checks and HTML reference/nesting checks pass. A new motion test exercises pause/resume, persisted preference, reduced motion, hidden-tab suspension and off-screen suspension with a mocked drawing context. Local motion CSS/JS endpoints return expected content. The cloud browser could not connect to the local preview and the follow-up error page was not controllable under browser policy; no visual browser or mobile screenshot result is claimed. A real Mac view remains required before merge.
