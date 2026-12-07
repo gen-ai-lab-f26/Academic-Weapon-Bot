@@ -323,3 +323,16 @@ Rewrote INTENT.md for the actual local dashboard/class tutor/source/calendar wor
 ## December 7 — review of Daniel’s chatbot-quality update
 
 Reviewed PR #13 with the current first-use UI. Development checks found no Python regressions in the initial 200-test combination. Before merge, corrected two boundaries: saved calendar origin does not prove a live/newer Brightspace source, and future benchmark answers must be written with private permissions outside the checkout. Tutor receives an explicit New York current date for relative-date wording. Historical benchmark files and reported results remain Daniel’s evidence; this review did not rerun paid models or independently validate the source answers. Added a fictional test that runs the benchmark twice and checks private output placement, permissions and non-overwrite behavior.
+
+## 2026-12-07 (evening) — Full Brightspace content sync + study tools (Daniel + Claude, live on Daniel's NYU account)
+
+**Brightspace content sync.** "Sync Brightspace" now opens Brightspace in a new tab; a one-time "Send to Academic Weapon" bookmark reads course content with the student's own session and posts each item to the app tab (handshake-checked origin; nothing sent to an AI). Live run: Private Equity Finance and Professional Responsibility & Leadership selected (pre-checked as semester classes), **105 items saved in ~30 s, 0 errors**: PE syllabus, 16 lecture decks, 32 assignment items (instructions + attachments such as the ADS LBO Part IV prompt and templates), 26 announcements (+ attachments such as the Course Modeling Policy); PRL 26 items. Re-sync updates items in place (stable IDs). Videos, links and tools are skipped. Screenshots 08–09 in `docs/iteration/`. Not yet tested: the student's own click on the bookmark (the identical code was run in the Brightspace tab by the assistant); "L/S Equities" vs Brightspace's "Discretionary Long/Short Equity Investing" name mismatch means that class must be checked manually.
+
+**Study tools.** One-click chips above the chat (Prep an assignment, Exam study guide, Quiz me, Explain a lecture idea) and a "Prep this assignment →" button on every calendar deadline. Assignment mode pulls the assignment's own Brightspace instructions, then lecture passages that match them.
+
+**Failures found and fixed on the way (real runs):**
+1. First prep request: "answer too long, cut off" (4,000-token cap) → assignment/guide modes get 8,000 and a 700/900-word brief limit.
+2. Second run: the brief rendered as raw JSON; Claude's free-text JSON was invalid at character ~1,700 of a long answer → tutor answers now use Claude tool use with a fixed schema, so the reply is always structured data.
+3. Third run (after restart): correct brief for the ADS LBO assignment due tonight: leads with the Brightspace deadline (Mon Dec 7, 11 PM) and flags the syllabus's 12/4; names the LBO Modeling (11/4), Valuation Techniques (11/9) and Value Creation (11/11) lectures and the five profit drivers; cites the Part IV prompt, syllabus and modeling policy; states what the sources do not cover; 2 unsupported sections withheld by the quote check. Screenshots 10–12.
+
+204 automated tests pass.
