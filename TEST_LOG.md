@@ -4,10 +4,10 @@
 
 - **Baseline run:** Daniel's December 4 manual, plain ChatGPT and connected-Claude comparisons are recorded in [docs/BASELINE.md](docs/BASELINE.md). This is a teammate self-test with one run per workflow, not outside-user evidence or proof of general superiority.
 - **Real failure, fix and retest recorded:** Daniel's real Claude walkthrough initially failed every tutor question because real model responses did not match the fake client's perfect JSON. The December 6 late/night entries below record parsing/quote/retrieval fixes and actual Mac retests. Syllabus and unanswerable questions passed; exam-prep evidence was partial. Do not treat later automated checks as a new live provider test.
-- **Outside testers:** still pending documented sessions with 2–3 people outside the team. Jacobo reported a friend's confusion, but no complete observed session/retest is recorded. No invented tester outcomes.
-- **Latest integration checks:** all 177 Python tests passed on December 7 against the latest combined design/student-workspace files. Provider-readiness, motion lifecycle and upcoming-date JavaScript checks and JS syntax passed. Fictional fixtures only; no new paid calls or NYU/Drive authorization.
+- **Outside testers:** two outside-student reports: [U1, NYU](docs/USER_TEST_01.md) and [U2, Purdue](docs/USER_TEST_02.md). U1’s first session was uncoached. Jacobo subsequently reported a retest after changes: good overall experience, with API payment/setup and some organization still annoying. This is qualitative follow-up, not verified source recovery/citation correctness. U2’s timing/coaching and live Purdue integration were not established.
+- **Latest integration checks:** all 185 Python tests passed on December 7 against the latest source/Home revision. Provider-readiness, motion lifecycle and upcoming-date JavaScript checks and JS syntax passed. Fictional fixtures only; no new paid calls or NYU/Drive authorization.
 - **Visual/live release check:** Jacobo supplied screenshots during design iteration. The newest consistent cobalt theme still needs a full Mac walkthrough after integration, including onboarding, import, real chat/citations and calendar. Google Drive authorization and recovery of remaining syllabi remain unverified.
-- **Submission still needs:** documented outside tests plus a fix/retest, final Product Page evidence/video, slides and live-demo rehearsal.
+- **Submission still needs:** final Product Page evidence/video, slides, measured repeated-run costs and live-demo rehearsal; strengthen task-specific fix/retest evidence.
 
 Older dated entries below describe the state at the time; pending claims there are not the current summary.
 
@@ -94,7 +94,7 @@ Accuracy comparison: give plain ChatGPT the same underlying course materials ava
 
 Record elapsed time, manual steps, factual correctness, source support, cost, and failures for both systems. Distinguish automated unit checks from product evaluation.
 
-## Outside testers — NOT RUN
+## Outside testers — original plan; see current U1 report above
 Recruit 2–3 students outside Jacobo/Daniel's team. Give tasks without coaching. Record anonymized observations, failures, changes and retests. Keep personal course content out of this log.
 
 ## Real failure caught and fixed — recorded teammate evidence
@@ -276,3 +276,35 @@ Replaced the hero hand artwork with an original transparent, blue rim-lit human 
 Added cobalt.css as the final shared palette layer. Sidebar, class covers/bodies, setup/preferences, connection panels, calendar/agenda, inputs, dialogs and tutor now use navy surfaces, pale text and cyan highlights. All class swirls retain motion with one coherent blue treatment; status warnings retain amber/red distinction and text labels. Cloud contrast is reduced to support reading. Existing hero, source controls, consent and provider logic are retained. No extra animation or network dependency.
 
 Validation: provider, motion and upcoming UI checks passed; Python compile and static route wiring checked. Visual desktop/mobile review remains outstanding; no browser rendering or contrast certification claimed.
+
+## December 7 — outside-user feedback and class-source iteration
+
+[U1 report](docs/USER_TEST_01.md) records Jacobo's December 6 test with an NYU student outside the team. No hints; **no retest occurred** (Jacobo corrected the earlier answer). Setup was described as relatively easy, with no measured time. Student wanted deeper reflection help, a clear class-based manual-add route, source-type organization and a no-key option. Supplied older screenshots do not establish successful Claude/Drive calls; one shows Claude unconfigured. No private screenshot/course text committed.
+
+Implemented Add materials navigation and class selector, upload/paste controls, grouped/correctable source categories including announcements/content, query-aware source priorities and broader matching-document coverage. Priorities affect retrieval only, never calendar dates or automatic authority. Tutor prompt requests substantive assignment help; real answer improvement requires retest. Local source search and a manual study-pack export work without an API key or AI calls; no free generative AI claim. Compact study/source interface retains cobalt styling.
+
+Validation: 185 Python tests passed, including new source-priority, conflict-preservation, cross-class and keyless endpoint/token checks. JavaScript syntax, provider/keyless readiness, motion lifecycle and upcoming-date checks passed. HTML IDs/script targets checked. No paid calls or live connector requests. New UI and tutor-depth changes have not had a real browser/model/outside-user retest in this environment.
+
+## December 7 — second outside student and UI clarity revision
+
+[U2 report](docs/USER_TEST_02.md) records a Purdue student who uses Brightspace reviewing the app and recommending clearer class/calendar/chat presentation. Jacobo supplied screenshots from his Mac to illustrate requested changes; these are not proof of live Purdue authentication or import. Exact task script, timing and coaching were not supplied. No retest result is claimed. U1 is corrected to no retest.
+
+Implemented persistent per-class visual assignments with varied glass shapes/motion and color accents; plain My classes this semester heading; single calendar toolbar, Calendar title and upcoming assignment hierarchy; larger class/title/due information and Upcoming items count; AI controls moved into Setup & help while study chat retains a clear help link; removed prototype-testing navigation/footer label. Existing backend, consent, source labels, unknown-time handling and conflict warnings remain. No new model/connector claims.
+
+Checks: JS syntax, provider/keyless readiness, motion lifecycle, upcoming-date checks and new class-visual identity checks pass. HTML control ownership and script-target/unique-ID checks pass: provider/key/switch controls belong to Settings and chat controls to Study. Latest Python suite remains 185 passed from the preceding source-feature revision; this UI-only revision changes no Python behavior. No browser-render or outside-user retest was performed here.
+
+## December 7 — simpler Home and general class artwork
+
+Jacobo requested removing the moving geometric class forms and the duplicate Home sections. This is follow-up product feedback, not a third outside test or a retest result. Home now contains Academic Weapon Bot hero → four quick actions (Brightspace, lecture notes, goals, setup help) → My classes this semester. Old connection tiles, calendar/chat shortcuts and goals-summary card are removed; connection status and semester selection remain in Settings.
+
+Class title buttons open saved materials; each card retains source coverage/disclosures and has Let’s study plus Add materials. CSS-generated spheres/rings/waves and floating glyphs are removed. Class covers use a reusable pool of original still artwork (water, forest, architectural glass, earlier glass swirl), with stored identity choices and bounded crop/color variants. New choices are seeded from arbitrary course IDs with collision handling, never a hardcoded course-name list. Existing stored identities remain stable. A finite image pool can be reused when classes exceed its size; each course is not claimed to have a unique generated image.
+
+New local assets: academic_assistant/static/card-water.webp (91 KB), card-forest.webp (154 KB), card-architecture.webp (105 KB). Built-in image generation used generic prompts with no class/private information: wide editorial cobalt water ripples; blue-hour pine canopy/mist; ribbed blue architectural glass/steel. Each prompt specified a darker lower third for HTML text, no UI/text/logos/people/floating primitives. Original PNGs retained; WebP copies served locally, no runtime image service.
+
+Checks: 185 Python tests pass. JS syntax, provider/keyless UI, motion lifecycle, upcoming-date and stable class-visual checks pass. Home structure, script-target/unique IDs and exact-byte/content-type HTTP serving of the three assets passed. No live paid/connector calls or rendered browser/outside-user retest performed.
+
+## December 7 — U1 follow-up and updated product intent
+
+Jacobo reports U1 retested using the incorporated changes. Feedback: app looked good overall, but API payment/setup and some organization remained annoying. Exact task sequence, timing, model/commit, coaching and source checks were not supplied. Recorded as qualitative usability follow-up. Do not label missing reflection-source recovery, citation accuracy or measured tutor improvement as passed. Prior no-retest notes are historical and superseded by this newly reported follow-up; the participant count remains two, not three.
+
+Rewrote INTENT.md for the actual local dashboard/class tutor/source/calendar workflow, current evidence and adoption risks. Keeps actual repeated-run API cost unmeasured and the first-50-users plan proposed. Explicitly distinguishes NYU import scope, Google setup requirements and keyless source search from free generative AI. Documentation-only revision; prior 185-test/code/UI results remain unchanged.

@@ -3,12 +3,13 @@ import re
 from . import materials
 
 LABELS={'syllabus':'Syllabus','slides':'Lecture slides','lecture':'Lecture notes/transcripts',
-        'assignment':'Assignments','notes':'Personal notes','reading':'Readings','other':'Other course files'}
+        'assignment':'Assignments','announcement':'Announcements','content':'Course content','notes':'Personal notes','reading':'Readings','other':'Other course files'}
 
 def classify(title,text='',context=''):
     # Use document names, module location and a bounded opening excerpt. These are labels, not proof of complete coverage.
     name=(str(title)+' '+str(context)).lower().replace('_',' ').replace('-',' ')
     opening=str(text)[:2500].lower()
+    if re.search(r'\b(announcement|announcements|course update)\b',name):return 'announcement'
     if re.search(r'\b(syllabus|syllabi|course outline|course guide)\b',name):return 'syllabus'
     if re.search(r'\bsyllabus\b',opening[:1200]) or sum(x in opening for x in ('learning objectives','grading policy','office hours','course schedule','academic integrity'))>=3:return 'syllabus'
     if re.search(r'\b(transcript|transcription|recording notes)\b',name):return 'lecture'

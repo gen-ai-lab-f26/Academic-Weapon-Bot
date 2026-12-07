@@ -88,4 +88,15 @@ class StudentEndpoints(unittest.TestCase):
         self.assertEqual(status,200)
         self.assertEqual(chat.call_args.args[2],'auto')
 
+
+    def test_local_source_search_works_without_cloud_consent_and_requires_app_token(self):
+        _,course=self.request('/api/course',{'name':'Fictional source test'})
+        self.request('/api/material',{'course_id':course['id'],'title':'Reflection prompt','text':'Reflection compares stakeholder duties.','kind':'assignment'})
+        self.request('/api/ai/preferences',{'enabled':False})
+        with patch('academic_assistant.providers.generate') as model:
+            code,result=self.request('/api/sources/search',{'course_id':course['id'],'question':'reflection'})
+        self.assertEqual(code,200);model.assert_not_called()
+        self.assertEqual(result['network_calls'],0);self.assertEqual(len(result['sources']),1)
+        self.assertEqual(self.request('/api/sources/search',{'course_id':course['id'],'question':'reflection'},token=False)[0],403)
+
 if __name__=='__main__':unittest.main()

@@ -1,57 +1,32 @@
-# INTENT.md: one-page product brief
+# Academic Weapon Bot — product intent
 
-**Product:** Academic Weapon Bot · **Team:** Jacobo and Daniel
+**Team:** Jacobo Bustos and Daniel · **Updated:** December 7, 2026
 
-## 1. Who is it for?
+## User and problem
+Daniel is an NYU Stern senior taking six courses. Deadlines, assignment instructions, slides and lecture guidance live in different places. Finding the right context to understand an assignment or study for an exam takes repeated gathering. His baseline took 3 minutes to scan deadlines and another 5 to interpret one assignment’s files; some method guidance existed only in lecture notes. [Baseline](docs/BASELINE.md)
 
-**User:** Daniel, an NYU Stern senior taking 6 courses. Outside testing: 2-3
-additional NYU students before December 8; recruitment pending.
+## Before and after
+**Before:** check course pages, download files, locate lecture notes and paste context into a chatbot. In Daniel’s single baseline run, plain ChatGPT omitted one of two assignments; connected Claude handled deadlines well but lacked lecture guidance.
 
-## 2. Their workflow today, and with the product
+**With Academic Weapon:** save study goals, select semester classes, connect Brightspace calendar/course sources and optionally a dedicated Drive transcript folder. Inspect missing sources, upload information by class, view dates and ask the class study partner questions. It retrieves saved excerpts, personalizes explanations and shows sources. Coverage can be partial.
 
-**Today (Daniel's self-reported estimate, not a timed baseline):** To see what is
-due, Daniel opens Brightspace, enters each course and opens its Assignments tab:
-~30 seconds per course, 6 courses, about twice a day (~6 minutes/day, ~40 minutes/week). Brightspace's calendar shows posted due dates
-across courses, but only what professors enter into Brightspace, not what they
-say in lecture about requirements, changes or difficulty. Several deadlines this
-semester caught him off guard, and heavy assignments got crammed because he
-underestimated them.
+## Core claim and differentiation
+**Claim to test:** a persistent class workspace reduces repeated context gathering and connects assignment requirements to lecture guidance better than a general chatbot given the same materials. Our value is class-scoped retrieval, missing-source recovery, calendar context and traceable evidence. Broad accuracy/time superiority remains unproven.
 
-**With the product (planned):** One page would list every upcoming assignment across all 6
-courses. After each class, a fixed prompt asks his Granola lecture notes what was
-said about assignments; those comments are attached to the matching assignment
-with the professor's words quoted as evidence. Each assignment would receive a suggested
-light/medium/heavy effort label with an evidence-based reason, editable by the
-student; this feature proposal has not been implemented or validated.
+## Working prototype and human checks
+The local dashboard includes guided setup, source uploads/categories, calendar, Claude/OpenAI class chat, optional effort estimates and keyless source search. Relevant assignments/slides/transcripts are favored for study; announcements/assignment dates/syllabi for deadline questions. Priority does not establish authority. Students review conflicting dates and important source passages. Quote checks confirm wording exists, not truth or relevance. No autonomous submissions or grade/calendar changes.
 
-Current foundation only supports terminal setup, saved profiles and
-deadline-record comparison.
+Files, profiles, conversations and keys stay outside GitHub on the Mac. Consented AI sends questions, preferences, recent messages and excerpts to the selected provider; public research requires separate consent. Imports/local search make no AI calls. Google setup/authorization and remaining syllabus recovery need further verification. The course connector is NYU-specific; Purdue UI feedback does not prove Purdue integration.
 
-## 3. Core claim
-Reduce manual steps and time to find course information while matching or improving deadline accuracy and source support versus a fair plain-chat baseline. Not demonstrated yet.
+## Evidence and riskiest assumption
+185 automated tests pass. Daniel recorded real model/import/retrieval failures and fixes. Two outside students gave feedback. In a reported NYU retest, the student found the app good overall but still disliked API payment/setup and some organization; source accuracy and time savings were not measured. [Testing log](TEST_LOG.md)
 
-## 4. Why not plain AI chat?
+**Risk:** gathering/retrieving enough relevant evidence with little enough setup to beat students’ existing workflows. Missing files and API payment remain barriers. Keyless mode provides excerpts/manual chatbot handoff, not free generative AI.
 
-A plain AI chat without connected course sources requires manually supplying
-context. Some AI products already support connected notes, so our claim is the
-combined course workflow: planned source retrieval, coded date comparisons,
-lecture-to-assignment linking, editable effort suggestions and source references.
-The current checker compares saved records only. Connections, evidence search
-and AI answers remain pending; any advantage must be measured against a fair baseline.
+## Costs and first 50 users
+AI uses the configured provider’s API account, separately from consumer subscriptions. **Actual complete-run cost and repeated-run average remain unmeasured.** Measure model/token usage and charges before claiming a budget.
 
-## 5. Where a person checks the AI
-Student resolves ambiguous source conflicts and signs in when a refresh requires it. Saved evidence remains usable offline with last-sync labels. Sources are not reconnected for every chat. No autonomous submissions or calendar/grade changes. Answer-review logic must flag unsupported claims; it cannot guarantee zero hallucinations.
+**Proposed rollout:** five supported NYU classmates, fifteen peer referrals after fixing setup failures, then thirty through student groups. Provide a setup guide/team support contact; track completed setup, repeat use and support time. This plan is not executed.
 
-## 6. What one run costs
-No paid calls in the current skeleton. Integrated cost per run: [not measured]. Budget: no additional API spending without approval. No cloud model or local model selected yet.
-
-## 7. First 50 users
-Proposed: NYU classmates and student groups after successful outside testing. Distribution and support plan: [untested].
-
-## 8. Not building yet
-Scheduled refresh prompts, exam notifications and external research tools are deferred. Next priorities are source-access feasibility, graphical onboarding, course search, verified answers and calendar/Granola connections. No finished chat agent or dashboard exists yet.
-
-## 9. Riskiest assumption
-NYU Brightspace access can support a reliable initial import and practical refresh without frequent manual uploads or sign-ins. Test one AI Lab course before expanding scope.
-
-Personalization: three setup questions cover main uses, semester goals and study schedule preferences; course priorities follow import. Store answers locally, reload for every request and let users edit them.
+## Boundaries
+Deferred: push/email reminders, direct Granola ingestion, full-course automatic understanding, hosted multi-user accounts and cross-institution imports. Immediate goal: reliable source-backed class help with honest coverage limits.

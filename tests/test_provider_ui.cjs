@@ -30,3 +30,6 @@ assert.match(node('chat-connection').textContent,/library is missing/);
 console.log('Provider readiness UI checks passed.');
 
 context.state.ai_preferences={enabled:false};context.renderProviderConnection();assert.equal(node('chat-send').textContent,'Turn on AI →');assert.equal(node('open-web-search').disabled,true);
+
+node('chat-access').value='sources';context.renderProviderConnection();assert.equal(node('chat-send').textContent,'Find sources ↑');assert.equal(node('chat-consent').disabled,true);assert.equal(node('open-web-search').disabled,true);assert.match(node('chat-connection').textContent,/No key, no AI generation/);
+node('chat-access').value='ai';context.renderProviderConnection();assert.equal(node('chat-consent').disabled,false);
