@@ -130,6 +130,8 @@ class Handler(BaseHTTPRequestHandler):
                     if items:
                         materials.calendar_courses(items);lib=materials.library()
                 self.send_data(200, {**lib, "drive": onboarding.drive_setup_status()})
+            elif path == "/api/usage":
+                self.send_data(200, providers.usage_summary())
             elif path == "/api/import/status":
                 self.send_data(200,{**course_import.status(),'saved_reports':course_import.saved_reports()})
             elif path == "/api/google/status":
@@ -170,6 +172,17 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_data(200,course_import.import_local_files(value.get('course_id'),value.get('filename'),data))
                 except (course_import.ImportError,ValueError) as exc:
                     self.send_data(400,{'error':str(exc) if isinstance(exc,course_import.ImportError) else 'The file upload was invalid.'})
+            elif path == '/api/benchmark':
+                # Evaluation run for the course write-up; spends API credit, so it needs explicit consent.
+                from . import benchmark
+                name=str(value.get('spec',''))
+                spec=Path(__file__).resolve().parent.parent/'benchmarks'/name
+                if value.get('consent') is not True or not re.fullmatch(r'[a-z0-9_]+\.json',name) or not spec.is_file():
+                    self.send_data(400,{'error':'Choose a benchmark file and confirm it may use API credit.'})
+                else:
+                    conds=[c for c in (value.get('conditions') or []) if c in ('plain_no_files','plain_all_files','academic_weapon')]
+                    rows=benchmark.run(str(spec),*( [tuple(conds)] if conds else []))
+                    self.send_data(200,{'summary':benchmark.summary(rows),'rows':rows})
             elif path == '/api/ai/preferences':
                 self.send_data(200,providers.ai_preferences(value.get('enabled')))
             elif path == '/api/course/health':
