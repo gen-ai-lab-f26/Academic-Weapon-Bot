@@ -136,8 +136,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_data(200,google_connection.status())
             elif path == "/api/calendar":
                 self.send_data(200, student_calendar())
-            elif path in ("/", "/app.js", "/style.css"):
-                name, mime = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[path]
+            elif path == "/hand-connection.webp":
+                self.send_data(200,(STATIC / "hand-connection.webp").read_bytes(),"image/webp")
+            elif path in ("/", "/app.js", "/style.css", "/glass.css"):
+                name, mime = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"), "/glass.css": ("glass.css", "text/css")}[path]
                 content = (STATIC / name).read_text().replace("APP_TOKEN_PLACEHOLDER", self.server.token)
                 self.send_data(200, content.encode(), mime)
             else:

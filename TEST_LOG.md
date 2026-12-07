@@ -218,3 +218,13 @@ Still open: class list empty in setup step 5 until a re-sync + reload; LBO effor
 - **Setup step 5:** classes are rebuilt from a saved calendar when none exist, and the chooser refreshes before opening (fixes the empty list).
 - **Display:** effort reason no longer repeated; duplicate citations merged; citations link to the Brightspace original when one exists; class card counts all saved course files.
 - Added `docs/TESTING.md` (15-minute outside tester script). 177 tests pass.
+
+## Human curiosity / glass UI design branch
+
+Jacobo supplied visual references for soft onboarding bubbles, liquid/glass controls, green organic forms, a playful character and a human/robot hand background. Implemented as a separate design branch based on Daniel's PR #10 commit 1210757 so the tested tutor/import work remains intact.
+
+Added an original locally served hand-connection WebP hero (~90 KB), separate glass CSS theme, green ambient shapes and small decorative companion, circular goal choices using the existing real inputs, tactile focus/hover/press states, compact translucent class cards and mobile breakpoints. Existing goals/setup, source coverage, connection setup and all app navigation remain connected to the same behavior. Pointer lighting is local only. Decorative animations stop under reduced-motion preferences; a higher-contrast fallback supplies opaque panels. No external asset/font/animation dependencies or new AI calls.
+
+Validation: all 177 existing Python tests pass against Daniel's current code with these presentation changes. JavaScript syntax and provider readiness UI checks pass. HTML checks found no missing IDs, duplicate IDs, invalid nesting or unclosed tags. Local HTTP checks returned the WebP and CSS with expected content types and confirmed both references in the page.
+
+Visual browser validation remains blocked because no Chromium/Chrome executable is available in this environment. The theme needs a real desktop/mobile-width browser and keyboard review on a Mac; no screenshot, user-test success, contrast certification or live provider check is claimed. See docs/VISUAL_DESIGN.md for reference mapping, asset provenance and review notes.
