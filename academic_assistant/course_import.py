@@ -108,8 +108,8 @@ def extract(data,suffix):
                     parts.append('Sheet: '+sheet.title)
                     for row in sheet.iter_rows(max_row=300,max_col=30,values_only=True):parts.append(' | '.join(str(v) for v in row if v is not None))
                 book.close();return '\n'.join(parts)[:200000],'partial_cached_spreadsheet_values_no_formula_execution'
-        except ModuleNotFoundError:
-            # No optional reader installed: read the Office XML with the standard library.
+        except Exception:
+            # Optional reader missing or unable to parse this file: read the Office XML with the standard library.
             text=_office_text_stdlib(data,suffix)
             if suffix=='.xlsx':return text[:200000],'partial_cached_spreadsheet_values_no_formula_execution'
     else:raise ImportError('Unsupported file type. Audio, video and legacy Office files are not imported.')
@@ -451,3 +451,45 @@ def import_local_files(course,filename,data):
             report['saved'].append({'id':doc['id'],'title':doc['title'],'coverage':coverage})
         except Exception as exc:report['issues'].append({'title':name,'reason':str(exc) if isinstance(exc,ImportError) else 'File text could not be extracted.'})
     return report
+
+
+BS_KINDS={'announcement':'announcement','assignment':'assignment'}
+
+def import_brightspace_item(value):
+    """Save one item the student's own signed-in Brightspace page sent (Sync Brightspace).
+
+    The browser page fetches course content with the student's session and posts each
+    file or text item here; this side only extracts text and files it under the class.
+    """
+    if not isinstance(value,dict):raise ImportError('Invalid Brightspace item.')
+    name=str(value.get('course_name') or '').strip()
+    if not name:raise ImportError('Missing class name.')
+    course=materials.find_course(name) or materials.add_course(name,selected=True)
+    if course.get('active') is False:
+        materials.add_course(course['name'],selected=True)
+    title=(str(value.get('title') or 'Untitled').strip() or 'Untitled')[:200]
+    hint=value.get('category') if value.get('category') in BS_KINDS else None
+    context=str(value.get('context') or '')[:300]
+    url=value.get('source_url') if isinstance(value.get('source_url'),str) and value['source_url'].startswith('https://brightspace.nyu.edu/d2l/') else None
+    external='bs:'+str(value.get('external_id') or title)[:200]
+    if value.get('item_type')=='file':
+        import base64
+        try:data=base64.b64decode(value.get('data') or '',validate=True)
+        except ValueError:raise ImportError('The file data was invalid.') from None
+        suffix=Path(str(value.get('filename') or title)).suffix.lower()
+        if suffix not in ('.pdf','.docx','.pptx','.xlsx','.txt','.md','.html','.htm'):
+            raise ImportError('Unsupported file type: '+(suffix or 'unknown')+'.')
+        text,coverage=extract(data,suffix)
+    else:
+        text=plain(str(value.get('text') or ''))
+        if not text.strip():raise ImportError('This item has no text.')
+        text=text[:200000];coverage='extracted_text'
+    from .course_health import classify
+    kind=BS_KINDS.get(hint) or classify(title,text,context)
+    try:
+        doc=materials.add_material(course['id'],title,text,kind,'brightspace',external,source_url=url,
+            coverage=coverage,source_context=context or None,lock_kind=bool(hint))
+    except ValueError:
+        doc=materials.add_material(course['id'],title,text,kind,'brightspace',external,
+            coverage=coverage,source_context=context or None,lock_kind=bool(hint))
+    return {'course_id':course['id'],'course':course['name'],'id':doc['id'],'title':doc['title'],'kind':doc['kind'],'coverage':coverage}

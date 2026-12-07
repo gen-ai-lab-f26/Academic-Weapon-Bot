@@ -44,6 +44,15 @@ def _text(value, maximum, name):
 def course_id(name):
     return hashlib.sha256(name.strip().casefold().encode()).hexdigest()[:20]
 
+def find_course(name):
+    """Existing class whose name matches (case, spacing and punctuation ignored), or None."""
+    key=re.sub(r'[^a-z0-9]+',' ',str(name).lower()).strip()
+    with _LOCK:
+        db=_load()
+    for c in db['courses'].values():
+        if re.sub(r'[^a-z0-9]+',' ',c['name'].lower()).strip()==key:return c
+    return None
+
 def add_course(name, selected=None, discovered=False):
     name = _text(name, 120, 'class name')
     key = course_id(name)
@@ -77,7 +86,7 @@ def calendar_courses(items):
 
 
 def add_material(course, title, text, kind='lecture', origin='manual', external_id=None,
-                 modified_at=None, source_url=None, coverage=None, source_context=None):
+                 modified_at=None, source_url=None, coverage=None, source_context=None, lock_kind=False):
     title = _text(title, 200, 'document title')
     text = _text(text, 200000, 'document text (maximum 200,000 characters)')
     if kind not in KINDS or origin not in ('manual', 'drive', 'calendar', 'brightspace', 'upload'):
@@ -93,7 +102,7 @@ def add_material(course, title, text, kind='lecture', origin='manual', external_
         if previous.get('category_override'):kind=previous['kind']
         db['materials'][key] = dict(id=key, course_id=course, title=title, text=text, kind=kind,
             origin=origin, modified_at=modified_at, saved_at=stamp(), source_url=source_url,
-            active=True, coverage=coverage, source_context=source_context, category_override=previous.get('category_override',False), version=hashlib.sha256(text.encode()).hexdigest())
+            active=True, coverage=coverage, source_context=source_context, category_override=previous.get('category_override',False) or lock_kind, version=hashlib.sha256(text.encode()).hexdigest())
         _save(db)
     return db['materials'][key]
 
@@ -298,3 +307,28 @@ def select_imported_courses(courses):
     """The import checkboxes are the semester choice, not merely a download filter."""
     ids=[add_course(c['name'],selected=True)['id'] for c in courses]
     return select_semester(ids)
+
+
+def merge_passages(*groups,limit=12):
+    """Combine passage lists without duplicates, keeping the first occurrence order."""
+    out=[];seen=set()
+    for group in groups:
+        for p in group or []:
+            key=(p['material_id'],p['locator'])
+            if key in seen:continue
+            seen.add(key);out.append(p)
+            if len(out)>=limit:return out
+    return out
+
+def assignment_context(course,question,max_chars=1500):
+    """Text of the saved assignment item(s) whose title best matches the question."""
+    with _LOCK:
+        db=_load()
+    terms={_stem(w) for w in _tokens(question)}
+    best=[]
+    for m in db['materials'].values():
+        if m['course_id']!=course or not m.get('active',True) or m['kind']!='assignment':continue
+        overlap=len(terms & {_stem(w) for w in _tokens(m['title'])})
+        if overlap:best.append((overlap,m['text']))
+    best.sort(key=lambda x:-x[0])
+    return ' '.join(t for _,t in best[:2])[:max_chars]
