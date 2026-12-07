@@ -1,0 +1,69 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Academic Weapon//Invented sample calendar//EN
+X-WR-CALNAME:Sample Brightspace calendar (invented)
+BEGIN:VEVENT
+UID:s1@sample.academic-weapon
+SUMMARY:Problem Set 6 - Due
+LOCATION:ECON-UB 101 Sample Microeconomics
+DTSTART;TZID=America/New_York:20261208T235900
+DTEND;TZID=America/New_York:20261208T235900
+DESCRIPTION:Five short problems on monopoly pricing and price discrimination. Show your work\; one page per problem is enough.
+END:VEVENT
+BEGIN:VEVENT
+UID:s2@sample.academic-weapon
+SUMMARY:Reading Response 9 - Due
+LOCATION:WRIT-UB 102 Sample Business Writing
+DTSTART;TZID=America/New_York:20261209T120000
+DTEND;TZID=America/New_York:20261209T120000
+DESCRIPTION:Write 300 words responding to this week's reading. Upload as a Word document.
+END:VEVENT
+BEGIN:VEVENT
+UID:s3@sample.academic-weapon
+SUMMARY:Case Memo 3 - Due
+LOCATION:FIN-UB 103 Sample Corporate Finance
+DTSTART;TZID=America/New_York:20261211T235900
+DTEND;TZID=America/New_York:20261211T235900
+DESCRIPTION:Write a 3-page memo recommending whether Northwind Coffee should acquire a regional roaster. Include a 5-year revenue forecast\, a DCF with a sensitivity table on WACC and terminal growth\, and a one-slide executive summary. Submit a single PDF.
+END:VEVENT
+BEGIN:VEVENT
+UID:s4@sample.academic-weapon
+SUMMARY:Quiz 5 - Availability Starts
+LOCATION:STAT-UB 104 Sample Statistics
+DTSTART;TZID=America/New_York:20261210T090000
+DTEND;TZID=America/New_York:20261210T090000
+DESCRIPTION:Quiz opens.
+END:VEVENT
+BEGIN:VEVENT
+UID:s5@sample.academic-weapon
+SUMMARY:Quiz 5 - Due
+LOCATION:STAT-UB 104 Sample Statistics
+DTSTART;TZID=America/New_York:20261210T235900
+DTEND;TZID=America/New_York:20261210T235900
+DESCRIPTION:Timed online quiz on hypothesis testing\, 20 multiple-choice questions\, 30 minutes\, one attempt.
+END:VEVENT
+BEGIN:VEVENT
+UID:s6@sample.academic-weapon
+SUMMARY:Group Project Final Deck - Due
+LOCATION:MKTG-UB 105 Sample Marketing
+DTSTART;TZID=America/New_York:20261215T170000
+DTEND;TZID=America/New_York:20261215T170000
+DESCRIPTION:Final 15-slide deck for the go-to-market project\, including customer research results\, pricing recommendation and a launch plan. Every team member presents for 3 minutes.
+END:VEVENT
+BEGIN:VEVENT
+UID:s7@sample.academic-weapon
+SUMMARY:Discussion Post - Due
+LOCATION:WRIT-UB 102 Sample Business Writing
+DTSTART;TZID=America/New_York:20261214T235900
+DTEND;TZID=America/New_York:20261214T235900
+DESCRIPTION:Post one paragraph on the discussion board and reply to two classmates.
+END:VEVENT
+BEGIN:VEVENT
+UID:s8@sample.academic-weapon
+SUMMARY:Final Exam Study Guide - Due
+LOCATION:STAT-UB 104 Sample Statistics
+DTSTART;TZID=America/New_York:20261217T235900
+DTEND;TZID=America/New_York:20261217T235900
+DESCRIPTION:Complete the 40-question practice set covering all chapters. Graded for completion. Expect it to take several sittings.
+END:VEVENT
+END:VCALENDAR

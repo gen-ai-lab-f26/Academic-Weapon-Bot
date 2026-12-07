@@ -99,3 +99,76 @@ $("assignments-form").addEventListener("submit",async event=>{
     }
   }finally{btn.disabled=false;btn.textContent="Analyze →";}
 });
+
+/* Brightspace calendar view */
+const NY={timeZone:"America/New_York"};
+const dayFmt=new Intl.DateTimeFormat("en-US",{...NY,weekday:"long",month:"short",day:"numeric"});
+const timeFmt=new Intl.DateTimeFormat("en-US",{...NY,hour:"numeric",minute:"2-digit"});
+const shortFmt=new Intl.DateTimeFormat("en-US",{...NY,month:"short",day:"numeric"});
+const effortName={light:"Light",medium:"Medium",heavy:"Heavy",unknown:"Unclear",unlabeled:"Unlabeled"};
+let calendarItems=[];
+function localDay(iso){const [y,m,d]=iso.slice(0,10).split("-").map(Number);return new Date(y,m-1,d);}
+function mondayOf(date){const d=new Date(date);const shift=(d.getDay()+6)%7;d.setDate(d.getDate()-shift);d.setHours(0,0,0,0);return d;}
+function nyToday(){const parts=new Intl.DateTimeFormat("en-CA",{...NY,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());return localDay(parts);}
+function refMonday(){const t=nyToday();t.setDate(t.getDate()+1);return mondayOf(t);}
+function weekTitle(monday){const diff=Math.round((monday-refMonday())/604800000);if(diff===0)return "This week";if(diff===1)return "Next week";if(diff<0)return "Recently due";return "Week of "+shortFmt.format(monday);}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+function since(iso){if(!iso)return "";const mins=Math.round((Date.now()-new Date(iso))/60000);if(mins<1)return "just now";if(mins<60)return mins+" min ago";const h=Math.round(mins/60);return h<24?h+" h ago":Math.round(h/24)+" d ago";}
+function renderCalendar(data){
+  calendarItems=data.items||[];
+  $("cal-status").textContent=data.source==="brightspace"?"BRIGHTSPACE":data.source==="file"?"FROM .ICS FILE":data.connected?"CONNECTED · NOT SYNCED":"NOT CONNECTED";
+  $("cal-status").classList.toggle("pill-live",!!data.source);
+  const meta=[];if(data.synced_at)meta.push("Updated "+since(data.synced_at));
+  if(calendarItems.length&&!data.ai_ready)meta.push("Add your API key for effort labels");
+  $("cal-meta").textContent=meta.join(" · ");
+  $("cal-empty").hidden=calendarItems.length>0;
+  const list=$("cal-list");list.replaceChildren();
+  const summary=$("cal-summary");summary.replaceChildren();
+  if(!calendarItems.length){summary.hidden=true;return;}
+  const today=nyToday().getTime(),horizon=today+7*86400000;
+  const thisWeek=calendarItems.filter(i=>{const t=localDay(i.due_at).getTime();return t>=today&&t<horizon;});
+  const count=e=>thisWeek.filter(i=>i.effort===e).length;
+  summary.hidden=false;
+  const head=el("div","cal-summary-head");head.append(el("strong",null,String(thisWeek.length)),el("span",null,thisWeek.length===1?" assignment due in the next 7 days":" assignments due in the next 7 days"));
+  const chips=el("div","cal-chips");
+  [["heavy","Heavy"],["medium","Medium"],["light","Light"]].forEach(([k,label])=>{const c=el("span","effort-badge effort-"+k,count(k)+" "+label);chips.append(c);});
+  summary.append(head,chips);
+  let week=null,day=null,weekBox=null;
+  calendarItems.forEach(item=>{
+    const d=localDay(item.due_at);const monday=mondayOf(d).getTime();
+    if(monday!==week){week=monday;day=null;weekBox=el("section","cal-week");weekBox.append(el("h3","cal-week-title",weekTitle(new Date(monday))));list.append(weekBox);}
+    const dayKey=item.due_at.slice(0,10);
+    if(dayKey!==day){day=dayKey;weekBox.append(el("div","cal-day",dayFmt.format(new Date(item.due_at))));}
+    const effort=item.effort||"unlabeled";
+    const row=el("article","cal-item edge-"+effort);
+    const when=el("div","cal-time",item.all_day?"All day":timeFmt.format(new Date(item.due_at)));
+    const body=el("div","cal-body");
+    body.append(el("div","cal-course",item.course),el("h4","cal-title",item.title));
+    if(item.effort_reason)body.append(el("p","cal-reason",item.effort_reason));
+    const actions=el("div","cal-actions");
+    const notes=el("button","text-button","Add lecture notes →");notes.type="button";
+    notes.addEventListener("click",()=>{tab("assignments");$("assign-text").value=item.title+"\nCourse: "+item.course+"\nDue: "+dayFmt.format(new Date(item.due_at))+(item.all_day?"":" at "+timeFmt.format(new Date(item.due_at)))+"\n\n"+(item.description||"");$("notes-text").focus();});
+    actions.append(notes);
+    if(item.url){const a=el("a","cal-link","Open in Brightspace ↗");a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";actions.append(a);}
+    body.append(actions);
+    const side=el("div","cal-side");side.append(el("span","effort-badge effort-"+(effort==="unlabeled"||effort==="unknown"?"unknown":effort),effortName[effort]||effort));
+    row.append(when,body,side);weekBox.append(row);
+  });
+}
+async function calendarAction(path,body,button,busyText){
+  $("cal-error").textContent="";
+  const original=button?button.textContent:"";if(button){button.disabled=true;button.textContent=busyText;}
+  try{renderCalendar(await api(path,body));}catch(error){$("cal-error").textContent=error.message;}
+  finally{if(button){button.disabled=false;button.textContent=original;}}
+}
+$("cal-sync").addEventListener("click",()=>calendarAction("/api/calendar/sync",{}, $("cal-sync"),"Syncing and labeling…"));
+$("cal-file").addEventListener("change",event=>{
+  const file=event.target.files[0];event.target.value="";
+  if(!file)return;
+  if(file.size>3000000){$("cal-error").textContent="That calendar file is too large (over 3 MB).";return;}
+  const reader=new FileReader();
+  reader.onload=()=>calendarAction("/api/calendar/import",{ics_text:String(reader.result)},$("cal-sync"),"Importing and labeling…");
+  reader.onerror=()=>{$("cal-error").textContent="Couldn't read that file.";};
+  reader.readAsText(file);
+});
+api("/api/calendar").then(renderCalendar).catch(()=>{});

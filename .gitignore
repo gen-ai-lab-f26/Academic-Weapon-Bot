@@ -54,3 +54,5 @@ sessions/
 __pycache__/
 *.py[cod]
 .DS_Store
+# Invented sample calendars for testers are allowed; real calendars stay ignored.
+!samples/*.ics

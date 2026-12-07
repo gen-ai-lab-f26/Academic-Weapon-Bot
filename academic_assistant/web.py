@@ -13,6 +13,8 @@ from urllib.parse import urlsplit
 from .profile import USES, GOALS, STYLES, data_directory, load_profile, save_profile, load_secrets
 from .workflow import TOOLS, plan_request, verify_deadline
 from .assignments import analyze_assignments, _BODY_LIMIT as _ASSIGN_LIMIT
+from . import calendar_feed
+_ICS_LIMIT = 3_200_000
 
 STATIC = Path(__file__).parent / "static"
 
@@ -97,6 +99,8 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/state":
                 self.send_data(200, {"profile": load_profile(), "uses": USES, "goals": GOALS, "styles": STYLES,
                                      "tools": TOOLS, "courses": saved_courses()})
+            elif path == "/api/calendar":
+                self.send_data(200, calendar_feed.view())
             elif path in ("/", "/app.js", "/style.css"):
                 name, mime = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[path]
                 content = (STATIC / name).read_text().replace("APP_TOKEN_PLACEHOLDER", self.server.token)
@@ -112,7 +116,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             path = urlsplit(self.path).path
             is_assignments = path == "/api/assignments"
-            limit = _ASSIGN_LIMIT if is_assignments else 16384
+            limit = _ICS_LIMIT if path == "/api/calendar/import" else _ASSIGN_LIMIT if is_assignments else 16384
             length = int(self.headers.get("Content-Length", "0"))
             if length < 1 or length > limit:
                 raise ValueError("Request is empty or too large")
@@ -142,6 +146,19 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     result = analyze_assignments(assignment_text, syllabus_text, notes_text)
                 except KeyError as exc:
+                    self.send_data(400, {"error": str(exc)})
+                    return
+                self.send_data(200, result)
+            elif path in ("/api/calendar/sync", "/api/calendar/import"):
+                try:
+                    if path == "/api/calendar/sync":
+                        result = calendar_feed.sync_feed()
+                    else:
+                        ics_text = value.get("ics_text")
+                        if not isinstance(ics_text, str) or not ics_text.strip():
+                            raise calendar_feed.CalendarError("Choose an .ics calendar file to upload.")
+                        result = calendar_feed.import_calendar(ics_text, "file")
+                except calendar_feed.CalendarError as exc:
                     self.send_data(400, {"error": str(exc)})
                     return
                 self.send_data(200, result)

@@ -80,3 +80,12 @@ Observations for next iteration:
 - The model split one C1 assignment into 7 cards (one per component). Prompt change to keep one card per separately submitted assignment is in progress.
 - Brightspace gives assignments as downloaded files; the view accepts pasted text only. File upload or Brightspace import is a next step.
 - Input for run 4 came partly from a Granola AI summary rather than raw notes; quotes are verified against what was pasted, not against the original lecture.
+
+## 2026-12-06: Brightspace calendar import and My week view (development check)
+
+Built on `daniel/brightspace-calendar`. Imports a Brightspace calendar from a private iCal link in `secrets.env` or an uploaded `.ics` file, labels each upcoming assignment light/medium/heavy with Claude Haiku (cached), and lists them by week and day.
+
+- 78 automated tests pass (22 new: iCal parsing incl. folded lines, escapes, UTC/TZID/all-day times; filtering of "availability starts" and out-of-window events; label validation and caching; feed link never returned to the browser, cached, or echoed in errors).
+- Browser check on Daniel's Mac with `samples/sample-brightspace-calendar.ics` (invented): 7 of 8 events kept (quiz opening skipped), one AI call, labels: quiz and discussion post light, problem set and study guide medium, case memo and final deck heavy. "Sync Brightspace" with no link shows setup instructions. "Add lecture notes" opens the item in the Assignments tab.
+- Found and fixed during the check: on a Sunday the coming Monday–Sunday was titled "Next week" and the summary counted 0; now "This week" looks ahead and the summary counts the next 7 days.
+- Not yet tested: a real NYU Brightspace calendar link (pending whether NYU enables calendar subscription).

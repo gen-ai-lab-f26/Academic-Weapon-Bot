@@ -53,6 +53,23 @@ The plan command shows the proposed workflow; it does not answer course question
 
 On macOS the profile is stored under `~/Library/Application Support/AcademicWeapon/profile.json`. Other systems use `~/.local/share/academic-weapon/`. An optional ACADEMIC_ASSISTANT_DATA_DIR shell variable overrides this location; paths inside a Git checkout are rejected. Do not copy real profiles into the repo.
 
+### My week — Brightspace calendar
+
+The **My week** tab lists every upcoming assignment from your Brightspace calendar (next ~10 weeks), grouped by week and day, each with a light / medium / heavy effort label and a one-sentence reason from Claude (Haiku). Labels are cached, so re-syncing only pays for new or changed assignments.
+
+Two ways to connect:
+
+1. **Calendar link (automatic):** in Brightspace open **Calendar → Subscribe**, copy the link, and add one line to the same `secrets.env` file as your API key:
+   ```
+   BRIGHTSPACE_ICAL_URL=webcal://...your private link...
+   ```
+   Restart the dashboard and press **Sync Brightspace**. The link works like a password: it is never shown in the browser, written to the cache, or committed. If it leaks, reset it in Brightspace.
+2. **Calendar file (manual):** export your Brightspace calendar as an `.ics` file and press **Upload .ics file**.
+
+No Brightspace account? Upload `samples/sample-brightspace-calendar.ics` (invented courses and assignments) to try it. Without an API key the calendar still works, without effort labels.
+
+Each item has **Add lecture notes →**, which opens it in the Assignments tab so you can paste notes and get verified lecture quotes.
+
 ### Assignments view — API key setup
 
 The Assignments tab uses Claude (Haiku) and requires an Anthropic API key. The dashboard loads it automatically from a file named `secrets.env` in the same data directory as your profile. Create the file once:

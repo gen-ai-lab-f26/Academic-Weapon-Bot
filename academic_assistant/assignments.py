@@ -10,6 +10,7 @@ except ImportError:
     Anthropic = None  # type: ignore[assignment,misc]
 
 _BODY_LIMIT = 65536
+MODEL = "claude-haiku-4-5-20251001"
 
 _PROMPT = """Extract assignments from the text below. Return valid JSON only — no explanation.
 
@@ -156,7 +157,7 @@ def analyze_assignments(assignment_text, syllabus_text="", notes_text=""):
     )
 
     message = client.messages.create(
-        model="claude-haiku-4-5-20251001",
+        model=MODEL,
         max_tokens=1024,
         messages=[{"role": "user", "content": prompt}],
     )
