@@ -209,3 +209,7 @@ footer{display:flex;justify-content:space-between;gap:20px;border-top:1px solid 
 .cal-actions .text-button{font-size:12.5px;padding:4px 0}
 .cal-link{font-size:12.5px;font-weight:600}
 @media(max-width:650px){.cal-item{grid-template-columns:1fr;gap:6px}.cal-side{order:-1}}
+.cal-time-missing{color:var(--warn);font-weight:500;font-size:12px;line-height:1.3}
+.cal-ai-note{font-size:12.5px;color:var(--muted);margin:-4px 0 14px;padding:9px 12px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px;background:var(--panel);max-width:760px}
+#cal-estimate:not(:disabled){border-color:#3a3566;color:var(--accent-2)}
+.assign-quote-note{font-size:12px;color:var(--faint);margin:-4px 0 10px}

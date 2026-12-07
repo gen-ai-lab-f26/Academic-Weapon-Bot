@@ -61,15 +61,16 @@ function renderAssignments(data){
     titleRow.append(h,badge);card.append(titleRow);
     const meta=document.createElement("div");meta.className="assign-meta";
     const dateEl=document.createElement("span");
-    if(item.due_date==="due date not found in source"){dateEl.className="assign-date-warn";dateEl.textContent="⚠ due date not found in source";}
-    else{dateEl.className="assign-date";dateEl.textContent=item.due_date||"no date";if(item.due_date_source){const src=document.createElement("span");src.className="assign-date-source";src.textContent=" · as written: “"+item.due_date_source+"”";dateEl.append(src);}}
+    const addSource=()=>{if(item.due_date_source){const src=document.createElement("span");src.className="assign-date-source";src.textContent=" · as written: \u201c"+item.due_date_source+"\u201d";dateEl.append(src);}};
+    if(String(item.due_date||"").startsWith("due date not")){dateEl.className="assign-date-warn";dateEl.textContent="⚠ "+item.due_date;addSource();}
+    else{dateEl.className="assign-date";dateEl.textContent=item.due_date||"no date";addSource();if(item.due_date_corrected){const fix=document.createElement("span");fix.className="assign-date-source";fix.textContent=" · date read from the wording (the AI's date differed)";dateEl.append(fix);}}
     const reason=document.createElement("span");reason.className="assign-reason";reason.textContent=item.effort_reason||"";
     meta.append(dateEl,reason);card.append(meta);
     const quotes=item.lecture_quotes||[];
     const rejected=item.rejected_quotes||[];
     if(quotes.length||rejected.length){
       const ql=document.createElement("div");ql.className="assign-quotes";
-      const qh=document.createElement("p");qh.className="assign-quotes-label";qh.textContent="Lecture notes"+(quotes.length?` (${quotes.length} found)`:"");ql.append(qh);
+      const qh=document.createElement("p");qh.className="assign-quotes-label";qh.textContent="Lecture notes"+(quotes.length?` (${quotes.length} found)`:"");ql.append(qh);if(quotes.length){const note=document.createElement("p");note.className="assign-quote-note";note.textContent="This wording appears in your pasted notes. Check in context that it applies to this assignment.";ql.append(note);}
       quotes.forEach(q=>{const el=document.createElement("blockquote");el.className="assign-quote";el.textContent=q;ql.append(el);});
       rejected.forEach(q=>{const el=document.createElement("p");el.className="assign-quote-removed";el.innerHTML='<span class="removed-label">removed: not found in your notes</span> <span class="removed-text">'+escapeHtml(q)+'</span>';ql.append(el);});
       card.append(ql);
@@ -105,7 +106,7 @@ const NY={timeZone:"America/New_York"};
 const dayFmt=new Intl.DateTimeFormat("en-US",{...NY,weekday:"long",month:"short",day:"numeric"});
 const timeFmt=new Intl.DateTimeFormat("en-US",{...NY,hour:"numeric",minute:"2-digit"});
 const shortFmt=new Intl.DateTimeFormat("en-US",{...NY,month:"short",day:"numeric"});
-const effortName={light:"Light",medium:"Medium",heavy:"Heavy",unknown:"Unclear",unlabeled:"Unlabeled"};
+const effortName={light:"Light",medium:"Medium",heavy:"Heavy",unknown:"Unclear",unlabeled:"Not estimated"};
 let calendarItems=[];
 function localDay(iso){const [y,m,d]=iso.slice(0,10).split("-").map(Number);return new Date(y,m-1,d);}
 function mondayOf(date){const d=new Date(date);const shift=(d.getDay()+6)%7;d.setDate(d.getDate()-shift);d.setHours(0,0,0,0);return d;}
@@ -119,8 +120,14 @@ function renderCalendar(data){
   $("cal-status").textContent=data.source==="brightspace"?"BRIGHTSPACE":data.source==="file"?"FROM .ICS FILE":data.connected?"CONNECTED · NOT SYNCED":"NOT CONNECTED";
   $("cal-status").classList.toggle("pill-live",!!data.source);
   const meta=[];if(data.synced_at)meta.push("Updated "+since(data.synced_at));
-  if(calendarItems.length&&!data.ai_ready)meta.push("Add your API key for effort labels");
   $("cal-meta").textContent=meta.join(" · ");
+  const pending=data.unlabeled_count||0;
+  $("cal-estimate").hidden=!(calendarItems.length&&pending);
+  $("cal-estimate").disabled=!data.ai_ready;
+  $("cal-ai-note").hidden=!(calendarItems.length&&pending);
+  $("cal-ai-note").textContent=data.ai_ready
+    ?"Estimating sends the title, course and description of "+pending+(pending===1?" assignment":" assignments")+" to Claude (Anthropic) and uses your API credits (about 1¢ per 20). Syncing never sends anything to Claude."
+    :"Effort estimates need an Anthropic API key in secrets.env (see README). Your calendar works without one.";
   $("cal-empty").hidden=calendarItems.length>0;
   const list=$("cal-list");list.replaceChildren();
   const summary=$("cal-summary");summary.replaceChildren();
@@ -132,6 +139,7 @@ function renderCalendar(data){
   const head=el("div","cal-summary-head");head.append(el("strong",null,String(thisWeek.length)),el("span",null,thisWeek.length===1?" assignment due in the next 7 days":" assignments due in the next 7 days"));
   const chips=el("div","cal-chips");
   [["heavy","Heavy"],["medium","Medium"],["light","Light"]].forEach(([k,label])=>{const c=el("span","effort-badge effort-"+k,count(k)+" "+label);chips.append(c);});
+  const notEstimated=count("unlabeled");if(notEstimated)chips.append(el("span","effort-badge effort-unknown",notEstimated+" Not estimated"));
   summary.append(head,chips);
   let week=null,day=null,weekBox=null;
   calendarItems.forEach(item=>{
@@ -141,13 +149,14 @@ function renderCalendar(data){
     if(dayKey!==day){day=dayKey;weekBox.append(el("div","cal-day",dayFmt.format(new Date(item.due_at))));}
     const effort=item.effort||"unlabeled";
     const row=el("article","cal-item edge-"+effort);
-    const when=el("div","cal-time",item.all_day?"All day":timeFmt.format(new Date(item.due_at)));
+    const timed=item.time_provided!==false;
+    const when=el("div","cal-time"+(timed?"":" cal-time-missing"),timed?timeFmt.format(new Date(item.due_at)):"Time not provided");
     const body=el("div","cal-body");
     body.append(el("div","cal-course",item.course),el("h4","cal-title",item.title));
     if(item.effort_reason)body.append(el("p","cal-reason",item.effort_reason));
     const actions=el("div","cal-actions");
     const notes=el("button","text-button","Add lecture notes →");notes.type="button";
-    notes.addEventListener("click",()=>{tab("assignments");$("assign-text").value=item.title+"\nCourse: "+item.course+"\nDue: "+dayFmt.format(new Date(item.due_at))+(item.all_day?"":" at "+timeFmt.format(new Date(item.due_at)))+"\n\n"+(item.description||"");$("notes-text").focus();});
+    notes.addEventListener("click",()=>{tab("assignments");$("assign-text").value=item.title+"\nCourse: "+item.course+"\nDue: "+dayFmt.format(new Date(item.due_at))+(timed?" at "+timeFmt.format(new Date(item.due_at)):" (time not provided)")+"\n\n"+(item.description||"");$("notes-text").focus();});
     actions.append(notes);
     if(item.url){const a=el("a","cal-link","Open in Brightspace ↗");a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";actions.append(a);}
     body.append(actions);
@@ -161,13 +170,14 @@ async function calendarAction(path,body,button,busyText){
   try{renderCalendar(await api(path,body));}catch(error){$("cal-error").textContent=error.message;}
   finally{if(button){button.disabled=false;button.textContent=original;}}
 }
-$("cal-sync").addEventListener("click",()=>calendarAction("/api/calendar/sync",{}, $("cal-sync"),"Syncing and labeling…"));
+$("cal-sync").addEventListener("click",()=>calendarAction("/api/calendar/sync",{}, $("cal-sync"),"Syncing…"));
+$("cal-estimate").addEventListener("click",()=>calendarAction("/api/calendar/estimate",{}, $("cal-estimate"),"Estimating effort…"));
 $("cal-file").addEventListener("change",event=>{
   const file=event.target.files[0];event.target.value="";
   if(!file)return;
   if(file.size>3000000){$("cal-error").textContent="That calendar file is too large (over 3 MB).";return;}
   const reader=new FileReader();
-  reader.onload=()=>calendarAction("/api/calendar/import",{ics_text:String(reader.result)},$("cal-sync"),"Importing and labeling…");
+  reader.onload=()=>calendarAction("/api/calendar/import",{ics_text:String(reader.result)},$("cal-sync"),"Importing…");
   reader.onerror=()=>{$("cal-error").textContent="Couldn't read that file.";};
   reader.readAsText(file);
 });

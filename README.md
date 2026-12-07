@@ -55,7 +55,9 @@ On macOS the profile is stored under `~/Library/Application Support/AcademicWeap
 
 ### My week — Brightspace calendar
 
-The **My week** tab lists every upcoming assignment from your Brightspace calendar (next ~10 weeks), grouped by week and day, each with a light / medium / heavy effort label and a one-sentence reason from Claude (Haiku). Labels are cached, so re-syncing only pays for new or changed assignments.
+The **My week** tab lists the upcoming assignments available in your Brightspace calendar (next ~10 weeks), grouped by week and day. Assignments a professor never added to the calendar will not appear. Events that only have a date show *Time not provided*.
+
+Syncing sends nothing to Claude. **Estimate effort with Claude** is a separate button: it sends each not-yet-estimated assignment's title, course and description to Claude (Haiku) for a light / medium / heavy label and a one-sentence reason, and uses your API credits (about 1¢ per 20 assignments). Estimates are cached, so later syncs keep them without new calls.
 
 Two ways to connect:
 
@@ -68,7 +70,7 @@ Two ways to connect:
 
 No Brightspace account? Upload `samples/sample-brightspace-calendar.ics` (invented courses and assignments) to try it. Without an API key the calendar still works, without effort labels.
 
-Each item has **Add lecture notes →**, which opens it in the Assignments tab so you can paste notes and get verified lecture quotes.
+Each item has **Add lecture notes →**, which opens it in the Assignments tab so you can paste notes. Quotes are shown only if their exact wording appears in your pasted notes; that confirms the wording, not that the line is relevant or correct.
 
 ### Assignments view — API key setup
 

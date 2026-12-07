@@ -82,8 +82,8 @@ def _parse_when(value, params):
     try:
         if params.get("VALUE") == "DATE" or re.fullmatch(r"\d{8}", value):
             day = dt.datetime.strptime(value[:8], "%Y%m%d")
-            # All-day deadlines: treat as end of that day locally.
-            return day.replace(hour=23, minute=59, tzinfo=_local_tz()), True
+            # Date only: keep the day, invent no time. The UI says "Time not provided".
+            return day.replace(tzinfo=_local_tz()), True
         utc = value.endswith("Z")
         stamp = dt.datetime.strptime(value.rstrip("Z")[:15], "%Y%m%dT%H%M%S")
     except ValueError:
@@ -151,21 +151,23 @@ def events_to_assignments(events, now=None):
         when = event.get("DUE") or event.get("DTEND") or event.get("DTSTART")
         if not title or when is None or _SKIP_TITLE.search(title):
             continue
-        if not start <= when <= end:
+        latest = when + dt.timedelta(days=1) if event.get(("DUE" if event.get("DUE") else "DTEND" if event.get("DTEND") else "DTSTART") + "_ALLDAY") else when
+        if latest < start or when > end:
             continue
         local = when.astimezone(tz)
         description = _clean_description(event.get("DESCRIPTION", ""))[:4000]
         course = (event.get("LOCATION") or event.get("CATEGORIES") or "").strip() or "Course not named"
         uid = (event.get("UID") or "").strip() or title + local.isoformat()
         key = hashlib.sha256((uid + "\x00" + title + "\x00" + description).encode("utf-8")).hexdigest()[:16]
-        all_day = bool(event.get("DUE_ALLDAY") or event.get("DTEND_ALLDAY") or event.get("DTSTART_ALLDAY"))
+        source_key = "DUE" if event.get("DUE") else "DTEND" if event.get("DTEND") else "DTSTART"
+        time_provided = not event.get(source_key + "_ALLDAY", False)
         url = (event.get("URL") or "").strip()
         items.append({
             "id": key,
             "title": _TITLE_SUFFIX.sub("", title)[:200],
             "course": course[:120],
             "due_at": local.isoformat(),
-            "all_day": all_day,
+            "time_provided": time_provided,
             "description": description,
             "url": url if url.startswith("https://") else "",
         })
@@ -301,14 +303,18 @@ def view(cache=None):
         "ai_ready": bool(os.environ.get("ANTHROPIC_API_KEY")) and _assignments.Anthropic is not None,
         "synced_at": cache.get("synced_at"),
         "source": cache.get("source"),
+        "unlabeled_count": sum(1 for i in items if i["effort"] == "unlabeled"),
         "items": items,
     }
 
 
 def import_calendar(ics_text, source, now=None):
+    """Import calendar events. Makes no AI call: effort estimates are a separate,
+    explicit step (estimate_effort). Earlier estimates are kept for unchanged items."""
     items = events_to_assignments(parse_ics(ics_text), now=now)
     old = load_cache()
-    labels, _ = label_items(items, old.get("labels", {}))
+    ids = {i["id"] for i in items}
+    labels = {k: v for k, v in old.get("labels", {}).items() if k in ids}
     cache = {"items": items, "labels": labels, "source": source,
              "synced_at": dt.datetime.now(dt.timezone.utc).isoformat()}
     _save_cache(cache)
@@ -317,3 +323,19 @@ def import_calendar(ics_text, source, now=None):
 
 def sync_feed(opener=None, now=None):
     return import_calendar(fetch_feed(feed_url(), opener=opener), "brightspace", now=now)
+
+
+def estimate_effort():
+    """Send not-yet-estimated assignments to Claude for effort labels.
+
+    Only called when the student presses "Estimate effort with Claude".
+    """
+    cache = load_cache()
+    if not cache.get("items"):
+        raise CalendarError("Import your calendar first, then estimate effort.")
+    if not (os.environ.get("ANTHROPIC_API_KEY") and _assignments.Anthropic is not None):
+        raise CalendarError("Effort estimates need an Anthropic API key in secrets.env (see README). Your calendar works without one.")
+    labels, _ = label_items(cache["items"], cache.get("labels", {}))
+    cache["labels"] = labels
+    _save_cache(cache)
+    return view(cache)

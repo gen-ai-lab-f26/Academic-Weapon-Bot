@@ -104,3 +104,14 @@ NYU Brightspace offers calendar subscription; the private link was added to `sec
 | Link secrecy | Link not shown in the browser or the cache (also covered by automated tests) |
 
 Limits: one user, one sync; only the next ~10 weeks; effort labels judged from Brightspace's event text (descriptions can be short), not from attached files or lecture notes.
+
+## 2026-12-06: fixes from Jacobo's review of PR #9 (before student-workflow testing)
+
+| Review point | Change | Tests |
+| --- | --- | --- |
+| Due date must match the source wording, not just a phrase existing | Code reads the date from the quoted wording (month names, abbreviations, ordinals, day-first, numeric M/D, ISO). AI date that disagrees is replaced and the card says so; wording with no single clear date (e.g. "next Tuesday", or two dates) shows "due date not confirmed" | 8 new (mismatch corrected, match not flagged, "Dec. 8th", "8 December 2026", "12/8", relative wording, two dates, impossible date) |
+| Date-only calendar events were given 11:59 PM | Date-only events keep the day, `time_provided: false`, and show "Time not provided"; they stay listed through the end of that day | 3 new |
+| AI during sync | Sync and .ics import make no AI call. Separate "Estimate effort with Claude" button with a notice of what is sent and that it uses API credits; disabled with an explanation when no key; earlier estimates kept for unchanged items | 4 new (import never calls Claude even with a key; estimate needs a key; estimate before import; estimates persist across re-sync without new calls) |
+| Product claims | "Assignments available in your Brightspace calendar" (not "every assignment"); quote checking described as confirming wording appears in the pasted notes, not relevance or correctness (Product Page, README, app) | n/a |
+
+92 automated tests passing. Earlier rows of this log that say "verified quotes" mean the wording check described above.

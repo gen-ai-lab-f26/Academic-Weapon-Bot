@@ -84,41 +84,102 @@ def _verify_quotes(assignments, notes_text):
     return assignments
 
 
-_YEAR = re.compile(r"\b(19|20)\d{2}\b")
-_ISO_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
 _PAST_GRACE = datetime.timedelta(days=14)
+NOT_FOUND = "due date not found in source"
+NOT_CONFIRMED = "due date not confirmed"
+
+_MONTHS = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+    "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9, "oct": 10,
+    "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+}
+_MONTH_RE = "(" + "|".join(sorted(_MONTHS, key=len, reverse=True)) + r")\.?"
+_DAY_RE = r"(\d{1,2})(?:st|nd|rd|th)?"
+_YEAR_RE = r"(\d{4})"
+_DATE_PATTERNS = (
+    # 2026-12-08
+    (re.compile(r"\b(\d{4})-(\d{1,2})-(\d{1,2})\b"), lambda m: (int(m[2]), int(m[3]), int(m[1]))),
+    # December 8, 2026 / Dec. 8th / Dec 8 2026
+    (re.compile(r"\b" + _MONTH_RE + r"\s+" + _DAY_RE + r"\b(?:,?\s+" + _YEAR_RE + r"\b)?", re.I),
+     lambda m: (_MONTHS[m[1].lower()], int(m[2]), int(m[3]) if m[3] else None)),
+    # 8 December 2026 / 8th of December
+    (re.compile(r"\b" + _DAY_RE + r"\s+(?:of\s+)?" + _MONTH_RE + r"\b(?:,?\s+" + _YEAR_RE + r"\b)?", re.I),
+     lambda m: (_MONTHS[m[2].lower()], int(m[1]), int(m[3]) if m[3] else None)),
+    # 12/8 or 12/8/2026 or 12/8/26 (US month/day)
+    (re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{2}|\d{4}))?\b"),
+     lambda m: (int(m[1]), int(m[2]), (2000 + int(m[3]) if m[3] and len(m[3]) == 2 else int(m[3]) if m[3] else None))),
+)
 
 
-def _fix_missing_year(due_date, phrase, today):
-    """If the source phrase has no year, choose the year in code, not by the model.
+def _dates_in_phrase(phrase):
+    """All (month, day, year-or-None) dates written in the phrase, in order, without duplicates."""
+    found = []
+    taken = []
+    for pattern, convert in _DATE_PATTERNS:
+        for match in pattern.finditer(phrase):
+            span = match.span()
+            if any(span[0] < end and start < span[1] for start, end in taken):
+                continue  # already matched by an earlier pattern
+            taken.append(span)
+            found.append((span[0], convert(match)))
+    result = []
+    for _, value in sorted(found):
+        if value not in result:
+            result.append(value)
+    return result
 
-    Uses the next occurrence of that month and day, allowing dates up to two
-    weeks in the past (a recently overdue assignment) to keep the current year.
+
+def _date_from_wording(phrase, today):
+    """The one date the wording states, with the year decided in code; None if unclear.
+
+    If no year is written, use the next occurrence of that month and day,
+    keeping dates up to two weeks overdue in the current year.
     """
-    match = _ISO_DATE.match(due_date or "")
-    if not match or _YEAR.search(phrase):
-        return due_date
-    month, day = int(match.group(2)), int(match.group(3))
-    for year in (today.year, today.year + 1):
+    dates = _dates_in_phrase(phrase)
+    if len({(month, day) for month, day, _ in dates}) != 1:
+        return None  # no date, or two different dates: do not guess
+    month, day, year = dates[0]
+    if year is not None:
         try:
-            candidate = datetime.date(year, month, day)
+            return datetime.date(year, month, day)
+        except ValueError:
+            return None
+    for candidate_year in (today.year, today.year + 1):
+        try:
+            candidate = datetime.date(candidate_year, month, day)
         except ValueError:
             continue
         if candidate >= today - _PAST_GRACE:
-            return candidate.isoformat()
-    return due_date
+            return candidate
+    return None
 
 
 def _verify_due_dates(assignments, assignment_text, syllabus_text, today=None):
+    """Due dates come from the source wording, not from the model.
+
+    1. The model's quoted phrase must appear in the pasted assignment or syllabus.
+    2. Code reads the date out of that phrase. If the phrase states no single
+       clear date, the due date is shown as not confirmed.
+    3. If the model's own date disagrees with the wording, the wording wins and
+       the card says so.
+    """
     today = today or datetime.date.today()
     source = _normalize(assignment_text + " " + syllabus_text)
     for item in assignments:
         phrase = item.pop("due_date_as_written", "") or ""
-        if not (isinstance(phrase, str) and phrase and _normalize(phrase) in source):
-            item["due_date"] = "due date not found in source"
+        model_date = item.get("due_date")
+        if not (isinstance(phrase, str) and phrase.strip() and _normalize(phrase) in source):
+            item["due_date"] = NOT_FOUND
             continue
-        item["due_date"] = _fix_missing_year(item.get("due_date"), phrase, today)
         item["due_date_source"] = phrase
+        stated = _date_from_wording(phrase, today)
+        if stated is None:
+            item["due_date"] = NOT_CONFIRMED
+            continue
+        item["due_date"] = stated.isoformat()
+        if model_date != item["due_date"]:
+            item["due_date_corrected"] = True
     return assignments
 
 

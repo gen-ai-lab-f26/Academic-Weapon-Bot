@@ -149,9 +149,15 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_data(400, {"error": str(exc)})
                     return
                 self.send_data(200, result)
-            elif path in ("/api/calendar/sync", "/api/calendar/import"):
+            elif path in ("/api/calendar/sync", "/api/calendar/import", "/api/calendar/estimate"):
                 try:
-                    if path == "/api/calendar/sync":
+                    if path == "/api/calendar/estimate":
+                        try:
+                            load_secrets()
+                        except (ValueError, OSError):
+                            pass
+                        result = calendar_feed.estimate_effort()
+                    elif path == "/api/calendar/sync":
                         try:
                             load_secrets()  # pick up a link added after the server started
                         except (ValueError, OSError):

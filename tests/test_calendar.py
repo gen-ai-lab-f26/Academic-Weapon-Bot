@@ -75,17 +75,27 @@ class ParseTests(unittest.TestCase):
     def test_utc_converted_to_new_york(self):
         ps = [i for i in items() if i["title"] == "Problem Set 5"][0]
         self.assertEqual(ps["due_at"], "2026-12-09T23:59:00-05:00")
-        self.assertFalse(ps["all_day"])
+        self.assertTrue(ps["time_provided"])
 
     def test_tzid_time_kept_local(self):
         memo = items()[-1]
         self.assertEqual(memo["due_at"], "2026-12-11T23:59:00-05:00")
 
-    def test_all_day_event(self):
+    def test_date_only_event_has_no_invented_time(self):
+        # Teammate review (Dec 6): a date-only event must not be shown as 11:59 PM.
         reading = items()[0]
-        self.assertTrue(reading["all_day"])
-        self.assertTrue(reading["due_at"].startswith("2026-12-08"))
+        self.assertFalse(reading["time_provided"])
+        self.assertEqual(reading["due_at"], "2026-12-08T00:00:00-05:00")
+        self.assertNotIn("23:59", reading["due_at"])
         self.assertEqual(reading["course"], "Course not named")
+
+    def test_timed_events_keep_time_provided(self):
+        for item in items()[1:]:
+            self.assertTrue(item["time_provided"])
+
+    def test_date_only_event_kept_through_the_end_of_its_day(self):
+        same_day = cf.events_to_assignments(cf.parse_ics(SAMPLE_ICS), now=dt.datetime(2026, 12, 10, 20, 0, tzinfo=dt.timezone.utc))
+        self.assertIn("Reading response", [i["title"] for i in same_day])
 
     def test_description_unescaped_unfolded_and_html_stripped(self):
         memo = items()[-1]
@@ -233,6 +243,48 @@ class EndpointTests(unittest.TestCase):
         with open(os.path.join(self.temp.name, "calendar_cache.json"), encoding="utf-8") as handle:
             cache = handle.read()
         self.assertNotIn("SECRET123", cache)
+
+    def _import_sample(self):
+        real = cf.events_to_assignments
+        with patch.object(cf, "events_to_assignments", side_effect=lambda ev, now=None: real(ev, now=NOW)):
+            return self.call("/api/calendar/import", {"ics_text": SAMPLE_ICS})
+
+    def test_import_never_calls_claude_even_with_a_key(self):
+        # Teammate review (Dec 6): importing must stay separate from AI estimates.
+        client = fake_client([])
+        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test"}), \
+             patch.object(cf._assignments, "Anthropic", return_value=client):
+            status, value, _ = self._import_sample()
+        self.assertEqual(status, 200)
+        client.messages.create.assert_not_called()
+        self.assertEqual(value["unlabeled_count"], 3)
+        self.assertTrue(all(i["effort"] == "unlabeled" for i in value["items"]))
+
+    def test_estimate_requires_explicit_call_and_a_key(self):
+        self._import_sample()
+        status, value, _ = self.call("/api/calendar/estimate", {})
+        self.assertEqual(status, 400)
+        self.assertIn("API key", value["error"])
+
+    def test_estimate_before_import_explains(self):
+        status, value, _ = self.call("/api/calendar/estimate", {})
+        self.assertEqual(status, 400)
+        self.assertIn("Import your calendar first", value["error"])
+
+    def test_estimate_labels_then_resync_keeps_labels_without_new_calls(self):
+        _, imported, _ = self._import_sample()
+        ids = [i["id"] for i in imported["items"]]
+        client = fake_client([{"id": i, "effort": "medium", "reason": "Test."} for i in ids])
+        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test"}), \
+             patch.object(cf._assignments, "Anthropic", return_value=client):
+            status, value, _ = self.call("/api/calendar/estimate", {})
+            self.assertEqual(status, 200)
+            self.assertEqual(value["unlabeled_count"], 0)
+            self.assertEqual(client.messages.create.call_count, 1)
+            _, again, _ = self._import_sample()
+            self.assertEqual(client.messages.create.call_count, 1)
+        self.assertEqual(again["unlabeled_count"], 0)
+        self.assertTrue(all(i["effort"] == "medium" for i in again["items"]))
 
     def test_import_rejects_non_calendar(self):
         status, value, _ = self.call("/api/calendar/import", {"ics_text": "hello"})
