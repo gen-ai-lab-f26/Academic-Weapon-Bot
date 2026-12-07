@@ -180,7 +180,8 @@ class Handler(BaseHTTPRequestHandler):
                 if value.get('consent') is not True or not re.fullmatch(r'[a-z0-9_]+\.json',name) or not spec.is_file():
                     self.send_data(400,{'error':'Choose a benchmark file and confirm it may use API credit.'})
                 else:
-                    rows=benchmark.run(str(spec))
+                    conds=[c for c in (value.get('conditions') or []) if c in ('plain_no_files','plain_all_files','academic_weapon')]
+                    rows=benchmark.run(str(spec),*( [tuple(conds)] if conds else []))
                     self.send_data(200,{'summary':benchmark.summary(rows),'rows':rows})
             elif path == '/api/ai/preferences':
                 self.send_data(200,providers.ai_preferences(value.get('enabled')))

@@ -37,6 +37,16 @@ def _other_class_named(course, question):
         if c['id']!=course and len(c['name'])>=4 and c['name'].lower() in low:return c['name']
     return None
 
+def _words_key(text):
+    """Words in order, ignoring punctuation, bullets and line breaks.
+
+    Slide bullets are often quoted joined with ':' or ',' that the slide does not
+    contain. Words must still match exactly and contiguously, so a reworded,
+    added or dropped word still fails verification.
+    """
+    norm=assignments._normalize(text)
+    return ' '+' '.join(re.findall(r"[a-z0-9]+(?:[.%$'][a-z0-9]+)*%?",norm))+' '
+
 def _checked_blocks(raw, sources, allow_general=False, failed_quotes=None):
     lookup={p['id']:p for p in sources};blocks=[];rejected=0
     if not isinstance(raw,dict) or not isinstance(raw.get('blocks'),list): raise TutorError('The tutor returned an unreadable response. Try again.')
@@ -48,7 +58,7 @@ def _checked_blocks(raw, sources, allow_general=False, failed_quotes=None):
             for e in evidence[:6]:
                 if not isinstance(e,dict):continue
                 source=lookup.get(e.get('source_id'));quote=e.get('quote')
-                if source and isinstance(quote,str) and len(quote.strip())>=8 and assignments._quote_key(quote) in assignments._normalize(source['text']):
+                if source and isinstance(quote,str) and len(quote.strip())>=8 and _words_key(quote) in _words_key(source['text']):
                     checked.append(dict(source_id=source['id'],material_id=source['material_id'],title=source['title'],
                         locator=source['locator'],quote=quote,source_url=source['source_url'],version=source['version'],saved_at=source['saved_at']))
                 elif failed_quotes is not None and isinstance(quote,str):failed_quotes.append({'source_id':e.get('source_id'),'known_source':bool(source),'quote':quote[:300]})

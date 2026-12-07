@@ -52,5 +52,26 @@ class OtherClassTests(unittest.TestCase):
             self.assertIsNone(tutor._other_class_named('b', 'What is due this week?'))
 
 
+class BulletQuoteTests(unittest.TestCase):
+    SLIDE = {'id': 's2', 'material_id': 'm2', 'title': 'DD deck', 'locator': 'Lines 80-89',
+             'text': 'Components of Due Diligence\nCommercial\nFinancial (Including tax)\nLegal (Including tax)\nFees step down to 0.5-1.0%',
+             'source_url': '', 'version': 1, 'saved_at': ''}
+
+    def check(self, quote):
+        raw = {'blocks': [{'text': 'x', 'evidence': [{'source_id': 's2', 'quote': quote}]}]}
+        return tutor._checked_blocks(raw, [self.SLIDE])[0]
+
+    def test_bullets_joined_with_punctuation_verify(self):
+        self.assertTrue(self.check('Components of Due Diligence: Commercial, Financial (Including tax), Legal'))
+
+    def test_changed_or_extra_word_still_fails(self):
+        self.assertFalse(self.check('Components of Due Diligence: Commercial, Operational, Legal'))
+        self.assertFalse(self.check('Components of Due Diligence include Commercial'))
+
+    def test_partial_word_does_not_match(self):
+        self.assertFalse(self.check('omponents of Due'))
+        self.assertTrue(self.check('step down to 0.5-1.0%'))
+
+
 if __name__ == '__main__':
     unittest.main()

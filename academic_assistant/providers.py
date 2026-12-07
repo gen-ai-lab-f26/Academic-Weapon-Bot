@@ -55,7 +55,8 @@ def usage_summary():
     except (OSError,ValueError):pass
     costs=[r['cost_usd'] for r in rows if r.get('cost_usd') is not None]
     return {'calls':len(rows),'input_tokens':sum(r.get('input_tokens',0) for r in rows),'output_tokens':sum(r.get('output_tokens',0) for r in rows),
-            'cost_usd':round(sum(costs),4),'avg_cost_per_call_usd':round(sum(costs)/len(costs),5) if costs else None}
+            'cost_usd':round(sum(costs),4),'avg_cost_per_call_usd':round(sum(costs)/len(costs),5) if costs else None,
+            'active_days':len({r.get('at','')[:10] for r in rows if r.get('at')}),'first_day':min((r['at'][:10] for r in rows if r.get('at')),default=None)}
 
 def generate(payload,system,provider='claude',client=None):
     if not ai_preferences()['enabled']:raise ProviderError('AI is switched off on this Mac. Turn it on in AI setup before sending.')

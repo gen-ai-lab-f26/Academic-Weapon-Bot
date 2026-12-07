@@ -155,6 +155,14 @@ def source_search(course,question):
     return {'sources':sources,'study_pack':pack,'intent':retrieval_intent(question),'network_calls':0,
             'message':'Matching saved excerpts; no AI answer was generated.' if sources else 'No matching saved excerpt found. Try a more specific topic or add the missing material. This is not proof the information is absent from the course.'}
 
+def _tokens(text):
+    """Lower-case words of 3+ characters; hyphenated words also count as their parts."""
+    out=[]
+    for w in re.findall(r'[\w-]{3,}', str(text).lower()):
+        out.append(w)
+        if '-' in w:out.extend(x for x in w.split('-') if len(x)>=3)
+    return out
+
 def _stem(word):
     """Light stemming: grade/grades/grading/graded, fee/fees, quiz/quizzes, class/classes match."""
     w=word
@@ -168,7 +176,7 @@ def _stem(word):
 
 def retrieve(course, question, limit=8, fallback=False):
     """Lexical retrieval over numbered text passages; no cross-class fallback."""
-    terms = {_stem(w) for w in re.findall(r'[\w-]{3,}', question.lower())} - {_stem(x) for x in {'the','and','what','with','this','that','from','have','help','please','according','lecture','class','course','main','about','does','how','why','when','which','explain','tell','are','for','you','can','should','would','could'}}
+    terms = {_stem(w) for w in _tokens(question)} - {_stem(x) for x in {'the','and','what','with','this','that','from','have','help','please','according','lecture','class','course','main','about','does','how','why','when','which','explain','tell','are','for','you','can','should','would','could'}}
     with _LOCK:
         db = _load()
     if course not in db['courses'] or not db['courses'][course].get('active',True):
@@ -190,10 +198,12 @@ def retrieve(course, question, limit=8, fallback=False):
                 buf.append(line)
         if buf: chunks.append((start,len(lines),'\n'.join(buf)))
         for a,b,text in chunks:
-            words={_stem(w) for w in re.findall(r'[\w-]{3,}', (m['title']+' '+text).lower())}
+            words={_stem(w) for w in _tokens(m['title']+' '+text)}
+            # Words in short lines (slide titles, section headings) signal what the passage is about.
+            heads={_stem(w) for line in text.splitlines() if 0<len(line.split())<=6 for w in _tokens(line)}
             passages.append(dict(id=m['id']+':'+str(a)+':'+str(len(passages)), material_id=m['id'],
                 title=m['title'], locator='Lines %s–%s'%(a,b), text=text, source_url=m.get('source_url'),
-                version=m['version'],saved_at=m['saved_at'],kind=_retrieval_kind(m),origin=m['origin'],extraction_coverage=m.get('coverage'),_words=words))
+                version=m['version'],saved_at=m['saved_at'],kind=_retrieval_kind(m),origin=m['origin'],extraction_coverage=m.get('coverage'),_words=words,_heads=heads))
     # Weight each matched term by how rare it is across this class's passages (IDF),
     # so specific words ("diligence") outrank words found everywhere ("lecture").
     import math
@@ -202,8 +212,8 @@ def retrieve(course, question, limit=8, fallback=False):
     intent=retrieval_intent(question)
     weights=SOURCE_WEIGHTS[intent]
     for p in passages:
-        matched=terms & p.pop('_words')
-        p['lexical_score']=round(sum(math.log(1+total/df[t]) for t in matched),4) if matched else 0
+        matched=terms & p.pop('_words');heads=p.pop('_heads')
+        p['lexical_score']=round(sum(math.log(1+total/df[t])*(1.5 if t in heads else 1) for t in matched),4) if matched else 0
         p['source_priority']=weights.get(p['kind'],1)
         p['intent']=intent
         p['score']=round(p['lexical_score']*p['source_priority'],4)
@@ -214,7 +224,7 @@ def retrieve(course, question, limit=8, fallback=False):
     selected=[];counts={}
     # Prevent a single deck from occupying every slot; fill remaining slots only
     # after other matching documents have had an opportunity. No unrelated fill.
-    for cap in (2,limit):
+    for cap in (3,limit):
         for passage in candidates:
             key=passage['material_id']
             if passage in selected or counts.get(key,0)>=cap:continue

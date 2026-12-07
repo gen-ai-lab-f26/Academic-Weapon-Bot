@@ -1,0 +1,150 @@
+{
+  "spec": "/Users/danielgutierrez/Documents/Academic-Weapon-Bot/benchmarks/pe_finance.json",
+  "context_chars": 224899,
+  "rows": [
+    {
+      "id": "Q1",
+      "type": "syllabus",
+      "condition": "academic_weapon",
+      "correct": true,
+      "citations": 6,
+      "seconds": 15.6,
+      "cost_usd": 0.014492,
+      "input_tokens": 7627,
+      "error": null,
+      "answer": "Your grade in Private Equity Finance is calculated from four main components:\n\n**Engagement: 20%** \u2014 Based on class participation quality (not quantity), on-time attendance, discussion posts, and policy compliance. The professor grades on what you contribute (depth of thinking, building on peers' ideas, preparation when called on) rather than how often you speak.\n\n**LBO Modeling & Other Individual Assignments: 50%** \u2014 Five assignments building a SaaS LBO model:\n- Quality of Earnings (5%)\n- Revenue Model (10%)\n- Operating Model (10%)\n- LBO Model: Capital Structure & Debt Schedules (15%)\n- Valuation, IRRs & Value Creation Attribution (10%)\n\n**Case Quizzes: 10%** \u2014 Six pop quizzes (5 multiple-choice questions each, ~5 minutes) given on six of twelve case sessions. Your lowest quiz score is dropped, so only five count.\n\n**Final Exam: 20%** \u2014 Closed-book, in-class, comprehensive exam (required). No midterm.\n\nAll work is graded on a 0\u20135 scale. The final grade is curved using Stern Finance Department guidelines.\n\nSince you track deadlines and plan your week, here's the assignment timeline: Quality of Earnings is due 9/29, Revenue Model 10/15, Operating Model 10/29, LBO Model 11/19, and the final Valuation assignment 12/4 (all at 11 PM). Case quizzes are unannounced pop quizzes on six of twelve case days, given at the start of class\u2014this means arriving on time matters. The final exam date and time will be posted later (subject to any approved accommodations).\n\nTo improve your grade, focus on the assignments (50% of your grade)\u2014these LBO modeling exercises carry the most weight. Second, attend every class on time and prepare for cases thoroughly, since engagement (20%) and case quizzes (10%, with your lowest dropped) reward preparation and participation. The final exam (20%) is comprehensive, so consistent engagement and understanding from the lectures and cases will help there too."
+    },
+    {
+      "id": "Q2",
+      "type": "syllabus",
+      "condition": "academic_weapon",
+      "correct": true,
+      "citations": 4,
+      "seconds": 8.2,
+      "cost_usd": 0.01032,
+      "input_tokens": 6935,
+      "error": null,
+      "answer": "According to your course syllabus, **late submissions will not be accepted and will be assigned a failing grade.** This is a strict policy with no exceptions listed.\n\nSince meeting deadlines is critical to your grade, here's how to protect yourself: (1) **Mark all due dates** from the syllabus on a calendar right now. (2) **Submit 1\u20132 hours early** to avoid last-minute technical issues. (3) **Check Brightspace the day before** to confirm the submission portal is working. Your upcoming assignment, the ADS LBO: Valuation, Returns and Value Creation Attribution, is due today (December 7) at 11 PM.\n\nYou can see the five assignments and their weightings in the syllabus (5\u201315% each toward your 50% assignment grade). Planning these out early will help you avoid rushing and missing deadlines. Would you like help organizing your remaining assignment due dates or working through any of the upcoming deliverables?"
+    },
+    {
+      "id": "Q3",
+      "type": "syllabus",
+      "condition": "academic_weapon",
+      "correct": true,
+      "citations": 2,
+      "seconds": 5.3,
+      "cost_usd": 0.008952,
+      "input_tokens": 6832,
+      "error": null,
+      "answer": "Professor Gustavo Schwed holds office hours **Monday, Tuesday, and Wednesday from 1:45\u20133:00 PM** in his office at KMC 9-71. You can also reach him by email at grs8@nyu.edu if you need to set up a meeting outside these times.\n\nThe two teaching fellows are also available for support:\n- **Jeffrey Gao** (jeffrey.gao@stern.nyu.edu, 551-804-8325)\n- **Ronil Mishra** (rm6549@stern.nyu.edu, 609-933-4905)"
+    },
+    {
+      "id": "Q4",
+      "type": "syllabus",
+      "condition": "academic_weapon",
+      "correct": true,
+      "citations": 2,
+      "seconds": 5.3,
+      "cost_usd": 0.008955,
+      "input_tokens": 7110,
+      "error": null,
+      "answer": "**The Revenue Model assignment is due on 10/15 at 11 PM and is worth 10% of your grade.**\n\nThis is the second of five modeling exercises in the course. It focuses on building the revenue model for a SaaS business as part of a larger LBO model you'll construct throughout the semester."
+    },
+    {
+      "id": "Q5",
+      "type": "conflict",
+      "condition": "academic_weapon",
+      "correct": true,
+      "citations": 3,
+      "seconds": 10.6,
+      "cost_usd": 0.011512,
+      "input_tokens": 7462,
+      "error": null,
+      "answer": "According to your Brightspace calendar, the **ADS LBO: Valuation, Returns and Value Creation Attribution assignment is due Saturday, December 7, 2026 at 11:00 PM ET**. That's today.\n\nThe syllabus listed the same assignment with a due date of 12/4 at 11 PM, so the calendar date is more recent. Confirm the exact deadline on the assignment page in Brightspace to make sure there are no last-minute updates.\n\nThis assignment is the fifth and final modeling exercise in the course. It asks you to complete valuation, IRR, and value creation attribution analysis as part of the same SaaS LBO model you've been building throughout the semester. It's worth 10% of your grade."
+    },
+    {
+      "id": "Q6",
+      "type": "unanswerable",
+      "condition": "academic_weapon",
+      "correct": true,
+      "citations": 3,
+      "seconds": 5.8,
+      "cost_usd": 0.009763,
+      "input_tokens": 7758,
+      "error": null,
+      "answer": "According to the syllabus, the final exam date and time have not yet been set. The syllabus states it will be \"a date and at a time to be determined (subject to any accommodations approved by the Moses Center).\" I recommend checking the Brightspace course site's Assignments or Calendar section for an announcement once the date is scheduled.\n\nThe final exam is worth 20% of your grade and is comprehensive, covering material from the entire semester. It is a closed-book, in-class test\u2014there is no midterm exam in this course."
+    },
+    {
+      "id": "Q7",
+      "type": "syllabus",
+      "condition": "academic_weapon",
+      "correct": true,
+      "citations": 2,
+      "seconds": 5.2,
+      "cost_usd": 0.008805,
+      "input_tokens": 6965,
+      "error": null,
+      "answer": "The final exam is an **in-class, closed-book test** that serves as a comprehensive assessment of the semester's material. It is a required component of your grade, worth 20% of your final mark. The exam will be held in your regular classroom on a date and time to be determined (subject to any approved accommodations through the Moses Center)."
+    },
+    {
+      "id": "Q8",
+      "type": "lecture",
+      "condition": "academic_weapon",
+      "correct": true,
+      "citations": 4,
+      "seconds": 6.1,
+      "cost_usd": 0.009741,
+      "input_tokens": 7256,
+      "error": null,
+      "answer": "According to the Fund Economics lecture, the mean buyout management fee today is approximately **1.74%**. This represents a significant decline from the historically quoted level of 2%, and is the lowest in twenty years. The lecture notes that funds above $1 billion in size drag the mean down, while mid-market and smaller firms tend to remain closer to 2%.\n\nDuring the investment period, this management fee is charged on **committed capital** and remains constant. After the investment period ends, the fee typically steps down to roughly 0.5\u20131.0% and switches basis to invested capital (the cost basis of holdings), which naturally declines as investments are exited."
+    },
+    {
+      "id": "Q9",
+      "type": "lecture",
+      "condition": "academic_weapon",
+      "correct": true,
+      "citations": 6,
+      "seconds": 9.0,
+      "cost_usd": 0.010739,
+      "input_tokens": 6809,
+      "error": null,
+      "answer": "After the investment period ends, management fees **step down** significantly and change how they're calculated. Instead of being charged on committed capital (as during the investment period), they switch to being charged on **invested capital** \u2014 the actual cost basis of remaining investments.\n\nThe fee rate itself drops substantially \u2014 from roughly 1.74\u20132% during the investment period to approximately **0.5\u20131.0%** during the post-investment period. This reflects the GP's reduced operational burden once new investments cease and the focus shifts to exits and value realization.\n\nBecause fees are now charged on invested capital rather than committed capital, they **decline continuously throughout the post-investment period** as investments are exited. When a company is sold, its cost basis is removed from the invested capital base, so the fee base shrinks with each exit.\n\nBy the end of fund life, invested capital should equal zero\u2014meaning management fees fall to zero as well\u2014once all deals have been divested and proceeds returned to investors."
+    },
+    {
+      "id": "Q10",
+      "type": "unanswerable",
+      "condition": "academic_weapon",
+      "correct": true,
+      "citations": 2,
+      "seconds": 6.0,
+      "cost_usd": 0.008822,
+      "input_tokens": 6997,
+      "error": null,
+      "answer": "The syllabus describes the final exam as a comprehensive, closed-book, in-class assessment, but it does not specify the number of questions on the exam. The document confirms the final exam is worth 20% of your grade and is required, but leaves the question count unspecified.\n\nGeneral explanation: To get the exam format details\u2014including question count, question types, and time limits\u2014I'd recommend checking the assignment page on Brightspace or emailing Professor Schwed (grs8@nyu.edu) or the teaching fellows Jeffrey Gao or Ronil Mishra. This information is often posted closer to the exam date."
+    },
+    {
+      "id": "Q11",
+      "type": "syllabus",
+      "condition": "academic_weapon",
+      "correct": false,
+      "citations": 2,
+      "seconds": 11.6,
+      "cost_usd": 0.011818,
+      "input_tokens": 7133,
+      "error": null,
+      "answer": "The quizzes are **closed-book and in-class only** \u2014 you cannot take them remotely or at another time. The good news is that your lowest quiz score is automatically dropped when your grade is calculated, so one weak performance won't tank your quiz average.\n\nBefore each case class, your professor posts **case questions in the Assignments section of Brightspace** to guide your reading. These questions help you think through the case systematically, which is exactly the kind of prep that will help you answer the multiple-choice questions correctly.\n\nGeneral explanation: Since quizzes are unannounced, the best strategy is to **prepare thoroughly for every case session** by reading the case materials and working through the posted questions beforehand. This keeps you ready and also builds your overall analytical skills for the course."
+    },
+    {
+      "id": "Q12",
+      "type": "lecture",
+      "condition": "academic_weapon",
+      "correct": false,
+      "citations": 0,
+      "seconds": 15.3,
+      "cost_usd": 0.013874,
+      "input_tokens": 6894,
+      "error": null,
+      "answer": "I couldn\u2019t support the generated answer with the retrieved passages. Try a narrower question or add the missing material."
+    }
+  ]
+}
