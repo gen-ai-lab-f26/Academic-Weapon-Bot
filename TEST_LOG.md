@@ -318,3 +318,8 @@ Rewrote INTENT.md for the actual local dashboard/class tutor/source/calendar wor
 **Cost:** token usage now logged locally per call (no content); `/api/usage` reports calls, tokens, dollars and active days. Today's total including all benchmark runs: 125 calls, $2.91 (most of it the paste-everything baseline).
 
 **Remaining limits:** the final run called Dec 7 a "Saturday" (fixed: calendar text now states the weekday); per-conversation consent friction; a fresh question set is needed to show the fixes generalize. 196 automated tests pass.
+
+
+## December 7 — review of Daniel’s chatbot-quality update
+
+Reviewed PR #13 with the current first-use UI. Development checks found no Python regressions in the initial 200-test combination. Before merge, corrected two boundaries: saved calendar origin does not prove a live/newer Brightspace source, and future benchmark answers must be written with private permissions outside the checkout. Tutor receives an explicit New York current date for relative-date wording. Historical benchmark files and reported results remain Daniel’s evidence; this review did not rerun paid models or independently validate the source answers. Added a fictional test that runs the benchmark twice and checks private output placement, permissions and non-overwrite behavior.

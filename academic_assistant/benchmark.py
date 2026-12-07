@@ -10,7 +10,7 @@ Conditions (same model, same questions):
   academic_weapon  - this app: retrieval + quote-checked citations
 Scoring is keyword-based against an answer key written from the syllabus,
 lecture decks and Brightspace calendar; review the saved answers by hand too.
-Writes benchmarks/results-<date>.json and prints a markdown table.
+Writes answers privately under the app data directory and prints a markdown table.
 """
 import json
 import re
@@ -20,7 +20,7 @@ from datetime import date
 from pathlib import Path
 
 from . import materials, providers, tutor
-from .profile import load_secrets
+from .profile import load_secrets, data_directory
 
 PLAIN_SYSTEM = 'You are a helpful assistant for a university student. Answer the question directly and concisely.'
 
@@ -88,8 +88,12 @@ def run(spec_path, conditions=('plain_no_files', 'plain_all_files', 'academic_we
                          'cost_usd': (usage or {}).get('cost_usd'), 'input_tokens': (usage or {}).get('input_tokens'),
                          'error': error, 'answer': text})
             print(item['id'], cond, 'OK' if rows[-1]['correct'] else 'miss', flush=True)
-    out = Path(spec_path).parent / ('results-' + date.today().isoformat() + '.json')
-    out.write_text(json.dumps({'spec': spec_path, 'context_chars': len(context), 'rows': rows}, indent=2))
+    folder = data_directory() / 'benchmarks'
+    folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+    out = folder / ('results-' + date.today().isoformat() + '-' + __import__('uuid').uuid4().hex[:8] + '.json')
+    fd = __import__('os').open(out, __import__('os').O_WRONLY | __import__('os').O_CREAT | __import__('os').O_EXCL, 0o600)
+    with __import__('os').fdopen(fd, 'w') as saved:
+        saved.write(json.dumps({'spec': Path(spec_path).name, 'context_chars': len(context), 'rows': rows}, indent=2))
     print('\n' + summary(rows))
     print('\nSaved', out)
     return rows
