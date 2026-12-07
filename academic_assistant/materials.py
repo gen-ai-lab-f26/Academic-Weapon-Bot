@@ -132,7 +132,7 @@ def reconcile_drive(active_ids):
 
 def retrieve(course, question, limit=6, fallback=False):
     """Lexical retrieval over numbered text passages; no cross-class fallback."""
-    terms = {w.rstrip('s') for w in re.findall(r'[\w-]{3,}', question.lower())} - {'the','and','what','with','this','that','from','have','help','please'}
+    terms = {w.rstrip('s') for w in re.findall(r'[\w-]{3,}', question.lower())} - {'the','and','what','with','this','that','from','have','help','please','according','lecture','class','course','main','about','does','how','why','when','which','explain','tell','are','for','you','can','should','would','could'}
     with _LOCK:
         db = _load()
     if course not in db['courses'] or not db['courses'][course].get('active',True):
@@ -155,10 +155,17 @@ def retrieve(course, question, limit=6, fallback=False):
         if buf: chunks.append((start,len(lines),'\n'.join(buf)))
         for a,b,text in chunks:
             words={w.rstrip('s') for w in re.findall(r'[\w-]{3,}', (m['title']+' '+text).lower())}
-            score=len(terms & words)
             passages.append(dict(id=m['id']+':'+str(a)+':'+str(len(passages)), material_id=m['id'],
                 title=m['title'], locator='Lines %s–%s'%(a,b), text=text, source_url=m.get('source_url'),
-                version=m['version'],saved_at=m['saved_at'],extraction_coverage=m.get('coverage'),score=score))
+                version=m['version'],saved_at=m['saved_at'],extraction_coverage=m.get('coverage'),_words=words))
+    # Weight each matched term by how rare it is across this class's passages (IDF),
+    # so specific words ("diligence") outrank words found everywhere ("lecture").
+    import math
+    total=len(passages) or 1
+    df={t:sum(1 for p in passages if t in p['_words']) for t in terms}
+    for p in passages:
+        matched=terms & p.pop('_words')
+        p['score']=round(sum(math.log(1+total/df[t]) for t in matched),4) if matched else 0
     passages.sort(key=lambda x:x['score'],reverse=True)
     # If no lexical match, surface this limitation instead of unrelated sources.
     found=[p for p in passages if p['score']>0]

@@ -223,6 +223,15 @@ class EndpointTests(unittest.TestCase):
         raw = resp.read().decode()
         return resp.status, json.loads(raw), raw
 
+    def test_library_recovers_classes_from_older_saved_calendar(self):
+        # A calendar cache written before class tracking existed must still list classes.
+        real = cf.events_to_assignments
+        with patch.object(cf, "events_to_assignments", side_effect=lambda ev, now=None: real(ev, now=NOW)):
+            cf.import_calendar(SAMPLE_ICS, "file")
+        self.assertTrue(cf.load_cache().get("items"))
+        courses = self.call("/api/library")[1]["all_courses"]
+        self.assertTrue(courses)
+
     def test_calendar_requires_token(self):
         status, _, _ = self.call("/api/calendar", token=False)
         self.assertEqual(status, 403)

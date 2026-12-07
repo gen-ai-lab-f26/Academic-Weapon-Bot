@@ -36,6 +36,47 @@ def plain(value):
     if isinstance(value,dict):value=value.get('Text') or value.get('Html') or ''
     parser=TextHTML();parser.feed(str(value or ''));return ''.join(parser.parts).strip()
 
+def _xml_paragraphs(xml,prefix):
+    """Text of each paragraph in Office XML (w: for Word, a: for PowerPoint)."""
+    from html import unescape
+    out=[]
+    for para in re.split(r'</%s:p>'%prefix,xml):
+        runs=re.findall(r'<%s:t(?:\s[^>]*)?>([^<]*)</%s:t>'%(prefix,prefix),para)
+        line=unescape(''.join(runs))
+        if line.strip():out.append(line)
+    return out
+
+def _office_text_stdlib(data,suffix):
+    """Plain-text extraction for .docx/.pptx/.xlsx using only zipfile + regex."""
+    from html import unescape
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        names=set(z.namelist())
+        read=lambda n:z.read(n).decode('utf-8',errors='replace')
+        if suffix=='.docx':
+            if 'word/document.xml' not in names:raise ImportError('This Word file has no document body.')
+            return '\n'.join(_xml_paragraphs(read('word/document.xml'),'w'))
+        if suffix=='.pptx':
+            slides=sorted((n for n in names if re.fullmatch(r'ppt/slides/slide\d+\.xml',n)),key=lambda n:int(re.search(r'\d+',n).group()))
+            parts=['Slide %s\n%s'%(i+1,'\n'.join(_xml_paragraphs(read(n),'a'))) for i,n in enumerate(slides[:200])]
+            return '\n'.join(parts)
+        shared=[]
+        if 'xl/sharedStrings.xml' in names:
+            for si in re.findall(r'<si>(.*?)</si>',read('xl/sharedStrings.xml'),re.S):
+                shared.append(unescape(''.join(re.findall(r'<t(?:\s[^>]*)?>([^<]*)</t>',si))))
+        parts=[]
+        sheets=sorted((n for n in names if re.fullmatch(r'xl/worksheets/sheet\d+\.xml',n)),key=lambda n:int(re.search(r'\d+',n).group()))
+        for n in sheets[:20]:
+            parts.append('Sheet: '+n.rsplit('/',1)[-1][:-4])
+            for row in re.findall(r'<row[^>]*>(.*?)</row>',read(n),re.S)[:300]:
+                cells=[]
+                for attrs,body in re.findall(r'<c([^>]*)>(.*?)</c>',row,re.S)[:30]:
+                    v=re.search(r'<v>([^<]*)</v>',body);inline=re.search(r'<t[^>]*>([^<]*)</t>',body)
+                    if 't="s"' in attrs and v and v.group(1).isdigit() and int(v.group(1))<len(shared):cells.append(shared[int(v.group(1))])
+                    elif inline:cells.append(unescape(inline.group(1)))
+                    elif v:cells.append(v.group(1))
+                if cells:parts.append(' | '.join(cells))
+        return '\n'.join(parts)
+
 def extract(data,suffix):
     """Return extracted text plus explicit coverage; never execute document code."""
     if len(data)>MAX_FILE:raise ImportError('File exceeds the 20 MB prototype limit.')
@@ -67,7 +108,10 @@ def extract(data,suffix):
                     parts.append('Sheet: '+sheet.title)
                     for row in sheet.iter_rows(max_row=300,max_col=30,values_only=True):parts.append(' | '.join(str(v) for v in row if v is not None))
                 book.close();return '\n'.join(parts)[:200000],'partial_cached_spreadsheet_values_no_formula_execution'
-        except ModuleNotFoundError:raise ImportError('A document reader is missing; add the optional import dependencies.') from None
+        except ModuleNotFoundError:
+            # No optional reader installed: read the Office XML with the standard library.
+            text=_office_text_stdlib(data,suffix)
+            if suffix=='.xlsx':return text[:200000],'partial_cached_spreadsheet_values_no_formula_execution'
     else:raise ImportError('Unsupported file type. Audio, video and legacy Office files are not imported.')
     if not text.strip():raise ImportError('This file has no extractable text.')
     return text[:200000], 'partial_text_limit' if len(text)>200000 else 'extracted_text'

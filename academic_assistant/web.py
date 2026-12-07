@@ -123,7 +123,13 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_data(200, {"profile": load_profile(), "uses": USES, "goals": GOALS, "styles": STYLES,
                                      "tools": TOOLS, "courses": saved_courses(), "onboarding": onboarding.status(), "providers":providers.available(),"provider_connections":providers.connection_status(),"ai_preferences":providers.ai_preferences()})
             elif path == "/api/library":
-                self.send_data(200, {**materials.library(), "drive": onboarding.drive_setup_status()})
+                lib=materials.library()
+                if not lib['all_courses']:
+                    # A calendar saved before classes were tracked still lists the student's classes.
+                    items=calendar_feed.load_cache().get('items',[])
+                    if items:
+                        materials.calendar_courses(items);lib=materials.library()
+                self.send_data(200, {**lib, "drive": onboarding.drive_setup_status()})
             elif path == "/api/import/status":
                 self.send_data(200,{**course_import.status(),'saved_reports':course_import.saved_reports()})
             elif path == "/api/google/status":

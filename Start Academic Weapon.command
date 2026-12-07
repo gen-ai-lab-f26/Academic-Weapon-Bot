@@ -14,8 +14,17 @@ if [ -n "$old" ]; then
     PORT=8766
   fi
 fi
+PY=python3
+PIP_USER="--user"
 if [ -x ".venv/bin/python" ]; then
-  exec .venv/bin/python -m academic_assistant.web --port "$PORT"
+  PY=.venv/bin/python
+  PIP_USER=""
 fi
-exec python3 -m academic_assistant.web --port "$PORT"
+# One-time: the PDF reader. Word, PowerPoint and Excel files need no install.
+if ! "$PY" -c "import pypdf" 2>/dev/null; then
+  echo "Installing the PDF reader (one time only)..."
+  "$PY" -m pip install $PIP_USER --quiet pypdf 2>/dev/null \
+    || echo "Could not install the PDF reader. PDFs will not import; Word, PowerPoint and Excel still work."
+fi
+exec "$PY" -m academic_assistant.web --port "$PORT"
 

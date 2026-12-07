@@ -208,3 +208,13 @@ Fixes (tutor.py, providers.py, tests/test_tutor_parsing.py):
 171 tests pass.
 
 Still open: class list empty in setup step 5 until a re-sync + reload; LBO effort reason shown twice; empty-calendar message text present alongside items; Word/PowerPoint readers not installed by default; "0 Brightspace sources" label ignores manually added files; duplicate citations; no link from a citation back to the Brightspace original.
+
+## 2026-12-06 (night) — Fixes for outside-test readiness (Daniel + Claude)
+
+- **Office files without installs:** .docx/.pptx/.xlsx now fall back to a standard-library reader when python-docx/python-pptx/openpyxl are missing. Verified on Daniel's Mac (no readers installed): the original "Private Equity Due Diligence" .pptx from Brightspace imported and was labeled *slides*.
+- **PDFs:** the launcher installs `pypdf` on first run. Verified: Kaplan DCF Note PDF imported.
+- **Multi-file upload** in Class information.
+- **Retrieval:** matched terms are weighted by rarity (IDF) instead of raw overlap. Before: "main areas of due diligence … according to the lecture" returned "passages don't contain" even with the deck saved. After: answer cites the Due Diligence deck (commercial / financial / legal …). Grading question re-checked, still correct.
+- **Setup step 5:** classes are rebuilt from a saved calendar when none exist, and the chooser refreshes before opening (fixes the empty list).
+- **Display:** effort reason no longer repeated; duplicate citations merged; citations link to the Brightspace original when one exists; class card counts all saved course files.
+- Added `docs/TESTING.md` (15-minute outside tester script). 177 tests pass.

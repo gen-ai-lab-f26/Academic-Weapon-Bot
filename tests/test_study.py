@@ -32,6 +32,13 @@ class StudyTests(unittest.TestCase):
         self.assertFalse(materials.retrieve(self.course,'supernovae'))
         self.assertTrue(materials.retrieve(self.other,'supernovae'))
         self.assertTrue(all(x['material_id']==self.doc['id'] for x in materials.retrieve(self.course,'LBO')))
+
+    def test_rare_terms_outrank_common_words(self):
+        for i in range(4):
+            materials.add_material(self.course,'Lecture %d'%i,'In this lecture the main firm topics are covered before class.')
+        dd=materials.add_material(self.course,'Due Diligence deck','Commercial diligence, financial diligence and legal diligence.')
+        top=materials.retrieve(self.course,'What are the main areas of due diligence a firm covers before an acquisition, according to the lecture?')[0]
+        self.assertEqual(top['material_id'],dd['id'])
     def test_empty_coverage_does_not_call_model(self):
         client=self.client();result=tutor.chat(self.course,'When is my assignment due?',client=client)
         self.assertEqual(result['network_calls'],0);client.messages.create.assert_not_called()
