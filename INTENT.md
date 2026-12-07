@@ -30,9 +30,10 @@ Same model, same 12 PE Finance questions, answer key from the syllabus, decks an
 |---|---|---|---|
 | Regular chat, no files | 2/12 | 0/12 | $0.0008 |
 | Regular chat, every file pasted | 11/12 | 0/12 | $0.065 |
-| Academic Weapon (run 1) | 9/12 | 11/12 | $0.009 |
+| Academic Weapon, first run | 9/12 | 11/12 | $0.009 |
+| **Academic Weapon, after 3 fix rounds** | **12/12** | **12/12** | **$0.011** |
 
-Against a cold chatbot the improvement is large (2 → 9 of 12). Against a student who pastes every file, accuracy is similar or slightly lower, so our measured advantage is **citations a student can check, correct handling of the extended deadline (plain chat gave the stale syllabus date), and 7× lower cost**, plus no re-pasting. Run 1 misses led to search fixes; run 2 is recorded in BENCHMARK.md. One class and one student's files: not yet a general claim.
+Against a cold chatbot the improvement is large (2 → 12 of 12). Against a student who pastes every file, recall is similar (11 vs 12), so the measured advantage is **a checkable citation on every answer, the correct extended deadline (pasted-files chat gave the stale syllabus date), about 6× lower cost per question**, and no re-pasting. Caveat: fixes were tuned on these same 12 questions, and this is one class and one student's files; a fresh question set is the next check.
 
 ## Whether students keep using it after setup
 **Not yet measured; no retention claim.** Setup was completed by Daniel and outside testers in supervised sessions only. Plan: (1) the local usage log timestamps every AI call without content, and `/api/usage` reports distinct active days since first use; (2) ask each outside tester and Daniel to keep the app through finals; (3) check on Dec 15 and Dec 22. Success = at least half of setup completers use it on 3+ separate days in the two weeks after setup. The main risks to retention are the API key/payment step and adding files by hand.
@@ -41,9 +42,9 @@ Against a cold chatbot the improvement is large (2 → 9 of 12). Against a stude
 AI uses the configured provider’s API account, separately from consumer subscriptions.
 
 **Measured API cost (Dec 7, Claude Haiku 4.5 at $1/$5 per million input/output tokens; token counts logged locally per call, no content):**
-- One study-partner question: **~$0.009** (≈5,500 input tokens of retrieved excerpts + answer). Run 1 benchmark, 12 questions.
-- One study session (≈10 questions): **~$0.09**. A heavy finals week (≈100 questions): **~$0.90**.
-- The same model with every class file pasted into each question costs **~$0.065 per question (7× more)**, because it resends ~64k tokens each time.
+- One study-partner question: **~$0.01** (≈5,500–6,500 input tokens of retrieved excerpts + answer; $0.009–$0.011 across four benchmark runs of 12 questions).
+- One study session (≈10 questions): **~$0.10**. A heavy finals week (≈100 questions): **~$1**.
+- The same model with every class file pasted into each question costs **~$0.065 per question (about 6× more)**, because it resends ~64k tokens each time.
 - Syncing Brightspace and importing files make no AI calls. Effort estimates are a separate, optional call.
 The app keeps a running total at `/api/usage` (calls, tokens, dollars) so these figures can be rechecked.
 

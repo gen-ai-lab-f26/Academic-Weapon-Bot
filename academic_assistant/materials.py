@@ -62,6 +62,10 @@ def calendar_courses(items):
         if name=='Course not named':name='Unassigned calendar items'
         course=add_course(name,discovered=True)
         due=item['due_at'][:10]+' (time not provided)' if item.get('all_day') else item['due_at']
+        try:
+            # Give the weekday explicitly so answers never guess it.
+            due=datetime.fromisoformat(item['due_at'][:10]).strftime('%A')+' '+due
+        except ValueError:pass
         text='Calendar entry: '+item['title']+'\nCourse: '+name+'\nDue as imported: '+due+'\n\n'+item.get('description','')
         doc=add_material(course['id'],item['title'],text,'assignment','calendar','calendar-'+item['id'])
         active.append(doc['id'])
