@@ -10,23 +10,23 @@ button,.upload-button{min-height:44px}input,select,textarea{padding:13px 16px}
 .course-card-body .health-pill{font-size:14px}.document-row button,.document-row select{font-size:16px}
 .section-title h2{font-size:32px}.intro{font-size:19px;line-height:1.65}
 /* All setup steps share the same blue material; the orb canvas is transparent. */
-body.setup-active{background:#102b47}
-body.setup-active .ambient-scene{background:radial-gradient(ellipse at 20% 12%,#244e71 0,transparent 58%),#102b47}
-body.setup-active .halftone-cloudscape{opacity:.025}
-body.setup-active main{max-width:1220px}
-body.setup-active .setup-progress ol{background:#143552;border:1px solid #365775;box-shadow:inset 4px 4px 10px #091d32,inset -3px -3px 9px #35587855;padding:7px}
-body.setup-active .setup-progress li{font-size:15px;padding:12px 8px}
-body.setup-active .setup-progress .current{background:#2a587d;box-shadow:3px 3px 8px #081c32,-2px -2px 8px #48799b44;color:#fff}
-body.setup-active .setup-progress .done{background:#1a405e;color:#c4e3f6}
-body.setup-active .view>h1{font-size:clamp(36px,4.5vw,58px);letter-spacing:-1.8px;line-height:1.12}
-body.setup-active .setup-instructions,body.setup-active .setup-help,body.setup-active .connection-card,body.setup-active .google-account-card,body.setup-active .ai-choice-grid>div{background:#153652;border:1px solid #345570;border-radius:26px;box-shadow:9px 9px 25px #081c3155,-5px -5px 20px #365d7c33;backdrop-filter:none;padding:26px;margin:24px 0}
-body.setup-active .setup-instructions h2,.google-account-card h2{font-size:27px;margin:0 0 12px}
-body.setup-active button,body.setup-active .upload-button{background:#1b405e;border:1px solid #3c627e;box-shadow:4px 4px 10px #081d3266,-3px -3px 8px #3b64843d;border-radius:24px;font-size:16px;padding:13px 21px}
-body.setup-active button:hover{background:#254e70;transform:none}
-body.setup-active button:active{box-shadow:inset 3px 3px 8px #071a2f,inset -2px -2px 6px #365e7e}
-body.setup-active button.dark{background:#32658e;border-color:#6590ad}
-body.setup-active input:not([type=checkbox]):not([type=radio]),body.setup-active select,body.setup-active textarea{background:#12304c;border:1px solid #3e607c;border-radius:18px;box-shadow:inset 4px 4px 9px #071b30aa,inset -3px -3px 7px #37618044;font-size:17px}
-body.setup-active .text-button{box-shadow:none;background:transparent;border-color:transparent}
+body{background:#102b47}
+body .ambient-scene{background:radial-gradient(ellipse at 20% 12%,#244e71 0,transparent 58%),#102b47}
+body .halftone-cloudscape{opacity:.025}
+body main{max-width:1220px}
+body .setup-progress ol{background:#143552;border:1px solid #365775;box-shadow:inset 4px 4px 10px #091d32,inset -3px -3px 9px #35587855;padding:7px}
+body .setup-progress li{font-size:15px;padding:12px 8px}
+body .setup-progress .current{background:#2a587d;box-shadow:3px 3px 8px #081c32,-2px -2px 8px #48799b44;color:#fff}
+body .setup-progress .done{background:#1a405e;color:#c4e3f6}
+body .view>h1{font-size:clamp(36px,4.5vw,58px);letter-spacing:-1.8px;line-height:1.12}
+body .setup-instructions,body .setup-help,body .connection-card,body .google-account-card,body .ai-choice-grid>div{background:#153652;border:1px solid #345570;border-radius:26px;box-shadow:9px 9px 25px #081c3155,-5px -5px 20px #365d7c33;backdrop-filter:none;padding:26px;margin:24px 0}
+body .setup-instructions h2,.google-account-card h2{font-size:27px;margin:0 0 12px}
+body button,body .upload-button{background:#1b405e;border:1px solid #3c627e;box-shadow:4px 4px 10px #081d3266,-3px -3px 8px #3b64843d;border-radius:24px;font-size:16px;padding:13px 21px}
+body button:hover{background:#254e70;transform:none}
+body button:active{box-shadow:inset 3px 3px 8px #071a2f,inset -2px -2px 6px #365e7e}
+body button.dark{background:#32658e;border-color:#6590ad}
+body input:not([type=checkbox]):not([type=radio]),body select,body textarea{background:#12304c;border:1px solid #3e607c;border-radius:18px;box-shadow:inset 4px 4px 9px #071b30aa,inset -3px -3px 7px #37618044;font-size:17px}
+body .text-button{box-shadow:none;background:transparent;border-color:transparent}
 #priorities .survey-art{background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible}
 #priorities #profile-form{background:#153652;border:1px solid #345570;box-shadow:10px 10px 30px #071a2c77,-6px -6px 22px #3b648333;backdrop-filter:none;padding:32px}
 #profile-form h2{font-size:clamp(35px,3.5vw,47px)}
@@ -83,5 +83,57 @@ body.setup-active .text-button{box-shadow:none;background:transparent;border-col
 /* Explicit hidden rules prevent decorative display declarations revealing other steps. */
 .view[hidden],#drive-app-ready[hidden],#drive-app-pending[hidden],#survey-liquid[hidden]{display:none!important}
 @media(max-width:1000px){#study .study-layout{grid-template-columns:180px minmax(0,1fr)}#study .chat-space{padding:22px}#study .chat-controls{gap:8px}}
-@media(max-width:760px){body.setup-active main{padding:0 20px}body.setup-active .setup-progress ol{overflow-x:auto;justify-content:flex-start;display:flex}body.setup-active .setup-progress li{min-width:125px;flex:0 0 auto;font-size:14px}#priorities #profile-form{padding:28px 24px}#profile-form .choice label,#profile-form .choice:nth-child(2) label,#profile-form .choice:nth-child(3) label{font-size:18px;min-height:128px}#study .study-layout{grid-template-columns:1fr}#study .class-projects{border-right:0;border-bottom:1px solid #2d455e;padding:16px}#study #study-classes{display:flex;gap:8px;overflow-x:auto}#study #study-classes button{flex:0 0 175px;margin:0}#study .chat-space{padding:20px}#study .chat-consent{flex-wrap:wrap}#study #chat-send{width:auto;margin-left:auto}#study .chat-ambient-orb{top:255px}#study .study-help-link{text-align:left}.section-title h2{font-size:28px}}
-@media(prefers-contrast:more){#profile-form .choice label,#study .chat-message.user,#study #chat-question{border-color:#badcff}body.setup-active .setup-instructions,body.setup-active #profile-form{border-color:#a5cbe8}}
+@media(max-width:760px){body main{padding:0 20px}body .setup-progress ol{overflow-x:auto;justify-content:flex-start;display:flex}body .setup-progress li{min-width:125px;flex:0 0 auto;font-size:14px}#priorities #profile-form{padding:28px 24px}#profile-form .choice label,#profile-form .choice:nth-child(2) label,#profile-form .choice:nth-child(3) label{font-size:18px;min-height:128px}#study .study-layout{grid-template-columns:1fr}#study .class-projects{border-right:0;border-bottom:1px solid #2d455e;padding:16px}#study #study-classes{display:flex;gap:8px;overflow-x:auto}#study #study-classes button{flex:0 0 175px;margin:0}#study .chat-space{padding:20px}#study .chat-consent{flex-wrap:wrap}#study #chat-send{width:auto;margin-left:auto}#study .chat-ambient-orb{top:255px}#study .study-help-link{text-align:left}.section-title h2{font-size:28px}}
+@media(prefers-contrast:more){#profile-form .choice label,#study .chat-message.user,#study #chat-question{border-color:#badcff}body .setup-instructions,body #profile-form{border-color:#a5cbe8}}
+
+/* The approved survey material is the shared workspace surface. */
+body .ambient-scene{background:radial-gradient(ellipse at 20% 12%,#244e71 0,transparent 58%),#102b47}
+body .halftone-cloudscape{opacity:.025;filter:grayscale(1);mix-blend-mode:screen}
+.shell>aside{background:#153652e8;border-right:1px solid #345570;box-shadow:6px 0 25px #081c3122;backdrop-filter:blur(16px)}
+.shell>aside nav button{background:#1a3e5d;border:1px solid #3d607b;box-shadow:4px 4px 10px #081e3355,-3px -3px 9px #3c658033;border-radius:25px;font-size:16px;min-height:60px}
+.shell>aside nav button.selected{background:#204969;border-color:#81badc;box-shadow:inset 4px 4px 10px #0b233b,inset -3px -3px 9px #44739355;color:#fff}
+.shell>aside nav button.selected .nav-icon{background:transparent;box-shadow:none;animation:none}
+.shell>aside nav .nav-icon{background:#1a3e5d;color:#c6e6fa}.local-note,.local-note p,.side-label{color:#afc9de}
+.home-class-card,.illustrated-class,.course-card,.connection-card,.card,.green,.result-card,.source,.setup-instructions,.setup-help,.add-material,.ai-command-bar,.key-guide,.semester-choice,.notice,.empty,.health-stat,.import-issue,.web-source,.upcoming-glass,.calendar-grid,.calendar-list{background:#153652;border-color:#345570;border-radius:26px;box-shadow:8px 8px 24px #081c3144,-4px -4px 16px #365d7c2b;color:#edf4ff}
+.course-card-body{background:#153652}.human-hero{border-color:#476782;box-shadow:9px 9px 28px #081c3144,-5px -5px 20px #365d7c22}
+.upcoming-glass{background:linear-gradient(135deg,#204969,#153652 70%);border-color:#4c718e}
+.upcoming-list article,.calendar-list article,.calendar-day{border-color:#375a76}.calendar-day{background:#173a57}.calendar-day.other-month{background:#12314d}
+.calendar-event{background:#234c6c;color:#edf5ff;border-color:#4f7592}.calendar-head button,.calendar-toolbar button,.calendar-toolbar select{font-size:16px}
+body .home-quick-actions button,body .class-actions button,body .google-account-card{background:#1a3e5d;border-color:#3d607b;box-shadow:5px 5px 12px #081e3355,-3px -3px 10px #3c658033}
+body .class-actions .dark,body .home-quick-actions .dark{background:#32658e;border-color:#6590ad}
+input:not([type=checkbox]):not([type=radio]),select,textarea{background:#12304c;border:1px solid #3e607c;border-radius:18px;box-shadow:inset 4px 4px 9px #071b3077,inset -3px -3px 7px #37618033;color:#edf4ff}
+dialog{background:#153652;color:#edf4ff;border:1px solid #52728c;border-radius:26px;box-shadow:10px 10px 40px #06152899}
+#source-text,.document-row,.source-section-status{background:transparent;border-color:#3d607b;color:#e1edf9}
+footer{color:#a9c5da;border-color:#345570}summary{font-size:16px}.class-coverage,.class-actions,.course-source-details summary{font-size:16px}
+/* A simple study canvas, using the exact same liquid renderer as the survey. */
+#study .study-layout{background:#153652;border:1px solid #345570;border-radius:28px;box-shadow:10px 10px 28px #081c3155,-5px -5px 20px #365d7c33;min-height:650px}
+#study .class-projects{background:#14334e;border-color:#345570;border-radius:28px 0 0 28px}
+#study .class-projects button{background:transparent;border:1px solid transparent;box-shadow:none;border-radius:18px;font-size:16px}
+#study .class-projects button.selected{background:#204969;border-color:#719ab7;box-shadow:inset 3px 3px 8px #0b233b,inset -2px -2px 7px #44739344}
+#study .chat-space{background:transparent;padding:24px 30px}
+#study .chat-topline{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+#study #chat-class-title{font-size:18px;font-weight:500}
+#study #new-chat{font-size:15px;padding:10px 17px;border-radius:22px;box-shadow:3px 3px 9px #081d3244,-2px -2px 7px #3b648433;background:#1b405e;border-color:#3c627e}
+#study .chat-options{border:0;border-radius:0;padding:0;margin:0 0 12px;background:transparent;box-shadow:none;color:#b5cee2}
+#study .chat-options summary{font-size:15px;cursor:pointer;display:list-item}
+#study .chat-options[open]{padding-bottom:16px;border-bottom:1px solid #345570}
+#study .chat-controls{padding-top:15px;border:0;margin:0;gap:12px}
+#study .chat-controls select,#study #chat-thread{background:#12304c;border-color:#3e607c;box-shadow:inset 3px 3px 7px #071b3077,inset -2px -2px 6px #37618033;border-radius:16px;font-size:16px}
+#study .chat-coverage{font-size:14px;line-height:1.55;padding:0;color:#aac6dc;max-width:700px}
+#study #chat-messages{min-height:340px;max-height:600px;padding:0 0 24px}
+#study .chat-welcome{display:flex;flex-direction:column;align-items:center;padding:12px 0 10px;text-align:center}
+#study .study-liquid-art{position:relative;width:230px;height:230px;display:grid;place-items:center;margin:0 auto -5px;pointer-events:none}
+#study .study-liquid-art canvas{position:relative;display:block;width:100%;height:100%;opacity:1;filter:none;transform:none;inset:auto}
+.liquid-art[data-fallback="true"] .survey-fallback{display:block;position:absolute}.liquid-art canvas[hidden]{display:none!important}
+#study .chat-welcome h2{font-size:clamp(26px,2.7vw,34px);font-weight:500;letter-spacing:-.8px;margin:0 0 10px;color:#edf5ff}
+#study .chat-welcome p{font-size:17px;max-width:480px;line-height:1.55;margin:0;color:#b4cee2}
+#study #chat-question{background:#12304c;border:1px solid #456e8c;border-radius:23px;box-shadow:inset 5px 5px 12px #071b3088,inset -3px -3px 8px #37618044;font-size:18px;padding:20px 22px;min-height:105px}
+#study #chat-send{background:#387298;border:1px solid #6e9cba;color:#fff;box-shadow:4px 4px 11px #091d3277,-3px -3px 9px #4d7b9844;border-radius:26px;font-size:17px}
+#study .chat-message.user{background:#204969;border-color:#476e8c;box-shadow:inset 2px 2px 7px #0b233b55}
+#study .chat-message blockquote{background:#12304c;border-color:#78a9c9}
+#study .chat-consent label,#study .chat-space>p.small{font-size:14px;color:#b1cadd}
+#study #chat-form>.text-button{font-weight:400;font-size:15px;color:#b6d6ec}
+.orb-launcher{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+#motion-toggle,.header-controls>.pill{font-size:12px}.welcome-spark,.chat-ambient-orb{display:none!important}
+@media(max-width:760px){#study .class-projects{border-radius:28px 28px 0 0}#study .chat-space{padding:20px}#study .study-liquid-art{width:180px;height:180px;margin-bottom:0}#study #chat-messages{min-height:280px}#study .chat-topline{gap:10px}#study #chat-class-title{font-size:17px}.shell>aside nav button{border-radius:20px}}
+@media(prefers-contrast:more){#study .study-layout,.shell>aside nav button,.home-class-card,.calendar-event{border-color:#9bc5e3}}

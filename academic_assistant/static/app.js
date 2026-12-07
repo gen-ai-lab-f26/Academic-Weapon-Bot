@@ -478,12 +478,15 @@ document.addEventListener("pointermove",event=>{
 },{passive:true});
 
 function renderChatWelcome(){
-  const root=$("chat-messages");root.dataset.hasMessages="false";const welcome=el("div","chat-welcome");const spark=el("div","welcome-spark","✳");spark.setAttribute("aria-hidden","true");welcome.append(spark,el("h2",null,"Where should we start?"),el("p",null,"Ask in your own words. We can explain an idea, work through a problem, or prepare for your next exam."));root.replaceChildren(welcome);
+  const root=$("chat-messages");root.dataset.hasMessages="false";
+  const welcome=el("div","chat-welcome"),art=el("div","study-liquid-art liquid-art"),fallback=el("div","survey-fallback"),blob=document.createElement("canvas");
+  art.setAttribute("aria-hidden","true");blob.id="study-orb";blob.dataset.liquid="main";blob.width=240;blob.height=240;art.append(fallback,blob);
+  welcome.append(art,el("h2",null,"How can I help you study?"),el("p",null,"Ask about your class, work through an idea, or prepare for an exam."));root.replaceChildren(welcome);
 }
 
 function attachStudyOrb(button){
-  if(button.querySelector("canvas[data-orb]"))return;
-  const orb=document.createElement("canvas");orb.className="orb-launcher";orb.dataset.orb="mini";orb.width=64;orb.height=64;orb.setAttribute("aria-hidden","true");button.classList.add("orb-action");button.prepend(orb);
+  if(button.querySelector("canvas[data-liquid]"))return;
+  const orb=document.createElement("canvas");orb.className="orb-launcher";orb.dataset.liquid="mini";orb.width=64;orb.height=64;orb.setAttribute("aria-hidden","true");button.classList.add("orb-action");button.prepend(orb);
 }
 function upcomingSnapshot(items,now=new Date()){
   const today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
