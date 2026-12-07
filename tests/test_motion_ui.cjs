@@ -21,5 +21,5 @@ events.click();assert.equal(body.dataset.motion,'on');assert.equal(pending.size,
 document.hidden=true;visibilityChange();assert.equal(pending.size,0,'hidden tab must not loop');
 document.hidden=false;visibilityChange();assert.equal(pending.size,1);
 preference.matches=true;preferenceChange();assert.equal(body.dataset.motion,'paused');assert.equal(button.disabled,true);assert.equal(pending.size,0);assert.match(button.textContent,/system/);
-const html=fs.readFileSync('academic_assistant/static/index.html','utf8');assert.ok(html.includes('class="home-companion"'));assert.ok(html.includes('id="study-orb"'));assert.ok(html.includes('/motion.js'));
+const html=fs.readFileSync('academic_assistant/static/index.html','utf8');assert.ok(!html.includes('class="home-companion"'));assert.ok(html.includes('id="study-orb"'));assert.ok(html.includes('/motion.js'));
 console.log('Pause, reduced-motion, hidden-tab and off-screen orb checks passed.');
