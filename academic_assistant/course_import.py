@@ -1,4 +1,5 @@
 """Read-only, student-authorized Brightspace content import. Live NYU validation required."""
+import importlib.util
 import hashlib
 import io
 import json
@@ -317,8 +318,16 @@ def import_course(course,get,le):
 _state={'phase':'idle','message':None,'courses':[],'reports':[]}
 _state_lock=threading.RLock();_commands=queue.Queue();_worker=None
 
+def browser_package_available():
+    try:return importlib.util.find_spec('playwright.sync_api') is not None
+    except (ModuleNotFoundError,ValueError,AttributeError):return False
+
 def status():
-    with _state_lock:return json.loads(json.dumps(_state))
+    with _state_lock:value=json.loads(json.dumps(_state))
+    available=browser_package_available()
+    value['browser_setup']={'package_available':available,
+        'required':not available or value.get('browser_setup_required',False)}
+    return value
 
 def _set(**kwargs):
     with _state_lock:_state.update(kwargs)
@@ -337,16 +346,20 @@ def command(name,payload=None):
             # Older report names are numeric and acquire this field in saved_reports().
             raise ImportError('Open NYU sign-in, show your classes and select this class once before retrying it.')
         payload={'id':record['brightspace_id'],'name':record['course']}
+    if name!='close' and not browser_package_available():
+        _set(phase='setup_required',browser_setup_required=True,message='Install the local browser tools once, then restart this app with .venv/bin/python. Follow Browser setup below. Calendar import does not need these tools.')
+        return status()
+    _set(phase='working',browser_setup_required=False,message='Opening local sign-in…' if name=='open' else 'Reading selected course information…')
+    _commands.put((name,payload))
     if _worker is None or not _worker.is_alive():
         _worker=threading.Thread(target=_run,daemon=True);_worker.start()
-    _set(phase='working',message='Opening local sign-in…' if name=='open' else 'Reading selected course information…')
-    _commands.put((name,payload));return status()
+    return status()
 
 def _run():
     try:
         from playwright.sync_api import sync_playwright
     except ModuleNotFoundError:
-        _set(phase='error',message='Course import needs the optional local browser installed once by the app owner. Calendar sync still works.');return
+        _set(phase='setup_required',browser_setup_required=True,message='Browser tools are missing from this Python environment. Follow Browser setup, then restart with .venv/bin/python.');return
     context=None
     try:
         with sync_playwright() as browser:
@@ -399,7 +412,10 @@ def _run():
                         for course in ([payload] if name=='retry' else status()['courses']):
                             if name=='retry' or course['id'] in payload:reports.append(import_course(course,get,versions['le']))
                         _set(phase='finished',reports=reports,message='Read the saved-file counts and any import issues. Restricted or unsupported sources are not marked imported.')
-                except Exception as exc:_set(phase='error',message=str(exc) if isinstance(exc,ImportError) else 'Local browser import could not finish. Check the optional browser installation and NYU sign-in, then retry. No successful import is claimed.')
+                except Exception as exc:
+                    if "executable doesn't exist" in str(exc).lower():
+                        _set(phase='setup_required',browser_setup_required=True,message='The Chromium browser has not been downloaded. Follow Browser setup and restart the app; no course import has run.')
+                    else:_set(phase='error',message=str(exc) if isinstance(exc,ImportError) else 'Local browser import could not finish. Check Browser setup and NYU sign-in, then retry. No successful import is claimed.')
     except Exception:_set(phase='error',message='The local course browser could not start. The app owner may need to install Chromium for Playwright.')
     finally:
         if context:

@@ -24,7 +24,7 @@ function render(){const p=state.profile;
 choices("uses-options",state.uses,"uses",p?.main_uses||[],false);choices("goals-options",state.goals,"goals",p?.semester_goals||[],false);choices("styles-options",state.styles,"style",p?[p.study_style]:[],true);
 displayStep();}
 $("back").addEventListener("click",()=>{step--;displayStep();});
-$("profile-form").addEventListener("submit",async event=>{event.preventDefault();const uses=selected("uses"),goals=selected("goals"),styles=selected("style");if(step===0&&(uses.length<1||uses.length>2)){ $("profile-error").textContent="Choose one or two priorities.";return;}if(step===1&&!goals.length){$("profile-error").textContent="Choose at least one goal.";return;}if(step<2){step++;displayStep();return;}if(styles.length!==1){$("profile-error").textContent="Choose one study preference.";return;}$("next").disabled=true;try{const result=await api("/api/profile",{main_uses:uses,semester_goals:goals,study_style:styles[0]});state.profile=result.profile;goalsDirty=false;step=0;render();if(setupActive){await showSetup(2);message("Your goals are saved. Next, connect your calendar.");}else{tab("overview");message("Your goals are saved on this Mac.");}}catch(error){$("profile-error").textContent=error.message;}finally{$("next").disabled=false;}});
+$("profile-form").addEventListener("submit",async event=>{event.preventDefault();const uses=selected("uses"),goals=selected("goals"),styles=selected("style");if(step===0&&(uses.length<1||uses.length>2)){ $("profile-error").textContent="Choose one or two priorities.";return;}if(step===1&&!goals.length){$("profile-error").textContent="Choose at least one goal.";return;}if(step<2){step++;displayStep();return;}if(styles.length!==1){$("profile-error").textContent="Choose one study preference.";return;}$("next").disabled=true;try{const result=await api("/api/profile",{main_uses:uses,semester_goals:goals,study_style:styles[0]});state.profile=result.profile;goalsDirty=false;step=0;render();if(setupActive){await showSetup(2);message("Your goals are saved. Next, connect Brightspace.");}else{tab("overview");message("Your goals are saved on this Mac.");}}catch(error){$("profile-error").textContent=error.message;}finally{$("next").disabled=false;}});
 const dateLabel=value=>new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"long",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(value));
 document.querySelectorAll("[data-case]").forEach(button=>button.addEventListener("click",async()=>{
   try {
@@ -131,7 +131,7 @@ function renderCalendar(data){
   calendarItems=(data.items||[]).filter(i=>!selector.value||i.course===selector.value);
   $("home-brightspace-status").textContent=data.source==="brightspace"?"✓ Calendar saved · "+since(data.synced_at):data.source==="sample"?"Sample calendar · "+since(data.synced_at):data.source==="file"?"✓ Calendar file imported · "+since(data.synced_at):data.connected?"Connected · Ready for first sync":"Not connected · Set up your calendar";
   if(data.content_imported)$("home-brightspace-status").textContent="✓ "+data.content_imported+" course sources saved · "+(data.connected?"calendar feed connected":"calendar feed not connected");
-  $("home-sync").textContent=data.connected?"↻ Sync Brightspace":"Connect Brightspace";
+  $("home-sync").textContent=data.connected?"Sync Brightspace":"Connect Brightspace";
   $("cal-status").textContent=data.source==="brightspace"?"BRIGHTSPACE":data.source==="sample"?"SAMPLE DATA":data.source==="file"?"FROM CALENDAR FILE":data.connected?"CONNECTED · NOT SYNCED":"NOT CONNECTED";
   $("cal-status").classList.toggle("pill-live",!!data.source);
   const meta=[];if(data.synced_at)meta.push("Updated "+since(data.synced_at));
@@ -215,7 +215,7 @@ function renderLibrary(){
   renderHomeClasses();
   renderDriveSetup();
   if(setupActive&&setupStage===5)renderSetupReview();
-  $("home-drive").textContent=drive.configured?"↻ Sync lecture notes":"Connect lecture notes";
+  $("home-drive").textContent=drive.configured?"Sync lecture notes":"Connect lecture notes";
   $("home-drive-status").textContent=drive.configured?(drive.error?(drive.synced_at?"Needs attention · Last copy retained":"Needs attention · Not synced yet"):drive.synced_at?"✓ Notes saved · "+since(drive.synced_at):"Connected · Awaiting first sync"):"Not connected · One-time folder setup needed";
   $("drive-status").textContent=drive.error?"Transcript sync needs attention. Open Manage connections from Home.": (drive.synced_at?"Last synced "+new Date(drive.synced_at).toLocaleString()+" · "+drive.imported+" documents · "+(drive.skipped||0)+" unsupported/empty entries skipped":"No Drive sync yet");
   const root=$("library-courses");root.replaceChildren();
@@ -314,9 +314,12 @@ async function showSetup(number){
 document.querySelectorAll("[data-setup-go]").forEach(button=>button.onclick=()=>showSetup(Number(button.dataset.setupGo)));
 function renderDriveSetup(){
   const drive=libraryData?.drive||{};
+  const google=drive.google||{};
+  $("google-connect").textContent=google.pending?"Google sign-in is open…":google.authorized?"Reconnect Google account":google.client_ready?"Connect Google account":"Set up Google connection";
+  $("google-connect").disabled=!!google.pending;
   $("drive-app-ready").hidden=!drive.app_ready;$("drive-app-pending").hidden=!!drive.app_ready;
   $("drive-sharing-email").textContent=drive.sharing_email||"";$("copy-drive-email").hidden=!drive.sharing_email;if($("drive-share-step"))$("drive-share-step").hidden=!!drive.google?.authorized;
-  $("google-auth-status").textContent=drive.google?.authorized?"Google account connected. Paste the dedicated folder link below.":drive.google?.pending?"Complete sign-in in the Google tab.":drive.google?.error||"";
+  $("google-auth-status").textContent=drive.google?.authorized?"Google account connected. Paste the dedicated folder link below.":drive.google?.pending?"Complete sign-in in the Google tab.":drive.google?.error||(google.client_ready?"Ready to connect your Google account.":"Google sign-in needs one-time registration on this Mac. Open the setup steps below; an AI key does not connect Google.");
   $("drive-connect-success").textContent=drive.synced_at?"✓ "+drive.imported+" documents collected. Last checked "+since(drive.synced_at)+".":drive.configured?"Folder selected; no successful transcript sync yet.":"";
 }
 function classCard(course,review=false){
@@ -387,8 +390,11 @@ $("bs-login").onclick=()=>importAction("open");$("bs-discover").onclick=()=>impo
 $("bs-import-selected").onclick=()=>importAction("import",[...document.querySelectorAll('input[name="bs-course"]:checked')].map(x=>x.value));
 let lastImportPhase="";
 function renderImport(data){
+  const browserMissing=!!data.browser_setup?.required;
+  if(browserMissing){$("browser-install-help").open=true;$("browser-install-reason").textContent=data.browser_setup?.package_available?"The browser download needs setup. Run the installer, then restart with .venv/bin/python.":"This app was started with a Python environment that cannot find the browser tools. Install once, then restart with .venv/bin/python.";}
+
   $("bs-import-status").textContent=data.message||"No course-content import has run yet.";
-  ["bs-login","bs-discover","bs-import-selected"].forEach(id=>$(id).disabled=data.phase==="working");
+  ["bs-login","bs-discover","bs-import-selected"].forEach(id=>$(id).disabled=browserMissing||data.phase==="working");
   if(data.phase==="choose_courses"&&lastImportPhase!=="choose_courses"){
     const root=$("bs-course-list");root.replaceChildren();data.courses.forEach(c=>{const label=el("label","semester-choice"),input=document.createElement("input");input.type="checkbox";input.name="bs-course";input.value=c.id;label.append(input,document.createTextNode(c.name+" · "+c.code+(c.start?" · starts "+c.start.slice(0,10):"")));root.append(label);});
   }
@@ -396,8 +402,23 @@ function renderImport(data){
   if(data.phase==="finished"&&lastImportPhase!=="finished"){loadLibrary();api("/api/calendar").then(renderCalendar);}
   lastImportPhase=data.phase;
 }
-$("google-connect").onclick=async()=>{const popup=window.open("about:blank","academic-weapon-google");try{const result=await api("/api/google/connect",{});if(popup)popup.location=result.authorization_url;else{message("Allow the Google sign-in tab, then try again.");}}catch(e){if(popup)popup.close();$("google-auth-status").textContent=e.message;}};
-$("google-client-file").onchange=async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>20000)throw Error("Choose the small Desktop OAuth JSON file from Google Cloud.");await api("/api/google/configure",{credentials:JSON.parse(await file.text())});$("google-auth-status").textContent="App registration saved privately. Now select Connect Google account.";}catch(e){$("google-auth-status").textContent=e.message;}finally{event.target.value="";}};
+function googleAuthorizationURL(value){
+  const url=new URL(value);
+  if(url.protocol!=="https:"||url.hostname!=="accounts.google.com"||url.port||url.username||url.password||url.pathname!=="/o/oauth2/v2/auth")throw Error("Google sign-in returned an unexpected address. Stay here and check the Google setup.");
+  return url.href;
+}
+async function connectGoogle(){
+  const google=libraryData?.drive.google||{};
+  if(!google.client_ready){$("google-registration").open=true;$("google-auth-status").textContent="Complete the one-time Google registration below, then select Connect Google account. You can also add downloaded notes in Add materials.";$("google-registration").scrollIntoView({block:"center",behavior:"smooth"});return;}
+  const popup=window.open("about:blank","academic-weapon-google");
+  if(!popup){$("google-auth-status").textContent="Allow the Google sign-in tab in your browser, then try again.";return;}
+  const button=$("google-connect");button.disabled=true;
+  try{const result=await api("/api/google/connect",{});popup.location=googleAuthorizationURL(result.authorization_url);$("google-auth-status").textContent="Finish Google sign-in in the new tab. Return here to choose your notes folder.";}
+  catch(e){popup.close();$("google-auth-status").textContent=e.message;}
+  finally{button.disabled=false;}
+}
+$("google-connect").onclick=connectGoogle;
+$("google-client-file").onchange=async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>20000)throw Error("Choose the small Desktop OAuth JSON file from Google Cloud.");await api("/api/google/configure",{credentials:JSON.parse(await file.text())});await loadLibrary();$("google-auth-status").textContent="Google setup saved on this Mac. Select Connect Google account to sign in.";}catch(e){$("google-auth-status").textContent=e.message;}finally{event.target.value="";}};
 setInterval(async()=>{if(!state)return;try{const result=await api("/api/import/status");if(setupActive&&setupStage===2)renderImport(result);if($("repair-dialog").open&&result.phase!=="idle"){$("repair-status").textContent=result.message||result.phase;if(result.phase==="finished"&&lastRepairPhase!=="finished"){await loadLibrary();await refreshRepair();}lastRepairPhase=result.phase;}if(setupActive&&setupStage===3)await loadLibrary();}catch{}},2500);
 
 $("provider-form").onsubmit=async event=>{event.preventDefault();const key=$("provider-key").value;$("provider-key").value="";try{const result=await api("/api/provider/configure",{provider:$("provider-select").value,key,model:$("provider-model").value||null,billing_label:$("provider-billing-label").value||null});state.providers=result.providers;state.provider_connections=result.connections;state.ai_preferences=await api("/api/ai/preferences",{enabled:true});$("chat-provider").value=$("provider-select").value;$("provider-error").textContent="Key saved on this Mac. Send a message to check provider access; that uses API credits. The app cannot verify who owns the key.";renderProviderConnection();}catch(e){showError("provider-error",e);}};
@@ -457,12 +478,15 @@ document.addEventListener("pointermove",event=>{
 },{passive:true});
 
 function renderChatWelcome(){
-  const root=$("chat-messages");root.dataset.hasMessages="false";const welcome=el("div","chat-welcome");const spark=el("div","welcome-spark","✳");spark.setAttribute("aria-hidden","true");welcome.append(spark,el("h2",null,"Where should we start?"),el("p",null,"Ask in your own words. We can explain an idea, work through a problem, or prepare for your next exam."));root.replaceChildren(welcome);
+  const root=$("chat-messages");root.dataset.hasMessages="false";
+  const welcome=el("div","chat-welcome"),art=el("div","study-liquid-art liquid-art"),fallback=el("div","survey-fallback"),blob=document.createElement("canvas");
+  art.setAttribute("aria-hidden","true");blob.id="study-orb";blob.dataset.liquid="main";blob.width=240;blob.height=240;art.append(fallback,blob);
+  welcome.append(art,el("h2",null,"How can I help you study?"),el("p",null,"Ask about your class, work through an idea, or prepare for an exam."));root.replaceChildren(welcome);
 }
 
 function attachStudyOrb(button){
-  if(button.querySelector("canvas[data-orb]"))return;
-  const orb=document.createElement("canvas");orb.className="orb-launcher";orb.dataset.orb="mini";orb.width=64;orb.height=64;orb.setAttribute("aria-hidden","true");button.classList.add("orb-action");button.prepend(orb);
+  if(button.querySelector("canvas[data-liquid]"))return;
+  const orb=document.createElement("canvas");orb.className="orb-launcher";orb.dataset.liquid="mini";orb.width=64;orb.height=64;orb.setAttribute("aria-hidden","true");button.classList.add("orb-action");button.prepend(orb);
 }
 function upcomingSnapshot(items,now=new Date()){
   const today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
@@ -494,6 +518,11 @@ async function findLocalSources(){
 $("copy-study-pack").onclick=async()=>{try{await navigator.clipboard.writeText($("study-pack").value);$("source-search-status").textContent="Study pack copied. Review it before sharing with your chosen chatbot.";}catch{$("study-pack").focus();$("study-pack").select();$("source-search-status").textContent="Select and copy the study pack manually. Nothing has been shared.";}};
 
 /* Persist visual identities locally so each class remains recognizable on reload. */
+$("copy-browser-install").onclick=async()=>{try{await navigator.clipboard.writeText($("browser-install-command").textContent);$("browser-install-reason").textContent="Installer command copied. Stop the app, run it in the project folder, then restart with .venv/bin/python.";}catch{$("browser-install-reason").textContent="Select and copy the installer command above manually.";}};
+
+// Restore a chat draft saved before an automatic reload.
+try{const draft=sessionStorage.getItem("aw-draft");if(draft){sessionStorage.removeItem("aw-draft");const box=document.getElementById("chat-question");if(box&&!box.value)box.value=draft;}}catch(e){}
+
 function allocateCourseVisuals(courses,saved={}){
   const result={};for(const [id,value] of Object.entries(saved||{}))if(Number.isInteger(value)&&value>=0&&value<12)result[id]=value;
   const used=new Set(Object.values(result));
@@ -501,5 +530,3 @@ function allocateCourseVisuals(courses,saved={}){
   return result;
 }
 
-// Restore a chat draft saved before an automatic reload.
-try{const draft=sessionStorage.getItem("aw-draft");if(draft){sessionStorage.removeItem("aw-draft");const box=document.getElementById("chat-question");if(box&&!box.value)box.value=draft;}}catch(e){}

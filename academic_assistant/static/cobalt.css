@@ -36,3 +36,4 @@ body.setup-active .setup-progress ol{background:#102b48;border-color:#345776}.se
 .study-tool.active{background:#7c6cf0;border-color:#7c6cf0;color:#fff}
 .study-tool-picker{display:block;width:100%;margin:0 0 8px;padding:10px;border-radius:10px;background:#0d1b33;color:inherit;border:1px solid rgba(255,255,255,.18)}
 .study-tool-note{font-size:12px;opacity:.8;margin:0 0 8px;min-height:16px}
+.browser-install-help{margin:18px 0;padding:18px;border:1px solid #74a1c8;border-radius:18px;background:#112f4d}.browser-install-help summary{font-weight:600;cursor:pointer}.browser-install-help pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#071b32;padding:14px;border-radius:10px;color:#d8edff}.browser-install-help li{font-size:13px;margin:8px 0}

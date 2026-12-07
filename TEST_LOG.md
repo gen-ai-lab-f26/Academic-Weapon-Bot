@@ -336,3 +336,49 @@ Reviewed PR #13 with the current first-use UI. Development checks found no Pytho
 3. Third run (after restart): correct brief for the ADS LBO assignment due tonight: leads with the Brightspace deadline (Mon Dec 7, 11 PM) and flags the syllabus's 12/4; names the LBO Modeling (11/4), Valuation Techniques (11/9) and Value Creation (11/11) lectures and the five profit drivers; cites the Part IV prompt, syllabus and modeling policy; states what the sources do not cover; 2 unsupported sections withheld by the quote check. Screenshots 10–12.
 
 204 automated tests pass.
+
+## December 7 — new-user browser installation failure
+
+Jacobo's fresh-user screenshot showed “Course import needs the optional local browser installed once by the app owner.” The matching source path is a ModuleNotFoundError importing Playwright. The prior fresh-test instruction launched plain python3 while the normal launcher prefers .venv; a different Python environment can explain the discrepancy, but the Mac's installed environments were not independently inspected. Calendar import remains independent. This is teammate feedback, not another outside participant.
+
+Added explicit one-time Install Browser Tools.command: create/use project .venv, install Playwright/pypdf, download Chromium and verify its executable. No key/course-data access, paid API call or automatic installation from the web UI. Status exposes package/setup readiness without launching a browser on every poll. Missing package actions return actionable setup before starting/queuing a worker. Setup UI opens instructions and disables unavailable import actions; Chromium-not-downloaded receives distinct guidance. State is set before worker startup so an immediate failure is not overwritten by Working. Corrected fresh-test instructions to use .venv/bin/python.
+
+Validation: all 189 Python tests pass, including missing-package/no-worker/no-queue, startup-error preservation, parent-module absence and readiness-not-connected checks. JS syntax, provider/keyless, motion, upcoming-date and class-identity checks pass. HTML unique-ID/script-target checks and installer bash syntax pass. Actual Mac dependency installation, browser launch, NYU login and course import still require local retest; none was performed in development.
+
+
+## December 7 — liquid-glass survey revision
+
+Jacobo rejected the flat layered onboarding blobs and supplied a short glossy liquid-orb recording as the motion reference. Replaced the blobs with an original local WebGL scene: deforming three-dimensional surface, moving blue/orange/white studio reflections, refraction and a subtle change across survey stages. The recording/player itself is not embedded or published. No new app dependencies, network assets, provider calls or student data are involved.
+
+Survey questions now use a restrained dark layout, three-line progress indicator, rounded selection tiles with explicit checked state, staggered entrances and short selection pulses. Input targets stay still; existing question IDs, choices and save workflow are retained. Mobile uses a smaller art panel above the questions. Motion pauses off-screen, in hidden tabs, with the global pause control and for reduced-motion preference. Resolution is capped at 440px/320px, drawing at most 25fps; WebGL failure/context loss shows a static fallback without blocking the form.
+
+Validation: 189 Python tests and all five JS checks pass (provider, existing motion, upcoming agenda, class visuals, new survey lifecycle). New coverage exercises stage changes, pause/resume, hidden tabs, off-screen state, reduced motion, unavailable WebGL, compilation failure and context loss. Exact-byte/MIME HTTP checks and HTML unique-ID/script-file checks pass. The shader was compiled and rendered offline via EGL at 0, 4 and 8 seconds and visually inspected; this is not a browser layout/performance or outside-user retest. Mac browser appearance and interaction still require review.
+
+
+## December 7 — merge review, larger text and blue setup/chat refinement
+
+At Jacobo’s request, reviewed Daniel’s PR #13 before UI work, corrected calendar-origin authority wording and private benchmark output handling, approved and merged via merge commit f45c861. Daniel’s benchmark/quality evidence remains attributed to him and was not rerun with a paid model here.
+
+New user-requested changes: larger body/control text and 18–19px survey priorities; blue raised/inset setup surfaces inspired by the supplied light reference; transparent animated-orb exterior instead of a black square. Every setup step shares the blue material. The study view keeps class selection on the left, help/provider/thread/consent/source/repair controls and conversations, with a compact title, restrained dark-blue surfaces, subtle central orb and simpler composer. Responsive class navigation becomes a horizontal list on narrow screens.
+
+Google report: source inspection did not reproduce a Google handler intentionally routing to Brightspace. The screenshot showed missing Google OAuth registration. Missing registration now opens explicit Google setup without a blank popup; ready accounts use a Google-only validated OAuth destination. Blocked popups do not start an OAuth attempt, errors close the blank popup, configuration refreshes readiness, and status stays visible after authorization. Existing Drive sync continues to use /api/drive/sync; unconfigured Drive opens setup step 3, never the Brightspace step. This is regression-tested routing, not proof of successful authorization on the student’s Mac. Google registration/allowed-account credentials are still required; none were supplied or created in this review.
+
+Validation: 201 Python tests pass, and all seven JS checks pass (provider readiness, existing motion lifecycle, agenda, class visuals, rich text, survey lifecycle and Google/Drive routing). HTML IDs/script references/form ownership and exact-byte/MIME HTTP serving pass. Offline EGL compilation/render confirms the orb’s exterior pixels have zero RGBA and object pixels remain opaque. No browser visual/performance walkthrough, live Google login/folder import, outside-user retest or paid AI call was performed.
+
+
+## December 7 — approved survey style across the workspace
+
+Jacobo approved the blue survey design and asked for that same background texture, type scale, raised/inset surfaces and simplicity throughout the completed app. Shared blue styling now covers navigation, Home cards/actions, Calendar, materials, settings, dialogs and Study. Existing status colors and source/conflict disclosures remain meaningful.
+
+Study replaces the separate particle scene and spark icon with the same liquid-glass shader as onboarding: a clear central blob above the welcome message, class navigation at the side, restrained composer and secondary provider/help-mode/thread controls under Conversation settings. All existing control IDs, class scoping, AI consent, source search, repair and conversation actions are retained. Study launch icons now use the same liquid image.
+
+Rendering uses one local WebGL surface copied into visible 2D canvases, so adding class buttons does not create many GPU contexts. It draws at most 25fps with a maximum 440px desktop/320px mobile surface, and scales down when only small icons are visible. Newly inserted icons are observed; removed or hidden canvases do not keep the loop alive. Global pause, system reduced motion, hidden tabs and WebGL fallback/context-loss handling apply to every instance. No remote artwork, video, API call or dependency is added.
+
+Validation: 201 Python tests pass; all seven JS checks pass. Updated motion checks exercise one GPU context shared across survey/study/icons, hidden-target exclusion, dynamic icon addition/removal, stage isolation, pause/reduced-motion and failure fallback. HTML IDs/control references/form ownership and exact-byte/MIME serving passed. JavaScript syntax passed. No rendered Mac browser review or outside-user retest was performed here; user’s supplied screenshots are the style reference, not a test of this new revision.
+
+
+## December 7 — Home text-only glass actions
+
+Jacobo requested a narrow Home styling adjustment based on the supplied translucent Inbox/Draft control reference. The four Home actions now have centered, consistently aligned 20px regular-weight labels, translucent neutral blue-gray glass, fine edge highlights and restrained inset/raised depth. Removed decorative pseudo-element glyphs and dynamic sync-arrow prefixes. The hero study button is text-only with the same glass treatment. Hands stay still at their touching position; study/survey liquid animation is retained. Existing button IDs and actions are unchanged.
+
+Checks: JavaScript syntax, all seven existing JS checks and HTML unique-ID/control-reference checks pass. No Python changes; prior 201-test Python result remains the baseline. No rendered Mac browser check or new user retest performed.
