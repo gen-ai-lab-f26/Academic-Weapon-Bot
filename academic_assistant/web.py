@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from .profile import USES, GOALS, STYLES, data_directory, load_profile, save_profile, load_secrets
 from .workflow import TOOLS, plan_request, verify_deadline
 from .assignments import analyze_assignments, _BODY_LIMIT as _ASSIGN_LIMIT
-from . import calendar_feed, materials, tutor, drive_sync, onboarding, providers, google_connection, course_import
+from . import calendar_feed, materials, tutor, drive_sync, onboarding, providers, google_connection, course_import, course_health
 _ICS_LIMIT = 3_200_000
 
 STATIC = Path(__file__).parent / "static"
@@ -34,6 +34,8 @@ def student_calendar(value=None):
                 for x in same:x['deadline_conflict']=True
             items.append(item)
     items.sort(key=lambda i:i['due_at'])
+    profile=load_profile()
+    items=[dict(i,emphasis=course_health.calendar_emphasis(i,profile)) for i in items]
     value['items']=[i for i in items if i.get('course','').strip().casefold() not in hidden]
     return value
 
@@ -118,7 +120,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path == "/api/state":
                 self.send_data(200, {"profile": load_profile(), "uses": USES, "goals": GOALS, "styles": STYLES,
-                                     "tools": TOOLS, "courses": saved_courses(), "onboarding": onboarding.status(), "providers":providers.available()})
+                                     "tools": TOOLS, "courses": saved_courses(), "onboarding": onboarding.status(), "providers":providers.available(),"provider_connections":providers.connection_status()})
             elif path == "/api/library":
                 self.send_data(200, {**materials.library(), "drive": onboarding.drive_setup_status()})
             elif path == "/api/import/status":
@@ -158,6 +160,10 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_data(200,course_import.import_local_files(value.get('course_id'),value.get('filename'),data))
                 except (course_import.ImportError,ValueError) as exc:
                     self.send_data(400,{'error':str(exc) if isinstance(exc,course_import.ImportError) else 'The file upload was invalid.'})
+            elif path == '/api/course/health':
+                self.send_data(200,course_health.inspect(value.get('course_id')))
+            elif path == '/api/material/category':
+                self.send_data(200,materials.recategorize(value.get('id'),value.get('kind')))
             elif path == "/api/import/action":
                 try:self.send_data(200,course_import.command(value.get('action'),value.get('courses')))
                 except course_import.ImportError as exc:self.send_data(400,{'error':str(exc)})
@@ -172,7 +178,10 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/semester":
                 self.send_data(200,materials.select_semester(value.get('courses')))
             elif path == "/api/provider/configure":
-                try:self.send_data(200,providers.configure(value.get('provider'),value.get('key'),value.get('model')))
+                try:
+                    result=providers.configure(value.get('provider'),value.get('key'),value.get('model'))
+                    providers.label_connection(value.get('provider'),value.get('billing_label') or 'Owner not specified')
+                    self.send_data(200,{'providers':result,'connections':providers.connection_status()})
                 except providers.ProviderError as exc:self.send_data(400,{'error':str(exc)})
             elif path == "/api/research":
                 try:
@@ -300,7 +309,7 @@ def main():
     drive_sync.start_worker(stop)
     address = f"http://127.0.0.1:{server.server_port}"
     print("Dashboard:", address)
-    print("Local profile and course data stay outside the repository. Calendar and transcript sync do not call AI. Study chat and effort estimates call Claude only when selected.")
+    print("Local profile and course data stay outside the repository. Calendar and transcript sync do not call AI. Study chat calls the selected Claude/OpenAI provider only with consent. Effort estimates use Claude when selected. Public web research requires its own consent.")
     print("Keep this Terminal open. Press Control+C to stop.")
     if not args.no_browser:
         threading.Timer(0.5, lambda: webbrowser.open(address)).start()

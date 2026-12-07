@@ -1,7 +1,7 @@
 "use strict";
 const token = document.querySelector('meta[name="app-token"]').content;
 const $ = id => document.getElementById(id);
-let state, step = 0, goalsDirty=false, setupActive=false, setupStage=1, detailClass="";
+let state, repairCourse="", step = 0, goalsDirty=false, setupActive=false, setupStage=1, detailClass="";
 async function api(path, body) {
   const response = await fetch(path, {method: body === undefined ? "GET" : "POST", headers:{"X-App-Token":token,"Content-Type":"application/json"}, body:body===undefined?undefined:JSON.stringify(body)});
   const value = await response.json();
@@ -9,7 +9,7 @@ async function api(path, body) {
   return value;
 }
 function message(text){$("message").textContent=text;}
-function tab(name){if(goalsDirty&&name!=="priorities"&&!confirm("Your goal changes aren’t saved. Leave without saving?"))return;if(name!=="priorities")goalsDirty=false;document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!==name);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("selected",b.dataset.tab===name));message("");}
+function tab(name){if(name==="study"&&state)renderProviderConnection();if(goalsDirty&&name!=="priorities"&&!confirm("Your goal changes aren’t saved. Leave without saving?"))return;if(name!=="priorities")goalsDirty=false;document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!==name);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("selected",b.dataset.tab===name));message("");}
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));
 function choices(id, values, field, selected, radio){$(id).replaceChildren();values.forEach((value,index)=>{const wrap=document.createElement("div");wrap.className="choice";const input=document.createElement("input");input.type=radio?"radio":"checkbox";input.name=field;input.value=value;input.id=field+index;input.checked=selected.includes(value);const label=document.createElement("label");label.htmlFor=input.id;label.textContent=value;wrap.append(input,label);$(id).append(wrap);});}
 function selected(field){return [...document.querySelectorAll(`input[name="${field}"]:checked`)].map(x=>x.value);}
@@ -111,13 +111,13 @@ let calendarItems=[],allCalendarData=null,selectedDay="";
 function localDay(iso){const [y,m,d]=iso.slice(0,10).split("-").map(Number);return new Date(y,m-1,d);}
 function mondayOf(date){const d=new Date(date);const shift=(d.getDay()+6)%7;d.setDate(d.getDate()-shift);d.setHours(0,0,0,0);return d;}
 function nyToday(){const parts=new Intl.DateTimeFormat("en-CA",{...NY,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());return localDay(parts);}
-function refMonday(){const t=nyToday();t.setDate(t.getDate()+1);return mondayOf(t);}
+function refMonday(){return mondayOf(nyToday());}
 function weekTitle(monday){const diff=Math.round((monday-refMonday())/604800000);if(diff===0)return "This week";if(diff===1)return "Next week";if(diff<0)return "Recently due";return "Week of "+shortFmt.format(monday);}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function since(iso){if(!iso)return "";const mins=Math.round((Date.now()-new Date(iso))/60000);if(mins<1)return "just now";if(mins<60)return mins+" min ago";const h=Math.round(mins/60);return h<24?h+" h ago":Math.round(h/24)+" d ago";}
 function renderCalendar(data){
   allCalendarData=data;
-  $("chat-connection").textContent=(state?.providers?.[$("chat-provider").value]||data.ai_ready&&$("chat-provider").value==="claude")?"AI connection is configured. Choose a class and ask what you need.":"AI is not configured on this computer yet. The app owner can enable it; you can still inspect your saved class information.";
+  renderProviderConnection();
   const filter=$("calendar-course").value;
   const names=[...new Set((data.items||[]).map(i=>i.course))];
   const selector=$("calendar-course");selector.replaceChildren(new Option("All classes",""),...names.map(n=>new Option(n,n)));selector.value=filter;
@@ -150,6 +150,7 @@ function renderCalendar(data){
     const date=nyToday();date.setDate(date.getDate()+i);const key=[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
     const entries=calendarItems.filter(item=>item.due_at.slice(0,10)===key);
     const button=el("button","day-tile"+(selectedDay===key?" active":""));
+    button.classList.toggle("has-exam",entries.some(x=>x.emphasis?.category==="exam"));button.classList.toggle("has-major",entries.some(x=>x.emphasis?.category==="major"));
     button.append(el("span",null,date.toLocaleDateString("en-US",{weekday:"short"})),el("strong",null,date.getDate()),el("small",null,entries.length+" items"));
     button.setAttribute("aria-pressed",String(selectedDay===key));button.onclick=()=>{selectedDay=key;renderCalendar(allCalendarData);};strip.append(button);
   }
@@ -160,15 +161,18 @@ function renderCalendar(data){
     const dayKey=item.due_at.slice(0,10);
     if(dayKey!==day){day=dayKey;weekBox.append(el("div","cal-day",dayFmt.format(new Date(item.due_at))));}
     const effort=item.effort||"unlabeled";
-    const row=el("article","cal-item edge-"+effort);
+    const emphasis=item.emphasis||{category:"standard",label:"Calendar item",reason:""};
+    const row=el("article","cal-item edge-"+effort+" event-"+emphasis.category+(item.deadline_conflict?" date-conflict":""));
     const when=el("div","cal-time",item.all_day?"Time not provided":timeFmt.format(new Date(item.due_at)));
     const body=el("div","cal-body");
-    body.append(el("div","cal-course",item.course),el("h4","cal-title",item.title));
+    body.append(el("div","cal-course",item.course),el("span","event-chip "+emphasis.category,emphasis.label),el("h4","cal-title",item.title));
+    if(item.deadline_conflict)body.append(el("p","conflict-note","⚠ Saved sources show different dates. Open both original sources before choosing a date."));
+    if(emphasis.category!=="standard")body.append(el("p","small emphasis-reason",emphasis.reason));
     if(item.effort_reason)body.append(el("p","cal-reason",item.effort_reason));
     const actions=el("div","cal-actions");
     const notes=el("button","text-button","Add lecture notes →");notes.type="button";
-    notes.textContent="Study this assignment →";
-    notes.addEventListener("click",()=>{const course=(libraryData?.courses||[]).find(c=>c.name===item.course);if(!course){message("This class hasn’t been added yet. Re-import the calendar to collect its available information.");return;}selectClass(course.id);tab("study");$("chat-question").value="Help me plan this assignment: "+item.title;$("chat-question").focus();});
+    notes.textContent=emphasis.category==="exam"?"Prepare for this exam →":"Open Academic Weapon Bot →";
+    notes.addEventListener("click",()=>{const course=(libraryData?.courses||[]).find(c=>c.name===item.course);if(!course){message("This class hasn’t been added yet. Re-import the calendar to collect its available information.");return;}selectClass(course.id);tab("study");$("chat-question").value=emphasis.study_prompt||"Help me with "+item.title;$("chat-question").focus();});
     actions.append(notes);
     if(item.url){const a=el("a","cal-link","Open in Brightspace ↗");a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";actions.append(a);}
     body.append(actions);
@@ -215,9 +219,10 @@ function renderLibrary(){
   if(!courses.length)root.append(el("div","empty","No class information is saved yet. Connect your calendar from Home, or add a missing class below."));
   courses.filter(c=>!detailClass||c.id===detailClass).forEach(c=>{
     const own=docs.filter(d=>d.course_id===c.id),card=el("article","course-card");card.append(el("h2",null,c.name));
-    card.append(el("p","coverage-line",own.length+" saved documents · Missing: "+["lecture","assignment","syllabus"].filter(k=>!own.some(d=>d.kind===k)).join(", ")));
-    own.forEach(d=>{const row=el("div","document-row"),button=el("button","text-button",d.title+" ↗");button.onclick=()=>openSource(d.id);row.append(button,el("span","small",d.kind+" · "+d.origin+" · saved "+since(d.saved_at)));card.append(row);});
-    const study=el("button",null,"Study this class →");study.onclick=()=>{selectClass(c.id);tab("study");};card.append(study);root.append(card);
+    card.append(el("p","coverage-line",own.length+" saved source records. Categories are suggestions; you can correct them below."));
+    own.forEach(d=>{const row=el("div","document-row"),button=el("button","text-button",d.title+" ↗");button.onclick=()=>openSource(d.id);const category=document.createElement("select");category.setAttribute("aria-label","Category for "+d.title);Object.entries(materialLabels).forEach(([key,label])=>category.add(new Option(label,key)));category.value=d.kind;category.onchange=async()=>{try{await api("/api/material/category",{id:d.id,kind:category.value});await loadLibrary();message("Category updated. Your correction will be kept when this file is refreshed.");}catch(e){message(e.message);}};row.append(button,category,el("span","small",d.origin+" · saved "+since(d.saved_at)));card.append(row);});
+    const help=el("button","text-button","Fix missing materials →");help.onclick=()=>openRepair(c.id);card.append(help);
+    const study=el("button",null,"Study this class →");study.onclick=()=>{selectClass(c.id);tab("study");};const brief=el("button","text-button","Understand this class with AI →");brief.onclick=()=>{selectClass(c.id);tab("study");$("chat-question").value="Build a class study brief: explain the important topics and requirements supported by the saved syllabus, slides and assignments. Tailor suggestions to my goals. Clearly say which files you used and what remains unreviewed. Ask what exam or task I want to focus on.";$("chat-question").focus();};card.append(study,brief);root.append(card);
   });
   setOptions("material-course",courses,"Choose a class");
   const projects=$("study-classes");projects.replaceChildren();courses.forEach(c=>{const b=el("button",c.id===currentClass?"selected":"",c.name);b.onclick=()=>selectClass(c.id);projects.append(b);});
@@ -228,9 +233,9 @@ function updateThreads(){
   const threads=libraryData.threads.filter(t=>t.course_id===currentClass);
   setOptions("chat-thread",threads.map(t=>({id:t.id,name:t.title})),"New conversation");$("chat-thread").value=currentThread;
   const docs=libraryData.materials.filter(d=>d.course_id===currentClass);
-  $("chat-coverage").textContent=docs.length?"Available: "+docs.length+" documents in this class. Only matching passages are retrieved for each question.":"No saved text for this class. Add material before expecting a course answer.";
+  $("chat-coverage").textContent=docs.length?"Available: "+docs.length+" documents in this class. Only matching passages are retrieved for each question.":"No class text saved yet. You can still ask general questions once an AI provider is connected, or choose Fix missing materials.";
 }
-function selectClass(id){currentClass=id;$("chat-class-title").textContent=libraryData?.courses.find(c=>c.id===id)?.name||"Choose a class";currentThread="";$("chat-messages").replaceChildren(el("div","chat-welcome","Start with a topic from this class. Your conversation will be saved on this Mac."));updateThreads();document.querySelectorAll("#study-classes button").forEach(b=>b.classList.toggle("selected",b.textContent===libraryData.courses.find(c=>c.id===id)?.name));}
+function selectClass(id){currentClass=id;$("chat-class-title").textContent=libraryData?.courses.find(c=>c.id===id)?.name||"Choose a class";currentThread="";$("chat-consent").checked=false;$("chat-messages").replaceChildren(el("div","chat-welcome","Start with a topic from this class. Your conversation will be saved on this Mac."));updateThreads();document.querySelectorAll("#study-classes button").forEach(b=>b.classList.toggle("selected",b.textContent===libraryData.courses.find(c=>c.id===id)?.name));}
 async function openSource(id,quote){
   try{const source=await api("/api/material/read",{id});$("source-title").textContent=source.title;$("source-meta").textContent="Saved "+new Date(source.saved_at).toLocaleString()+" · "+source.kind+" · "+source.origin+(source.coverage?" · "+source.coverage.replaceAll("_"," "):"");
     $("source-original").textContent=source.origin==="brightspace"?"Open original Brightspace source ↗":"Open original Google Doc ↗";$("source-original").hidden=!source.source_url;if(source.source_url)$("source-original").href=source.source_url;
@@ -249,6 +254,7 @@ function renderMessages(messages){
     if(m.role==="assistant"){
       (m.blocks||[]).forEach(block=>(block.evidence||[]).forEach(source=>{const d=document.createElement("details"),summary=el("summary",null,source.title+" · "+source.locator);d.append(summary,el("blockquote",null,source.quote));const open=el("button","text-button","Open saved source →");open.onclick=()=>openSource(source.material_id,source.quote);d.append(open);card.append(d);}));
       (m.web_sources||[]).forEach(source=>{const a=el("a","web-source",source.title+" ↗");a.href=source.url;a.target="_blank";a.rel="noopener noreferrer";card.append(a);});
+      (m.actions||[]).forEach(action=>{if(action.type==="repair"){const button=el("button",null,action.label);button.onclick=()=>openRepair(action.course_id);card.append(button);}});
       if(m.rejected_blocks)card.append(el("p","small",m.rejected_blocks+" unsupported response sections were withheld."));
     }root.append(card);
   });root.scrollTop=root.scrollHeight;
@@ -257,6 +263,7 @@ $("new-chat").onclick=()=>selectClass(currentClass);
 $("chat-thread").onchange=async event=>{currentThread=event.target.value;if(!currentThread){selectClass(currentClass);return;}try{const t=await api("/api/thread",{id:currentThread,course_id:currentClass});renderMessages(t.messages);}catch(e){showError("chat-error",e);}};
 $("chat-form").onsubmit=async event=>{
   event.preventDefault();$("chat-error").textContent="";
+  if(!state?.providers?.[$("chat-provider").value]){$("chat-error").textContent="Connect an AI provider on this Mac first. Fix missing materials works without one.";$("provider-setup").open=true;$("provider-setup").scrollIntoView({block:"center"});return;}
   if(!currentClass){$("chat-error").textContent="Add and choose a class first.";return;}
   const button=$("chat-send");button.disabled=true;button.textContent="Reading sources…";$("chat-messages").setAttribute("aria-busy","true");
   try{const result=await api("/api/chat",{course_id:currentClass,question:$("chat-question").value,mode:"auto",thread_id:currentThread||null,consent:$("chat-consent").checked,provider:$("chat-provider").value});currentThread=result.thread_id;renderMessages(result.messages);$("chat-question").value="";await loadLibrary();}
@@ -295,17 +302,16 @@ function renderDriveSetup(){
 }
 function classCard(course,review=false){
   const docs=libraryData.materials.filter(d=>d.course_id===course.id),card=el("article","home-class-card");
-  const calendar=docs.filter(d=>d.origin==="calendar"),notes=docs.filter(d=>d.kind==="lecture"||d.kind==="notes"),syllabus=docs.some(d=>d.kind==="syllabus");
+  const calendar=docs.filter(d=>d.origin==="calendar"),counts=Object.fromEntries(Object.keys(materialLabels).map(k=>[k,docs.filter(d=>d.kind===k&&d.origin!=="calendar").length]));
   card.append(el("span","class-mark",course.name.slice(0,1).toUpperCase()),el("h3",null,course.name));
   const list=el("ul","class-coverage");
-  list.append(el("li",calendar.length?"available":"missing",calendar.length?"✓ "+calendar.length+" calendar entries saved":"○ No calendar entries saved"),
-    el("li",notes.length?"available":"missing",notes.length?"✓ "+notes.length+" notes/transcripts saved":"○ Lecture notes not connected or added"),
-    el("li",syllabus?"available":"missing",syllabus?"✓ Syllabus saved":"○ Syllabus not imported"),
-    el("li",docs.some(d=>d.origin==="brightspace")?"available":"missing",docs.some(d=>d.origin==="brightspace")?"✓ "+docs.filter(d=>d.origin==="brightspace").length+" imported course sources (check report for gaps)":"○ Course files not imported yet"));card.append(list);
+  list.append(el("li",calendar.length?"available":"missing",calendar.length?"✓ "+calendar.length+" calendar entries saved":"○ No calendar entries saved"));
+  ["syllabus","slides","lecture","assignment","reading","other"].forEach(kind=>{const count=counts[kind];if(kind==="reading"&&!count)return;const button=el("button","coverage-button",(count?"✓ "+count+" ":"○ ")+materialLabels[kind]+(count?" saved":" · not identified"));button.onclick=()=>openClassInfo(course.id);const li=el("li",count?"available":"missing");li.append(button);list.append(li);});card.append(list);
+  const total=el("button","text-button",docs.filter(d=>d.origin==="brightspace").length+" Brightspace sources · View files & issues →");total.onclick=()=>openRepair(course.id);card.append(total);
   const latest=docs.map(d=>d.saved_at).sort().at(-1);card.append(el("p","small",latest?"Latest saved information: "+since(latest):"No documents saved for this class yet."));
   if(!review){const row=el("div","class-actions"),details=el("button",null,"Class information"),chat=el("button","text-button","Open chatbot →");
-    details.onclick=()=>{detailClass=course.id;$("class-detail-title").textContent=course.name;renderLibrary();$("material-course").value=course.id;tab("library");};
-    chat.onclick=()=>{selectClass(course.id);tab("study");};row.append(details,chat);card.append(row);}
+    details.onclick=()=>openClassInfo(course.id);
+    chat.onclick=()=>{selectClass(course.id);tab("study");};const repair=el("button","text-button","Fix missing materials");repair.onclick=()=>openRepair(course.id);row.append(details,chat,repair);card.append(row);}
   return card;
 }
 function renderHomeClasses(){
@@ -336,7 +342,7 @@ $("setup-sample-notes").onclick=async()=>{try{await api("/api/onboarding/sample-
 $("setup-calendar-file").onchange=async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>3000000)throw Error("Choose a calendar file under 3 MB.");const data=await api("/api/calendar/import",{ics_text:await file.text()});renderCalendar(data);await loadLibrary();$("calendar-connect-success").textContent="✓ Calendar file imported. This does not enable live refresh.";}catch(e){showError("calendar-connect-error",e);}finally{event.target.value="";}};
 $("finish-setup").onclick=async()=>{try{state.onboarding=await api("/api/onboarding",{complete:true});setupActive=false;document.body.classList.remove("setup-active");$("setup-progress").hidden=true;tab("overview");message("Your workspace is ready with the information shown. You can connect missing sources from Home anytime.");}catch(e){showError("setup-review-error",e);}};
 async function initializeApp(){
-  try{state=await api("/api/state");render();await loadLibrary();renderCalendar(await api("/api/calendar"));
+  try{state=await api("/api/state");if(!state.providers?.claude&&state.providers?.openai){$("chat-provider").value="openai";$("provider-select").value="openai";}$("provider-key").value="";render();await loadLibrary();renderCalendar(await api("/api/calendar"));
     if(!state.profile||!state.onboarding.complete)await showSetup(state.profile?(state.onboarding.step||1):1);else tab("overview");
   }catch(e){message("We couldn’t load your workspace. Refresh this page to retry. "+e.message);}finally{document.body.classList.remove("app-loading");}
 }
@@ -345,7 +351,8 @@ initializeApp();
 $("chat-class-info").onclick=()=>{if(!currentClass){showSetup(2);return;}detailClass=currentClass;$("class-detail-title").textContent=libraryData.courses.find(c=>c.id===currentClass)?.name||"Class information";renderLibrary();$("material-course").value=currentClass;tab("library");};
 
 /* Sources, semester selection, provider choice and consented public research. */
-$("chat-provider").onchange=()=>{if(allCalendarData)renderCalendar(allCalendarData);};
+$("chat-provider").onchange=()=>{$("provider-select").value=$("chat-provider").value;$("chat-consent").checked=false;$("provider-key").value="";renderProviderConnection();};
+$("provider-select").onchange=()=>{$("chat-provider").value=$("provider-select").value;$("chat-consent").checked=false;$("provider-key").value="";renderProviderConnection();};
 $("home-semester").onclick=()=>{const root=$("semester-choices");root.replaceChildren();(libraryData.all_courses||libraryData.courses).forEach(c=>{const label=el("label","semester-choice"),input=document.createElement("input");input.type="checkbox";input.name="semester-class";input.value=c.id;input.checked=c.active!==false;label.append(input,document.createTextNode(c.name));root.append(label);});$("semester-dialog").showModal();};
 $("semester-close").onclick=()=>$("semester-dialog").close();
 $("semester-form").onsubmit=async event=>{event.preventDefault();try{const courses=[...document.querySelectorAll('input[name="semester-class"]:checked')].map(x=>x.value);await api("/api/semester",{courses});await loadLibrary();renderCalendar(await api("/api/calendar"));currentClass="";currentThread="";if(libraryData.courses.length)selectClass(libraryData.courses[0].id);$("semester-dialog").close();message("Semester classes saved. Other classes are excluded from the calendar and chat.");}catch(e){message(e.message);}};
@@ -368,10 +375,39 @@ function renderImport(data){
 }
 $("google-connect").onclick=async()=>{const popup=window.open("about:blank","academic-weapon-google");try{const result=await api("/api/google/connect",{});if(popup)popup.location=result.authorization_url;else{message("Allow the Google sign-in tab, then try again.");}}catch(e){if(popup)popup.close();$("google-auth-status").textContent=e.message;}};
 $("google-client-file").onchange=async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>20000)throw Error("Choose the small Desktop OAuth JSON file from Google Cloud.");await api("/api/google/configure",{credentials:JSON.parse(await file.text())});$("google-auth-status").textContent="App registration saved privately. Now select Connect Google account.";}catch(e){$("google-auth-status").textContent=e.message;}finally{event.target.value="";}};
-setInterval(async()=>{if(!state)return;try{const result=await api("/api/import/status");if(setupActive&&setupStage===2)renderImport(result);if(setupActive&&setupStage===3)await loadLibrary();}catch{}},2500);
+setInterval(async()=>{if(!state)return;try{const result=await api("/api/import/status");if(setupActive&&setupStage===2)renderImport(result);if($("repair-dialog").open&&result.phase!=="idle"){$("repair-status").textContent=result.message||result.phase;if(result.phase==="finished"&&lastRepairPhase!=="finished"){await loadLibrary();await refreshRepair();}lastRepairPhase=result.phase;}if(setupActive&&setupStage===3)await loadLibrary();}catch{}},2500);
 
-$("provider-form").onsubmit=async event=>{event.preventDefault();const key=$("provider-key").value;$("provider-key").value="";try{state.providers=await api("/api/provider/configure",{provider:$("chat-provider").value,key,model:$("provider-model").value||null});$("provider-error").textContent="Connection saved privately. API availability is checked when you send a message.";if(allCalendarData)renderCalendar(allCalendarData);}catch(e){showError("provider-error",e);}};
+$("provider-form").onsubmit=async event=>{event.preventDefault();const key=$("provider-key").value;$("provider-key").value="";try{const result=await api("/api/provider/configure",{provider:$("provider-select").value,key,model:$("provider-model").value||null,billing_label:$("provider-billing-label").value||null});state.providers=result.providers;state.provider_connections=result.connections;$("chat-provider").value=$("provider-select").value;$("provider-error").textContent="Key saved on this Mac. Send a message to check provider access; that uses API credits. The app cannot verify who owns the key.";renderProviderConnection();}catch(e){showError("provider-error",e);}};
 
 $("course-file").onchange=async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>20000000)throw Error("Choose a file under 20 MB.");const course=detailClass||$("material-course").value;if(!course)throw Error("Choose the class first.");$("course-file-status").textContent="Reading file…";const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(file);});const result=await api("/api/import/file",{course_id:course,filename:file.name,data});await loadLibrary();$("course-file-status").textContent=result.saved.length+" sources saved · "+result.issues.length+" skipped. "+result.issues.map(x=>x.title+": "+x.reason).join(" ");}catch(e){$("course-file-status").textContent=e.message;}finally{event.target.value="";}};
 
 $("semester-add-class").onsubmit=async event=>{event.preventDefault();try{const selected=[...document.querySelectorAll('input[name="semester-class"]:checked')].map(x=>x.value);await api("/api/semester",{courses:selected});await api("/api/course",{name:$("semester-new-class").value});$("semester-new-class").value="";await loadLibrary();$("semester-dialog").close();$("home-semester").click();}catch(e){message(e.message);}};
+
+
+const materialLabels={syllabus:"Syllabus",slides:"Lecture slides",lecture:"Lecture notes/transcripts",assignment:"Assignments",notes:"Personal notes",reading:"Readings",other:"Other course files"};
+let lastRepairPhase="";
+function renderProviderConnection(){
+  if(!state)return;
+  const name=$("chat-provider").value,display=name==="openai"?"OpenAI":"Claude",connection=state.provider_connections?.[name],ready=!!state.providers?.[name];
+  $("chat-send").disabled=!ready;$("open-web-search").disabled=!ready;
+  $("chat-connection").textContent=ready?display+" · Key configured on this Mac · "+(connection?.billing_label||"Owner not specified")+" (label only; owner not verified). API access is checked when you send.":connection?.key_present&&!connection?.dependency_ready?display+" key is present, but the Claude library is missing. Install anthropic to enable chat.":display+" is not connected on this Mac. Daniel’s key is not shared through GitHub. Open AI connection below to add a key.";
+  $("provider-account-status").textContent=connection?.key_present?"A key is stored/configured for "+display+" on this Mac. Billing label: "+connection.billing_label+". The field below is for replacing it; it never displays the saved key.":"No saved/configured "+display+" key detected on this Mac. A masked field may be browser autofill; it does not prove a connection.";
+  $("chat-consent-label").textContent="Allow AI for this conversation: send my messages, goals, class file titles and relevant excerpts to "+display+". Charges go to the configured API account. Uncheck to stop sending.";
+  $("provider-setup").classList.toggle("connection-needed",!ready);
+}
+function openClassInfo(course){detailClass=course;$("class-detail-title").textContent=libraryData.courses.find(c=>c.id===course)?.name||"Class information";renderLibrary();$("material-course").value=course;tab("library");}
+async function openRepair(course){repairCourse=course;$("repair-answer").textContent="";$("repair-status").textContent="";try{await refreshRepair();$("repair-dialog").showModal();}catch(e){message(e.message);}}
+async function refreshRepair(){
+  const data=await api("/api/course/health",{course_id:repairCourse});$("repair-title").textContent="Fix missing materials · "+data.course.name;$("repair-summary").textContent=data.message;
+  const counts=$("repair-counts");counts.replaceChildren();Object.entries(data.counts).forEach(([kind,count])=>counts.append(el("div","health-stat",count+" "+materialLabels[kind])));
+  const issues=$("repair-issues");issues.replaceChildren();
+  if(!data.report)issues.append(el("p",null,"No course-content import report is saved for this class. Connect Brightspace and select it once."));
+  else{issues.append(el("p",null,data.report.saved.length+" sources saved · "+data.report.issues.length+" issues · checked "+since(data.report.synced_at)));if(!data.report.issues.length)issues.append(el("p",null,"No file-specific errors were recorded. This does not prove the syllabus was present in the imported section."));data.report.issues.forEach(issue=>{const row=el("div","import-issue");row.append(el("strong",null,issue.title),el("p",null,issue.reason));if(issue.source_url){const link=el("a",null,"Open this item in Brightspace ↗");link.href=issue.source_url;link.target="_blank";link.rel="noopener noreferrer";row.append(link);}issues.append(row);});}
+}
+$("repair-close").onclick=()=>$("repair-dialog").close();
+$("repair-retry").onclick=async()=>{try{const data=await api("/api/import/action",{action:"retry",courses:repairCourse});lastRepairPhase="working";$("repair-status").textContent=data.message;}catch(e){$("repair-status").textContent=e.message;}};
+$("repair-signin").onclick=()=>{$("repair-dialog").close();showSetup(2);importAction("open");};
+$("repair-upload").onclick=()=>{$("repair-dialog").close();openClassInfo(repairCourse);$("manual-materials").open=true;$("manual-materials").scrollIntoView({block:"start"});$("course-file").focus();};
+$("repair-sources").onclick=()=>{$("repair-dialog").close();openClassInfo(repairCourse);};
+$("chat-repair").onclick=()=>currentClass?openRepair(currentClass):message("Choose a class first.");
+$("repair-question-form").onsubmit=async event=>{event.preventDefault();try{const result=await api("/api/chat",{course_id:repairCourse,question:"Help fix missing materials: "+$("repair-question").value,consent:false});$("repair-answer").textContent=result.text;}catch(e){$("repair-answer").textContent=e.message;}};

@@ -9,7 +9,7 @@ import threading
 import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlencode,urlsplit,unquote
+from urllib.parse import urlencode,urlsplit,unquote,urljoin
 from .profile import data_directory
 from . import materials
 
@@ -17,10 +17,14 @@ HOST='https://brightspace.nyu.edu'
 MAX_FILE=20_000_000
 MAX_TOTAL=100_000_000
 class ImportError(ValueError):pass
+class NotFound(ImportError):pass
 
 class TextHTML(HTMLParser):
-    def __init__(self):super().__init__();self.parts=[];self.skip=0
+    def __init__(self):super().__init__();self.parts=[];self.skip=0;self.links=[]
     def handle_starttag(self,tag,attrs):
+        if tag in ('a','iframe','embed','object'):
+            attrs=dict(attrs);link=attrs.get('href') or attrs.get('src') or attrs.get('data')
+            if link:self.links.append(link)
         if tag in ('script','style'):self.skip+=1
         if tag in ('p','div','br','li','h1','h2','h3'):self.parts.append('\n')
     def handle_endtag(self,tag):
@@ -83,14 +87,34 @@ def roster(value):
 
 def topics(value):
     result=[]
-    def walk(node,depth=0):
+    def walk(node,trail='',depth=0):
         if depth>20 or len(result)>=200:return
+        if isinstance(node,list):
+            for child in node:walk(child,trail,depth+1)
+            return
         if not isinstance(node,dict) or node.get('IsHidden') or node.get('IsLocked'):return
+        trail=(trail+' / '+str(node.get('Title') or '')).strip(' /')[:1000]
         for item in node.get('Topics',[]):
-            if not item.get('IsHidden') and not item.get('IsLocked'):result.append(item)
-        for child in node.get('Modules',[]):walk(child,depth+1)
+            if len(result)>=200:break
+            if not item.get('IsHidden') and not item.get('IsLocked'):result.append(dict(item,_module_path=trail))
+        for child in node.get('Modules',[]):walk(child,trail,depth+1)
     walk(value)
     return result
+
+def content_path(url,cid):
+    """Only direct files inside this selected course's Brightspace content store."""
+    if not isinstance(url,str):return None
+    try:
+        p=urlsplit(urljoin(HOST+'/',url));decoded=unquote(p.path)
+        if p.scheme!='https' or p.netloc!='brightspace.nyu.edu' or p.query or p.fragment:return None
+        if '\\' in decoded or '..' in decoded.split('/') or '%' in decoded:return None
+        if not re.match(r'^/content/enforced/'+re.escape(str(cid))+r'(?:-|/)',decoded):return None
+        return p.path
+    except ValueError:return None
+
+def _filename(headers,title):
+    match=re.search(r"filename\*?=(?:UTF-8''|[\"'])?([^\";]+)",headers.get('content-disposition',''),re.I)
+    return unquote(match.group(1)).strip() if match else title
 
 def _suffix(headers,title):
     disposition=headers.get('content-disposition','')
@@ -105,14 +129,31 @@ def _suffix(headers,title):
 
 def import_course(course,get,le):
     """get(path, binary=False) uses an authenticated read-only session supplied by caller."""
-    cid=course['id'];local=materials.add_course(course['name'],selected=True);report={'course':course['name'],'course_id':local['id'],'saved':[],'issues':[],'dates':[],'synced_at':materials.stamp()};budget=0
-    def download(path,title,kind,source_url):
+    cid=course['id'];local=materials.add_course(course['name'],selected=True);report={'course':course['name'],'course_id':local['id'],'saved':[],'issues':[],'dates':[],'synced_at':materials.stamp(),'brightspace_id':cid};budget=0;visited=set()
+    def download(path,title,kind,source_url,context='',depth=0):
         nonlocal budget
+        if path in visited:return
+        visited.add(path)
         try:
             data,headers=get(path,True)
             if len(data)>MAX_FILE or budget+len(data)>MAX_TOTAL:raise ImportError('Import size limit reached; remaining files were not imported.')
             budget+=len(data);suffix=_suffix(headers,title)
+            filename=_filename(headers,title)
+            from .course_health import classify
+            children_before=len(report['saved'])
+            if suffix in ('.html','.htm') and depth<2:
+                html=TextHTML();html.feed(data.decode('utf-8',errors='replace'))
+                links=list(dict.fromkeys(html.links))[:10]
+                for link in links:
+                    target=content_path(urljoin(HOST+path,link),cid)
+                    if target:
+                        download(target,unquote(Path(urlsplit(target).path).name)[:200],kind,source_url,context+' / '+title,depth+1)
+                    elif re.search(r'\.(pdf|docx|pptx|xlsx)(?:[?#]|$)',link,re.I):
+                        report['issues'].append({'title':title,'reason':'A linked document is outside the permitted course-file route. Open the original page and upload the file if needed.','source_url':source_url})
+                if not plain(data.decode('utf-8',errors='replace')).strip() and len(report['saved'])>children_before:return
             text,coverage=extract(data,suffix)
+            category=classify(title,text,context+' / '+filename)
+            if kind=='assignment' and category!='syllabus':category='assignment'
             root=data_directory()/'brightspace'/'assets'
             if data_directory() not in root.resolve().parents:raise ImportError('Invalid private course storage location.')
             root.mkdir(parents=True,exist_ok=True,mode=0o700)
@@ -123,10 +164,10 @@ def import_course(course,get,le):
             if not file.exists():
                 fd=os.open(file,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
                 with os.fdopen(fd,'wb') as f:f.write(data)
-            doc=materials.add_material(local['id'],title,text,kind,'brightspace',cid+':'+path,source_url=source_url,coverage=coverage)
-            report['saved'].append({'id':doc['id'],'title':title,'coverage':coverage,'kind':kind})
+            doc=materials.add_material(local['id'],title,text,category,'brightspace',cid+':'+path,source_url=source_url,coverage=coverage,source_context=context+' / '+filename)
+            report['saved'].append({'id':doc['id'],'title':title,'coverage':coverage,'kind':category,'source_url':source_url})
         except Exception as exc:
-            report['issues'].append({'title':title,'reason':str(exc) if isinstance(exc,ImportError) else 'This source could not be read. Access may be restricted or the format unsupported.'})
+            report['issues'].append({'title':title,'reason':str(exc) if isinstance(exc,ImportError) else 'This source could not be read. Access may be restricted or the format unsupported.','source_url':source_url})
     prefix='/d2l/api/le/'+le+'/'+cid
     try:
         toc=get(prefix+'/content/toc')
@@ -136,9 +177,27 @@ def import_course(course,get,le):
             tid=str(topic.get('TopicId') or topic.get('Id') or '')
             if not tid.isdigit():continue
             title=str(topic.get('Title') or 'Course file')[:200]
-            kind='syllabus' if re.search(r'syllabus',title,re.I) else 'assignment' if re.search(r'assignment|problem set|homework|case prompt',title,re.I) else 'notes'
-            download(prefix+'/content/topics/'+tid+'/file',title,kind,HOST+'/d2l/le/content/'+cid+'/viewContent/'+tid+'/View')
+            source=HOST+'/d2l/le/content/'+cid+'/viewContent/'+tid+'/View'
+            from .course_health import classify
+            kind=classify(title,context=topic.get('_module_path',''))
+            direct=content_path(topic.get('Url'),cid)
+            if str(topic.get('TopicType','1'))=='3' and not direct:
+                report['issues'].append({'title':title,'reason':'Linked content is not a direct file in this course. Open the original and upload it if needed.','source_url':source})
+                continue
+            target=direct if str(topic.get('TopicType','1'))=='3' else prefix+'/content/topics/'+tid+'/file'
+            download(target,title,kind,source,topic.get('_module_path',''))
     except Exception:report['issues'].append({'title':'Course content','reason':'Content listing was not accessible. No full-course import is claimed.'})
+    try:
+        overview=get(prefix+'/overview')
+        text=plain(overview.get('Description'))
+        source=HOST+'/d2l/le/content/'+cid+'/Home'
+        if text.strip():
+            from .course_health import classify
+            doc=materials.add_material(local['id'],'Course overview',text,classify('Course overview',text),'brightspace',cid+':overview',source_url=source,coverage='overview_text')
+            report['saved'].append({'id':doc['id'],'title':doc['title'],'kind':doc['kind'],'coverage':'overview_text','source_url':source})
+        if overview.get('HasAttachment'):download(prefix+'/overview/attachment','Course overview attachment','other',source,'Course overview')
+    except NotFound:pass  # Brightspace explicitly reports no overview; not a failed document.
+    except Exception:report['issues'].append({'title':'Course overview / syllabus attachment','reason':'The separate course overview could not be checked. A syllabus may be posted there; open Brightspace and retry or upload it.'})
     try:
         folders=get(prefix+'/dropbox/folders/')
         if len(folders)>100:report['issues'].append({'title':'Assignments','reason':'Only the first 100 assignment folders were imported.'})
@@ -183,11 +242,17 @@ def _set(**kwargs):
 
 def command(name,payload=None):
     global _worker
-    if name not in ('open','discover','import','close'):raise ImportError('Unknown import action.')
+    if name not in ('open','discover','import','retry','close'):raise ImportError('Unknown import action.')
     if name=='import':
         if not isinstance(payload,list) or not payload or len(payload)>12 or any(not isinstance(x,str) or not x.isdigit() for x in payload):raise ImportError('Choose up to 12 classes for this semester.')
         allowed={c['id'] for c in status()['courses']}
         if not set(payload)<=allowed:raise ImportError('Choose classes from the discovered list.')
+    if name=='retry':
+        record=next((r for r in saved_reports() if r.get('course_id')==payload),None)
+        if not record or not str(record.get('brightspace_id','')).isdigit():
+            # Older report names are numeric and acquire this field in saved_reports().
+            raise ImportError('Open NYU sign-in, show your classes and select this class once before retrying it.')
+        payload={'id':record['brightspace_id'],'name':record['course']}
     if _worker is None or not _worker.is_alive():
         _worker=threading.Thread(target=_run,daemon=True);_worker.start()
     _set(phase='working',message='Opening local sign-in…' if name=='open' else 'Reading selected course information…')
@@ -203,8 +268,9 @@ def _run():
         with sync_playwright() as browser:
             versions={}
             def get(path,binary=False):
-                if not path.startswith('/d2l/api/') or '..' in path:raise ImportError('Invalid course request.')
+                if not (path.startswith('/d2l/api/') or re.match(r'^/content/enforced/[0-9]+(?:-|/)',path)) or '..' in unquote(path).split('/'):raise ImportError('Invalid course request.')
                 response=context.request.get(HOST+path,timeout=30000,max_redirects=0)
+                if response.status==404:raise NotFound('This course item was not found in Brightspace.')
                 if response.status in (401,403):raise ImportError('NYU did not authorize this course API request. Finish sign-in, or ask NYU about an approved integration. No restriction is bypassed.')
                 if not response.ok or response.status>=300:raise ImportError('Course access request failed. No import success is claimed.')
                 if int(response.headers.get('content-length','0'))>MAX_FILE:raise ImportError('File is too large for this prototype.')
@@ -240,11 +306,14 @@ def _run():
                             if not paging.get('HasMoreItems'):break
                         else:raise ImportError('Course list is larger than the prototype limit; no complete roster is claimed.')
                         _set(phase='choose_courses',courses=found,message=('No accessible course offerings were returned. NYU may restrict this API; no full roster is claimed.' if not found else 'Choose only the classes you want for this semester. Future and older classes may also appear in NYU’s enrollment list.'))
-                    elif name=='import':
-                        if not versions:raise ImportError('Show your classes after signing in first.')
+                    elif name in ('import','retry'):
+                        if not versions:
+                            for product in get('/d2l/api/versions/'):
+                                if product.get('ProductCode') in ('lp','le'):versions[product['ProductCode']]=product.get('LatestVersion')
+                            if not re.fullmatch(r'\d+\.\d+',str(versions.get('le',''))):raise ImportError('Sign into NYU and show your classes first.')
                         reports=[]
-                        for course in status()['courses']:
-                            if course['id'] in payload:reports.append(import_course(course,get,versions['le']))
+                        for course in ([payload] if name=='retry' else status()['courses']):
+                            if name=='retry' or course['id'] in payload:reports.append(import_course(course,get,versions['le']))
                         _set(phase='finished',reports=reports,message='Read the saved-file counts and any import issues. Restricted or unsupported sources are not marked imported.')
                 except Exception as exc:_set(phase='error',message=str(exc) if isinstance(exc,ImportError) else 'Local browser import could not finish. Check the optional browser installation and NYU sign-in, then retry. No successful import is claimed.')
     except Exception:_set(phase='error',message='The local course browser could not start. The app owner may need to install Chromium for Playwright.')
@@ -259,7 +328,10 @@ def saved_reports():
     reports=[]
     for path in root.glob('report-*.json'):
         if path.is_symlink() or path.stat().st_size>2000000:continue
-        try:reports.append(json.loads(path.read_text()))
+        try:
+            record=json.loads(path.read_text());cid=path.stem.removeprefix('report-')
+            if cid.isdigit():record['brightspace_id']=cid
+            reports.append(record)
         except (ValueError,OSError):continue
     return reports
 
@@ -289,8 +361,9 @@ def import_local_files(course,filename,data):
         try:
             if body is None:raise ImportError('File exceeds the per-file import limit.')
             text,coverage=extract(body,Path(name).suffix)
-            kind='syllabus' if 'syllabus' in name.lower() else 'assignment' if re.search(r'assignment|prompt|homework',name,re.I) else 'notes'
-            doc=materials.add_material(course,Path(name).name[:200],text,kind,'upload',course+':'+name,coverage=coverage)
+            from .course_health import classify
+            kind=classify(name,text)
+            doc=materials.add_material(course,Path(name).name[:200],text,kind,'upload',course+':'+name,coverage=coverage,source_context=name)
             report['saved'].append({'id':doc['id'],'title':doc['title'],'coverage':coverage})
         except Exception as exc:report['issues'].append({'title':name,'reason':str(exc) if isinstance(exc,ImportError) else 'File text could not be extracted.'})
     return report

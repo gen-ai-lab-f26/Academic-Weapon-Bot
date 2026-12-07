@@ -89,6 +89,7 @@ class CourseImportTests(PrivateBase):
             paths.append(path)
             if binary:return b'Fictional course syllabus and required practice.',{'content-type':'text/plain'}
             if path.endswith('/content/toc'):return {'Modules':[{'Topics':[{'TopicId':1,'Title':'Syllabus.txt'}]}]}
+            if path.endswith('/overview'):return {}
             if path.endswith('/dropbox/folders/'):return [{'Id':9,'Name':'Case exercise','Instructions':{'Text':'Reconcile the model.'},'DueDate':'2026-12-10T22:00:00Z'}]
             raise ValueError()
         report=course_import.import_course({'id':'12345','name':'Fictional Finance'},get,'1.82')
@@ -99,7 +100,7 @@ class CourseImportTests(PrivateBase):
         self.assertTrue(all('/submissions/' not in p and '/grades/' not in p for p in paths))
     def test_access_failure_is_not_a_successful_import(self):
         report=course_import.import_course({'id':'12345','name':'Fictional Finance'},Mock(side_effect=course_import.ImportError('Denied')),'1.82')
-        self.assertFalse(report['saved']);self.assertEqual(len(report['issues']),2)
+        self.assertFalse(report['saved']);self.assertEqual(len(report['issues']),3)
 
     def test_course_zip_import_extracts_supported_sources_and_reports_skips(self):
         import zipfile

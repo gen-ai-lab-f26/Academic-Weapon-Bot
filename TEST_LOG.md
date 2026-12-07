@@ -150,3 +150,19 @@ NYU Brightspace offers calendar subscription; the private link was added to `sec
 
 Limits: one user, one sync; only the next ~10 weeks; effort labels judged from Brightspace's event text (descriptions can be short), not from attached files or lecture notes.
 
+
+## Source repair and connection clarity iteration
+
+Trigger: Jacobo reported that classes with known syllabi displayed “Syllabus not imported,” lecture files were counted as transcripts, AI consent/provider setup was confusing, and exams/large assignments were visually indistinguishable. Screenshots show saved source counts; these do not establish correct coverage or identify the cause of every missing file.
+
+Implemented:
+- Added the Brightspace course overview/attachment route and bounded same-course linked-document handling. Original topic file identities are retained for file-type topic refreshes. External/cross-course links and encoded traversal remain blocked; permission denials are reported.
+- Separate syllabus, slide, transcript, assignment, reading and other-file categories; old automatic imports are reclassified on display. Manual category corrections survive refreshing the same source.
+- Per-class local source diagnosis with file errors/source links, single-class retry, reconnect, category review and document-upload fallback. Maintenance questions produce local diagnostics and actions without an API key or cloud request; they do not silently fetch anything.
+- Clear provider selector within the connection form, per-Mac readiness/dependency state, optional user-labelled billing account and explicit unknown key ownership. No stored key is returned. Missing providers disable ordinary chat send/web search and are distinguished from consent.
+- Source-balanced class study-brief context and the actual class name/file inventory, with no full-course-read claim. Calendar text/colour emphasis for exams and major project/model assignments; title-based suggestions do not become grade weights or alter dates.
+- In-app Google Desktop registration steps. Google account authorization remains required and unverified; no real registration or token exchange occurred here.
+
+Validation: `python3 -m unittest discover -s tests -q` passed **141 tests**. `node --check academic_assistant/static/app.js` passed. `node tests/test_provider_ui.cjs` passed readiness/unknown-owner/dependency checks using a minimal DOM stub. HTML element-reference check found no missing IDs or duplicate IDs. New fictional fixtures cover overview-only syllabus attachment, module/file classification, linked same-course files, empty HTML wrappers, unsafe-path rejection, category persistence, class-scoped diagnostics, source-balanced briefs, provider-status redaction and HTTP repair/configuration routes.
+
+Limits: no live NYU session, missing-syllabus recovery, Google account registration/sign-in, paid model/web request, visual browser review or real-student retest was performed in this development environment. After updating the Mac, retry one affected class, open its syllabus and slides, configure an authorized provider account, and test both a natural conversation and a source-specific class question. These are the next acceptance checks, not completed evidence.

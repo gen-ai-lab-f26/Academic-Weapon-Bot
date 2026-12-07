@@ -94,3 +94,35 @@ def configure(provider,key,model=None):
     with os.fdopen(fd,'w') as f:f.write('\n'.join(lines)+'\n')
     tmp.replace(path);os.environ.update(changes)
     return available()
+
+
+def connection_status():
+    """Configured is not verified; key ownership cannot be inferred from an opaque key."""
+    from .profile import data_directory
+    path=data_directory()/'provider_labels.json'
+    try:labels=json.loads(path.read_text()) if path.exists() and not path.is_symlink() else {}
+    except (ValueError,OSError):labels={}
+    ready=available()
+    return {name:{'configured':ready[name], 'key_present':bool(os.environ.get(env)),
+                  'dependency_ready':name!='claude' or assignments.Anthropic is not None,
+                  'billing_label':labels.get(name,{}).get('label','Owner not specified'),
+                  'ownership_verified':False,
+                  'model':os.environ.get(model,default)}
+            for name,env,model,default in [('claude','ANTHROPIC_API_KEY','ANTHROPIC_MODEL',assignments.MODEL),
+                                         ('openai','OPENAI_API_KEY','OPENAI_MODEL','gpt-4.1-mini')]}
+
+def label_connection(provider,label):
+    from .profile import data_directory
+    import secrets
+    if provider not in ('claude','openai') or not isinstance(label,str) or not label.strip() or len(label)>80:
+        raise ProviderError('Add a short label such as My account or Team demo account.')
+    p=data_directory()/'provider_labels.json'
+    if p.is_symlink():raise ProviderError('Invalid connection-label location.')
+    try:values=json.loads(p.read_text()) if p.exists() else {}
+    except (ValueError,OSError):values={}
+    values[provider]={'label':label.strip()}
+    temp=p.with_name(secrets.token_hex(8)+'.tmp')
+    fd=os.open(temp,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+    with os.fdopen(fd,'w') as f:json.dump(values,f)
+    temp.replace(p)
+    return connection_status()

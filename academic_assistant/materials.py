@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from .profile import data_directory
 
 _LOCK = threading.RLock()
-KINDS = ('lecture', 'assignment', 'syllabus', 'notes')
+KINDS = ('lecture', 'slides', 'assignment', 'syllabus', 'notes', 'reading', 'other')
 
 def stamp():
     return datetime.now(timezone.utc).isoformat()
@@ -73,7 +73,7 @@ def calendar_courses(items):
 
 
 def add_material(course, title, text, kind='lecture', origin='manual', external_id=None,
-                 modified_at=None, source_url=None, coverage=None):
+                 modified_at=None, source_url=None, coverage=None, source_context=None):
     title = _text(title, 200, 'document title')
     text = _text(text, 200000, 'document text (maximum 200,000 characters)')
     if kind not in KINDS or origin not in ('manual', 'drive', 'calendar', 'brightspace', 'upload'):
@@ -85,15 +85,23 @@ def add_material(course, title, text, kind='lecture', origin='manual', external_
         db = _load()
         if course not in db['courses']:
             raise ValueError('Choose a class first')
+        previous=db['materials'].get(key,{})
+        if previous.get('category_override'):kind=previous['kind']
         db['materials'][key] = dict(id=key, course_id=course, title=title, text=text, kind=kind,
             origin=origin, modified_at=modified_at, saved_at=stamp(), source_url=source_url,
-            active=True, coverage=coverage, version=hashlib.sha256(text.encode()).hexdigest())
+            active=True, coverage=coverage, source_context=source_context, category_override=previous.get('category_override',False), version=hashlib.sha256(text.encode()).hexdigest())
         _save(db)
     return db['materials'][key]
 
 def library():
     with _LOCK:
         db = _load()
+    # Classify old automatic imports on read; preserve student-assigned categories.
+    from .course_health import classify
+    for m in db['materials'].values():
+        if m['origin'] in ('brightspace','upload') and not m.get('category_override'):
+            detected=classify(m['title'],m['text'],m.get('source_context') or '')
+            if detected!='other' or m['kind']!='assignment':m['kind']=detected
     active={k for k,c in db['courses'].items() if c.get('active',True)}
     return {'all_courses':list(db['courses'].values()),'courses':[c for k,c in db['courses'].items() if k in active], 'materials': [dict((k,v) for k,v in m.items() if k != 'text')
             for m in db['materials'].values() if m.get('active',True) and m['course_id'] in active],
@@ -182,3 +190,33 @@ def select_semester(ids):
         for key,c in db['courses'].items():c['active']=key in ids
         _save(db)
     return library()
+
+
+def recategorize(key, kind):
+    if kind not in KINDS:raise ValueError('Choose a listed material type.')
+    with _LOCK:
+        db=_load()
+        if key not in db['materials']:raise ValueError('Material not found.')
+        db['materials'][key]['kind']=kind
+        db['materials'][key]['category_override']=True
+        _save(db)
+    return {'saved':True}
+
+
+def overview_passages(course,limit=6):
+    """Bounded representative sources for an explicit class overview, not a full-course claim."""
+    library_value=library()
+    docs=[m for m in library_value['materials'] if m['course_id']==course]
+    ranked=sorted(docs,key=lambda m:(('syllabus','assignment','slides','lecture','reading','notes','other').index(m['kind']),m['title']))
+    all_passages=retrieve(course,'',limit=2000,fallback=True)
+    selected=[];seen=set()
+    # One excerpt per category, then fill with other documents. Never cross classes.
+    for distinct in (True,False):
+        kinds={p.get('kind') for p in selected}
+        for doc in ranked:
+            if len(selected)>=limit:return selected
+            if doc['id'] in seen or (distinct and doc['kind'] in kinds):continue
+            passage=next((p for p in all_passages if p['material_id']==doc['id']),None)
+            if passage:
+                selected.append(dict(passage,kind=doc['kind']));seen.add(doc['id']);kinds.add(doc['kind'])
+    return selected
