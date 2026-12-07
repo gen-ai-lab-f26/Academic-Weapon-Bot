@@ -6,7 +6,7 @@
 - **Session date:** December 6, 2026, based on Jacobo's December 7 report that the test was yesterday.
 - **Observer/reporter:** Jacobo. This is a team-reported session, not independently observed by the coding assistant.
 - **Coaching:** Jacobo explicitly confirmed no hints were given.
-- **Retest:** **No retest occurred.** Jacobo corrected the earlier answer on December 7. The previous statement that a retest occurred was incorrect and has been removed. The December 7 changes below have not been retested with U1.
+- **Retest update, reported December 7:** Jacobo now reports that U1 used the incorporated changes in a follow-up session. The student said the app looked good overall; remaining annoyances were having to pay/configure an API key and some organizational issues. Exact retest timing, commit, prompts, coaching and task-by-task outcomes were not recorded. The earlier “no retest” correction described the state before this newly reported follow-up. This is qualitative usability feedback, not a verified source-accuracy or missing-material recovery pass.
 - **Version:** exact branch/commit and model/API configuration not recorded. Supplied screenshots show an earlier green interface; one shows “Claude is not connected on this Mac.” They establish interface/coverage confusion, not a successful model request or Google authorization. Jacobo separately reports a conversation took place.
 - **Method:** notes reconstructed from Jacobo's report and supplied screenshots. No timed recording, raw chat transcript, source-answer ground truth or exact task wording supplied. Feedback below is paraphrased, not verbatim quotation.
 
@@ -36,12 +36,21 @@ This is useful qualitative evidence, not a measured time saving or proof of supe
 
 - Dedicated **Add materials** navigation, class selector, file upload and pasted text. Saved files are grouped in expandable source categories. Manual additions remain local and available to that class's retrieval. Adding text does not create/change calendar events.
 - Added announcement and course-content categories with editable classification. Query-aware lexical retrieval boosts relevant study/deadline categories and gives other matching documents an opportunity before one long deck fills every slot. Relevance remains necessary; source type does not establish correctness, authority, recency or completeness. Conflicting source dates are retained.
-- Tutor instructions now request task requirements, connected concepts, worked reasoning/examples and practical next steps when appropriate. Existing quote checks remain. This prompt change has not yet been validated against a real model in this iteration.
+- Tutor instructions now request task requirements, connected concepts, worked reasoning/examples and practical next steps when appropriate. Existing quote checks remain. The reported retest provides general usability feedback, without a response transcript or a specific depth/accuracy measurement.
 - **Find sources · no key:** local excerpts with locators plus a reviewable/copyable study pack for manual use in the student's own chatbot. No AI is generated or provider contacted by this mode; this is not a free hosted chatbot or a connection to a consumer subscription.
 - More compact study header and grouped source controls, retaining the consistent blue interface.
 
-## Checks and next retest
+## Automated checks and reported retest
 
 185 Python tests pass. Provider-readiness/keyless UI, motion, upcoming-date and JS syntax checks pass. HTML IDs/script targets checked. New fixtures cover category priority, relevance over category, multiple-document coverage, conflicting date preservation, local search with AI off, missing token denial and cross-class isolation. No real model, Brightspace or Drive requests were made in development.
 
-For a new observed retest on this revision: ask U1 to add the previously missing reflection material to the right class without hints, find/open the saved source, ask the same reflection question using the same model/settings, and assess whether the answer uses the newly added evidence. Separately try source search with AI off. Record time, actions, problems and exact outcomes; do not prefill Pass. Live tutor depth, new upload discoverability and actual connector behavior remain unverified.
+### Retest outcome as reported
+
+| Concern | Follow-up feedback | Status supported by this report |
+| --- | --- | --- |
+| General experience after changes | Student said everything else looked good | Positive qualitative feedback; not a complete task-by-task pass |
+| API access | Having to pay for an API key was annoying | Adoption barrier remains; local source finder is available, but no free hosted AI |
+| Organization | Some organizational issues remained | Partial improvement; exact controls/issues not specified |
+| Missing source, answer depth and source links | No specific action/result supplied | Not independently checked; do not mark recovery or citation accuracy as passed |
+
+The observer did not report opening answer source links to verify support, nor adding a particular missing assignment document during the retest. Those were previously suggested checks, not observed outcomes. No time saving, retrieval completeness or answer-quality score is inferred. Two sessions with U1 still count as one outside participant.
