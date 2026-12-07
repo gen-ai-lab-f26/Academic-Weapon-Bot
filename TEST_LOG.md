@@ -1,5 +1,17 @@
 # Evaluation and testing log
 
+## Current evidence summary — December 7, 2026
+
+- **Baseline run:** Daniel's December 4 manual, plain ChatGPT and connected-Claude comparisons are recorded in [docs/BASELINE.md](docs/BASELINE.md). This is a teammate self-test with one run per workflow, not outside-user evidence or proof of general superiority.
+- **Real failure, fix and retest recorded:** Daniel's real Claude walkthrough initially failed every tutor question because real model responses did not match the fake client's perfect JSON. The December 6 late/night entries below record parsing/quote/retrieval fixes and actual Mac retests. Syllabus and unanswerable questions passed; exam-prep evidence was partial. Do not treat later automated checks as a new live provider test.
+- **Outside testers:** still pending documented sessions with 2–3 people outside the team. Jacobo reported a friend's confusion, but no complete observed session/retest is recorded. No invented tester outcomes.
+- **Latest integration checks:** all 177 Python tests passed on December 7 against the latest combined design/student-workspace files. Provider-readiness, motion lifecycle and upcoming-date JavaScript checks and JS syntax passed. Fictional fixtures only; no new paid calls or NYU/Drive authorization.
+- **Visual/live release check:** Jacobo supplied screenshots during design iteration. The newest consistent cobalt theme still needs a full Mac walkthrough after integration, including onboarding, import, real chat/citations and calendar. Google Drive authorization and recovery of remaining syllabi remain unverified.
+- **Submission still needs:** documented outside tests plus a fix/retest, final Product Page evidence/video, slides and live-demo rehearsal.
+
+Older dated entries below describe the state at the time; pending claims there are not the current summary.
+
+
 
 ## Functionality iteration: beyond calendar-only context
 
@@ -68,7 +80,7 @@ Covered: saved profile reload after preferences change; profile storage inside c
 
 Additional smoke check: ran terminal setup with fictional numbered answers, then a separate plan command. Confirmed persisted preferences and zero network calls. Passed. Not yet tested on either teammate's Mac.
 
-## Fair baseline plan — NOT RUN
+## Original baseline plan — superseded by the December 4 results
 Accuracy comparison: give plain ChatGPT the same underlying course materials available to the agent. Use fixed tasks and independently record correct answers, citations and source versions. Separately compare end-to-end effort from unconnected sources, including setup/import time and manual steps. Do not claim a gain from deliberately withholding evidence from the baseline.
 
 | Structured check | Expected behavior | Actual result |
@@ -85,7 +97,7 @@ Record elapsed time, manual steps, factual correctness, source support, cost, an
 ## Outside testers — NOT RUN
 Recruit 2–3 students outside Jacobo/Daniel's team. Give tasks without coaching. Record anonymized observations, failures, changes and retests. Keep personal course content out of this log.
 
-## Real failure caught and fixed
+## Real failure caught and fixed — recorded teammate evidence
 See "2026-12-06: Assignments view, real-use failure and fix" below. Found by Daniel (the target user) on his own course materials; outside-tester failures still pending.
 
 ## 2026-11-29: template-repository transfer
