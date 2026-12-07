@@ -1,3 +1,7 @@
+# Implemented workspace iteration and limits
+
+Current implementation details and test procedure: [STUDENT_APP.md](STUDENT_APP.md). The three main pages are Home, Calendar and Academic Weapon Chatbot. Goals and connections are edited from Home; class source details open from a class card. The first-run setup covers goals, calendar, notes and source review. The student controls the chat task through natural language; mode selection is not required. Local class chat/retrieval and the optional dedicated Drive service-account connector are now implemented for evaluation; live model/Drive quality is not yet validated. The earlier document below is a design contract and includes pending capabilities; do not treat all of it as implemented.
+
 # Student experience and assistant behavior contract
 
 Status: December 1, 2026. Implemented: local profile, static student page structure, saved-record comparison with fictional passage inspection, local homepage snapshot summaries, developer request-plan preview. Pending: assignment import, searchable course passages, actual source opening/page highlighting, tutoring, notifications, transcript/calendar integrations, model connection and claim review.
@@ -42,3 +46,4 @@ Keep source retrieval and verification independent of the model adapter so the s
 
 ## Accessibility and motion
 Use semantic headings, visible keyboard focus, descriptive controls, readable dates with timezones and status text. Never communicate uncertainty through color alone. Evidence uses native details/summary disclosure controls. Keep motion short and decorative, honor prefers-reduced-motion, and never animate a critical warning away. Browser/screen-reader and mobile testing are still required.
+

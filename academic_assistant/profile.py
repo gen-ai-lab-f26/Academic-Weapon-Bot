@@ -54,3 +54,27 @@ def load_profile():
     if not path.exists():
         return None
     return validate(json.loads(path.read_text()))
+
+
+def load_secrets():
+    """Read KEY=VALUE pairs from secrets.env in the data directory.
+
+    Sets each key in os.environ only when the variable is not already present.
+    Skips blank lines and lines beginning with #. Never logs values.
+    Raises ValueError (via data_directory) if the data directory is inside a
+    git checkout.
+    """
+    path = data_directory() / "secrets.env"
+    if not path.exists():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        value = value.strip()
+        if key and key not in os.environ:
+            os.environ[key] = value

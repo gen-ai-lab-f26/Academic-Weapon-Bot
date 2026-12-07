@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const source=fs.readFileSync('academic_assistant/static/app.js','utf8');
+const a=source.indexOf('function upcomingSnapshot('),b=source.indexOf('function renderUpcomingPanel(',a);
+const context={Intl,Date};vm.createContext(context);vm.runInContext(source.slice(a,b),context);
+const now=new Date('2026-12-07T15:00:00Z');
+const rows=[{id:'passed',due_at:'2026-12-07T13:00:00Z'},{id:'today-unknown-time',due_at:'2026-12-07T00:00:00-05:00',all_day:true},{id:'exam',due_at:'2026-12-08T17:00:00-05:00'},{id:'later',due_at:'2026-12-24T17:00:00-05:00'},{id:'invalid',due_at:'not a date'}];
+const original=JSON.stringify(rows),result=context.upcomingSnapshot(rows,now);
+assert.deepEqual(Array.from(result.upcoming,x=>x.id),['today-unknown-time','exam','later']);
+assert.deepEqual(Array.from(result.week,x=>x.id),['today-unknown-time','exam']);
+assert.equal(result.focus.id,'today-unknown-time');assert.equal(JSON.stringify(rows),original,'agenda must not rewrite source dates');
+assert.equal(context.upcomingSnapshot([],now).focus,null);
+console.log('Upcoming agenda date, missing-time, ordering and empty-state checks passed.');
