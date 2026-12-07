@@ -66,3 +66,11 @@ Colours always have accompanying text labels. Exam titles open a prefilled exam-
 Unit/endpoint fixtures are not live NYU/Google/provider validation. The development environment has not authenticated to the student's classes or verified recovery of their missing syllabi. Browser visual behavior and real model quality must be tested on a Mac. Google registration/authorization, provider credit and NYU access must be configured by authorized account holders. Outside-user testing and a fix/retest remain essential assignment evidence.
 
 Pending: exhaustive semantic retrieval, full-course automatic analysis, OCR/audio/video ingestion, native Granola integration, push deadline notifications, NYU-supported managed integration, remote multi-user hosting and verified grade-weight extraction. Do not present these as working features.
+
+## Semester selection and optional AI setup update
+
+Setup now has five steps: goals, Brightspace, Drive, optional AI, then class review. Brightspace import checkboxes save the actual semester choice, excluding previously active extra classes while retaining their data. Calendar and Drive discovery do not automatically include new classes. Older installations receive a class-selection review if they never saved an explicit semester choice. Prototype samples require explicit inclusion.
+
+Send becomes Set up AI when a key is absent and Turn on AI when disabled, keeping the message draft. The setup guide links to official key pages and explains separate API billing. The persistent local AI switch blocks chat generation, public research and legacy AI endpoints when off, without deleting keys. Per-conversation data consent is still required. Source import and local repair diagnostics remain available.
+
+Course imports also check up to 40 accessible module descriptions for text and permitted same-course file links. Reports distinguish content, overview and assignment access: successfully importing assignments does not prove the syllabus and slides were checked. Access restrictions are not bypassed. Live recovery of the reported missing syllabi remains unverified.

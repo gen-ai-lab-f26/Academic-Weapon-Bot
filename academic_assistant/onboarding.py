@@ -20,18 +20,18 @@ def status():
         if not p.exists():return {'complete':False,'step':1}
         if p.is_symlink():raise SetupError('Setup could not be loaded safely.')
         value=json.loads(p.read_text())
-        return {'complete':bool(value.get('complete')),'step':max(1,min(4,int(value.get('step',1))))}
+        return {'complete':bool(value.get('complete')),'step':max(1,min(5,int(value.get('step',1))))}
 
 def save(step=None,complete=False):
     with _LOCK:
         current=status()
         if step is not None:
-            if type(step) is not int or not 1<=step<=4:raise SetupError('Choose a setup step.')
+            if type(step) is not int or not 1<=step<=5:raise SetupError('Choose a setup step.')
             if step>1 and not load_profile():raise SetupError('Save your goals before connecting sources.')
             current['step']=step
         if complete:
             if not load_profile():raise SetupError('Save your goals first.')
-            current.update(complete=True,step=4)
+            current.update(complete=True,step=5)
         p=_path();p.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
         tmp=p.with_name('onboarding-'+uuid.uuid4().hex+'.tmp')
         fd=os.open(tmp,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)

@@ -123,7 +123,7 @@ def sync(session=None):
             pending.append((name,f,text,url))
         active=[]
         for name,f,text,url in pending:
-            course=materials.add_course(name)
+            course=materials.add_course(name,discovered=True)
             doc=materials.add_material(course['id'],f['name'],text,origin='drive',external_id=f['id'],
                 modified_at=f.get('modifiedTime'),source_url=url)
             active.append(doc['id'])

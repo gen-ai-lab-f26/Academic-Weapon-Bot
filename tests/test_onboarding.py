@@ -39,7 +39,8 @@ class OnboardingTests(unittest.TestCase):
         self.assertIn('ANTHROPIC_API_KEY=fictional-existing-key',p.read_text())
         self.assertIn('BRIGHTSPACE_ICAL_URL='+LINK,p.read_text())
         self.assertEqual(p.stat().st_mode&0o777,0o600)
-        self.assertEqual(len(materials.library()['courses']),1)
+        self.assertEqual(len(materials.library()['courses']),0)
+        self.assertEqual(len(materials.library()['all_courses']),1)
     def test_failed_calendar_does_not_save_private_link(self):
         opener=Mock(side_effect=OSError('failure '+LINK))
         with self.assertRaises(onboarding.SetupError) as ctx:onboarding.connect_calendar(LINK,opener=opener)

@@ -21,7 +21,7 @@ STATIC = Path(__file__).parent / "static"
 def student_calendar(value=None):
     value=dict(calendar_feed.view() if value is None else value)
     all_courses=materials.library()['all_courses']
-    hidden={c['name'].strip().casefold() for c in all_courses if not c.get('active',True)}
+    included={c['name'].strip().casefold() for c in all_courses if c.get('active',True)}
     items=list(value.get('items',[]))
     reports=course_import.saved_reports()
     value['content_imported']=sum(len(r.get('saved',[])) for r in reports)
@@ -36,7 +36,8 @@ def student_calendar(value=None):
     items.sort(key=lambda i:i['due_at'])
     profile=load_profile()
     items=[dict(i,emphasis=course_health.calendar_emphasis(i,profile)) for i in items]
-    value['items']=[i for i in items if i.get('course','').strip().casefold() not in hidden]
+    value['unselected_items']=sum((i.get('course','').strip().casefold() if i.get('course')!='Course not named' else 'unassigned calendar items') not in included for i in items)
+    value['items']=[i for i in items if (i.get('course','').strip().casefold() if i.get('course')!='Course not named' else 'unassigned calendar items') in included]
     return value
 
 
@@ -120,7 +121,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path == "/api/state":
                 self.send_data(200, {"profile": load_profile(), "uses": USES, "goals": GOALS, "styles": STYLES,
-                                     "tools": TOOLS, "courses": saved_courses(), "onboarding": onboarding.status(), "providers":providers.available(),"provider_connections":providers.connection_status()})
+                                     "tools": TOOLS, "courses": saved_courses(), "onboarding": onboarding.status(), "providers":providers.available(),"provider_connections":providers.connection_status(),"ai_preferences":providers.ai_preferences()})
             elif path == "/api/library":
                 self.send_data(200, {**materials.library(), "drive": onboarding.drive_setup_status()})
             elif path == "/api/import/status":
@@ -153,6 +154,7 @@ class Handler(BaseHTTPRequestHandler):
             value = json.loads(self.rfile.read(length))
             if not isinstance(value, dict):
                 raise ValueError("Expected a JSON object")
+            if path in ("/api/assignments","/api/calendar/effort") and not providers.ai_preferences()["enabled"]:raise ValueError("AI is switched off on this Mac.")
             if path == "/api/import/file":
                 import base64
                 try:
@@ -160,6 +162,8 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_data(200,course_import.import_local_files(value.get('course_id'),value.get('filename'),data))
                 except (course_import.ImportError,ValueError) as exc:
                     self.send_data(400,{'error':str(exc) if isinstance(exc,course_import.ImportError) else 'The file upload was invalid.'})
+            elif path == '/api/ai/preferences':
+                self.send_data(200,providers.ai_preferences(value.get('enabled')))
             elif path == '/api/course/health':
                 self.send_data(200,course_health.inspect(value.get('course_id')))
             elif path == '/api/material/category':
@@ -202,10 +206,10 @@ class Handler(BaseHTTPRequestHandler):
                 materials.calendar_courses(result['items'])
                 self.send_data(200,student_calendar(result))
             elif path == "/api/onboarding/sample-notes":
-                course=materials.add_course('FIN-UB 103 Sample Corporate Finance')
+                course=materials.add_course('FIN-UB 103 Sample Corporate Finance',selected=False)
                 content=(Path(__file__).parent.parent/'samples'/'sample-finance-notes.md').read_text()
                 materials.add_material(course['id'],'Invented finance practice notes',content,'lecture','manual','sample-finance-notes')
-                self.send_data(200,{'saved':True})
+                self.send_data(200,{'saved':True,'message':'Sample notes saved. Include the sample class explicitly in Classes this semester to use it.'})
             elif path == "/api/connect/calendar":
                 try:self.send_data(200,student_calendar(onboarding.connect_calendar(value.get('link'))))
                 except onboarding.SetupError as exc:self.send_data(400,{'error':str(exc)})

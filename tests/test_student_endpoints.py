@@ -35,8 +35,10 @@ class StudentEndpoints(unittest.TestCase):
             status,value=self.request('/api/calendar/import',{'ics_text':text})
         self.assertEqual(status,200);labels.assert_not_called()
         library=self.request('/api/library')[1]
-        self.assertEqual(len(library['courses']),1)
-        self.assertEqual(library['materials'][0]['origin'],'calendar')
+        self.assertEqual(len(library['courses']),0)
+        self.assertEqual(len(library['all_courses']),1)
+        self.request('/api/semester',{'courses':[library['all_courses'][0]['id']]})
+        self.assertEqual(self.request('/api/library')[1]['materials'][0]['origin'],'calendar')
     def test_effort_estimate_requires_consent(self):
         with patch('academic_assistant.calendar_feed.label_items') as labels:
             self.assertEqual(self.request('/api/calendar/effort',{})[0],400)
@@ -64,8 +66,10 @@ class StudentEndpoints(unittest.TestCase):
         labels.assert_not_called();self.assertEqual(status,200);self.assertEqual(value['source'],'sample')
         self.assertEqual(self.request('/api/onboarding/sample-notes',{})[0],200)
         library=self.request('/api/library')[1]
-        self.assertTrue(library['courses'])
-        self.assertTrue(any(d['kind']=='lecture' for d in library['materials']))
+        self.assertFalse(library['courses'])
+        self.assertTrue(library['all_courses'])
+        self.request('/api/semester',{'courses':[c['id'] for c in library['all_courses']]})
+        self.assertTrue(any(d['kind']=='lecture' for d in self.request('/api/library')[1]['materials']))
         self.assertFalse(library['drive']['configured'])
         self.assertEqual(self.request('/api/onboarding',{'complete':True})[0],200)
         self.assertTrue(self.request('/api/state')[1]['onboarding']['complete'])

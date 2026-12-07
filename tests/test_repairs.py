@@ -99,6 +99,7 @@ class SourceRepairTests(PrivateBase):
         self.assertEqual((Path(self.tmp.name)/'provider_labels.json').stat().st_mode&0o777,0o600)
     def test_calendar_exam_and_model_highlights_do_not_invent_weights_or_dates(self):
         from academic_assistant.web import student_calendar
+        materials.add_course('Finance',selected=True)
         items=[{'id':'a','course':'Finance','title':'Final exam','due_at':'2026-12-10T17:00:00Z'},{'id':'b','course':'Finance','title':'LBO model','due_at':'2026-12-11T17:00:00Z'},{'id':'c','course':'Finance','title':'Office hours','due_at':'2026-12-12T17:00:00Z'}]
         result=student_calendar({'items':items})['items']
         self.assertEqual([i['emphasis']['category'] for i in result],['exam','major','standard'])

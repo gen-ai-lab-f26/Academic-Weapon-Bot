@@ -22,6 +22,7 @@ def _openai(payload,opener=None):
     except Exception:raise ProviderError('OpenAI could not finish the request. Check the connection, model setting and API credit.') from None
 
 def generate(payload,system,provider='claude',client=None):
+    if not ai_preferences()['enabled']:raise ProviderError('AI is switched off on this Mac. Turn it on in AI setup before sending.')
     if provider=='claude':
         if client is None:
             if not available()['claude']:raise ProviderError('Claude is not connected on this computer yet. Ask the app owner to enable it.')
@@ -41,6 +42,7 @@ def _safe_url(url):
     except ValueError:return False
 
 def web_search(query,provider='claude',consent=False,client=None):
+    if not ai_preferences()['enabled']:raise ProviderError('AI is switched off on this Mac.')
     if consent is not True:raise ProviderError('Confirm the public search query before searching the web.')
     if not isinstance(query,str) or not query.strip() or len(query)>500:raise ProviderError('Write a public research query up to 500 characters, without private class information.')
     sources=[];text=''
@@ -126,3 +128,19 @@ def label_connection(provider,label):
     with os.fdopen(fd,'w') as f:json.dump(values,f)
     temp.replace(p)
     return connection_status()
+
+
+def ai_preferences(enabled=None):
+    """Local opt-in switch; disabled blocks provider requests without deleting keys."""
+    from .profile import data_directory
+    import secrets
+    p=data_directory()/'ai_preferences.json'
+    if p.is_symlink():raise ProviderError('Invalid AI preference storage.')
+    if enabled is not None:
+        if type(enabled) is not bool:raise ProviderError('Choose AI on or off.')
+        p.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+        tmp=p.with_name(secrets.token_hex(8)+'.tmp');fd=os.open(tmp,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+        with os.fdopen(fd,'w') as f:json.dump({'enabled':enabled,'decided':True},f)
+        tmp.replace(p)
+    try:return json.loads(p.read_text()) if p.exists() else {'enabled':True,'decided':False}
+    except (ValueError,OSError):raise ProviderError('AI settings could not be read.') from None

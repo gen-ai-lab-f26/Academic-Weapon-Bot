@@ -222,7 +222,11 @@ class EndpointTests(unittest.TestCase):
         with patch.object(cf, "events_to_assignments", side_effect=lambda ev, now=None: real(ev, now=NOW)):
             status, value, raw = self.call("/api/calendar/import", {"ics_text": SAMPLE_ICS})
         self.assertEqual(status, 200)
-        self.assertEqual(len(value["items"]), 3)
+        self.assertEqual(len(value["items"]), 0)
+        courses=self.call("/api/library")[1]["all_courses"]
+        self.call("/api/semester",{"courses":[c["id"] for c in courses]})
+        value=self.call("/api/calendar")[1]
+        self.assertEqual(len(value["items"]),3)
         self.assertTrue(value["connected"])
         self.assertFalse(value["ai_ready"])
         self.assertEqual(value["items"][0]["effort"], "unlabeled")
@@ -249,3 +253,4 @@ class EndpointTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

@@ -129,7 +129,7 @@ def _suffix(headers,title):
 
 def import_course(course,get,le):
     """get(path, binary=False) uses an authenticated read-only session supplied by caller."""
-    cid=course['id'];local=materials.add_course(course['name'],selected=True);report={'course':course['name'],'course_id':local['id'],'saved':[],'issues':[],'dates':[],'synced_at':materials.stamp(),'brightspace_id':cid};budget=0;visited=set()
+    cid=course['id'];local=materials.add_course(course['name'],selected=True);report={'course':course['name'],'course_id':local['id'],'saved':[],'issues':[],'dates':[],'synced_at':materials.stamp(),'brightspace_id':cid,'sections':{}};budget=0;visited=set()
     def download(path,title,kind,source_url,context='',depth=0):
         nonlocal budget
         if path in visited:return
@@ -168,10 +168,38 @@ def import_course(course,get,le):
             report['saved'].append({'id':doc['id'],'title':title,'coverage':coverage,'kind':category,'source_url':source_url})
         except Exception as exc:
             report['issues'].append({'title':title,'reason':str(exc) if isinstance(exc,ImportError) else 'This source could not be read. Access may be restricted or the format unsupported.','source_url':source_url})
+    module_reads=0
+    def read_module_descriptions(node,trail='',depth=0):
+        nonlocal module_reads
+        if not isinstance(node,dict) or depth>20 or node.get('IsHidden') or node.get('IsLocked'):return
+        title=str(node.get('Title') or 'Course module')[:200];trail=(trail+' / '+title)[-1000:]
+        description=node.get('Description')
+        module_id=str(node.get('ModuleId') or '')
+        if description is None and module_id.isdigit():
+            if module_reads<40:
+                module_reads+=1
+                try:description=get(prefix+'/content/modules/'+module_id).get('Description')
+                except Exception as exc:report['issues'].append({'title':title+' · module description','reason':str(exc) if isinstance(exc,ImportError) else 'Module description could not be checked.'})
+            elif module_reads==40:
+                module_reads+=1;report['issues'].append({'title':'Module descriptions','reason':'Only the first 40 module descriptions were checked.'})
+        text=plain(description)
+        if text.strip():
+            from .course_health import classify
+            mid=str(node.get('ModuleId') or hashlib.sha256(trail.encode()).hexdigest()[:12])
+            source=HOST+'/d2l/le/content/'+cid+'/Home'
+            doc=materials.add_material(local['id'],title+' · module description',text[:200000],classify(title,text,trail),'brightspace',cid+':module:'+mid,source_url=source,coverage='module_description',source_context=trail)
+            report['saved'].append({'id':doc['id'],'title':doc['title'],'kind':doc['kind'],'coverage':'module_description','source_url':source})
+            html=TextHTML();html.feed(str(description.get('Html') or '') if isinstance(description,dict) else str(description or ''))
+            for link in list(dict.fromkeys(html.links))[:10]:
+                target=content_path(link,cid)
+                if target:download(target,unquote(Path(urlsplit(target).path).name)[:200],'other',source,trail)
+        for child in node.get('Modules',[]):read_module_descriptions(child,trail,depth+1)
     prefix='/d2l/api/le/'+le+'/'+cid
     try:
         toc=get(prefix+'/content/toc')
+        read_module_descriptions(toc)
         extracted_topics=topics(toc)
+        report['sections']['content']={'status':'read','visible_topics':len(extracted_topics)}
         if len(extracted_topics)>=200:report['issues'].append({'title':'Course content','reason':'The 200-topic limit was reached; additional sources may not be imported.'})
         for topic in extracted_topics:
             tid=str(topic.get('TopicId') or topic.get('Id') or '')
@@ -186,9 +214,13 @@ def import_course(course,get,le):
                 continue
             target=direct if str(topic.get('TopicType','1'))=='3' else prefix+'/content/topics/'+tid+'/file'
             download(target,title,kind,source,topic.get('_module_path',''))
-    except Exception:report['issues'].append({'title':'Course content','reason':'Content listing was not accessible. No full-course import is claimed.'})
+    except Exception as exc:
+        reason=str(exc) if isinstance(exc,ImportError) else 'Content listing could not be read.'
+        report['sections']['content']={'status':'unavailable','reason':reason}
+        report['issues'].append({'title':'Course content','reason':reason+' Assignments may still import independently; syllabus and slides are not fully checked.'})
     try:
         overview=get(prefix+'/overview')
+        report['sections']['overview']={'status':'read','has_attachment':bool(overview.get('HasAttachment'))}
         text=plain(overview.get('Description'))
         source=HOST+'/d2l/le/content/'+cid+'/Home'
         if text.strip():
@@ -196,10 +228,14 @@ def import_course(course,get,le):
             doc=materials.add_material(local['id'],'Course overview',text,classify('Course overview',text),'brightspace',cid+':overview',source_url=source,coverage='overview_text')
             report['saved'].append({'id':doc['id'],'title':doc['title'],'kind':doc['kind'],'coverage':'overview_text','source_url':source})
         if overview.get('HasAttachment'):download(prefix+'/overview/attachment','Course overview attachment','other',source,'Course overview')
-    except NotFound:pass  # Brightspace explicitly reports no overview; not a failed document.
-    except Exception:report['issues'].append({'title':'Course overview / syllabus attachment','reason':'The separate course overview could not be checked. A syllabus may be posted there; open Brightspace and retry or upload it.'})
+    except NotFound:report['sections']['overview']={'status':'not_posted'}
+    except Exception as exc:
+        reason=str(exc) if isinstance(exc,ImportError) else 'The separate course overview could not be checked.'
+        report['sections']['overview']={'status':'unavailable','reason':reason}
+        report['issues'].append({'title':'Course overview / syllabus attachment','reason':reason+' A syllabus may be posted there; open Brightspace and retry or upload it.'})
     try:
         folders=get(prefix+'/dropbox/folders/')
+        report['sections']['assignments']={'status':'read','visible_folders':len(folders)}
         if len(folders)>100:report['issues'].append({'title':'Assignments','reason':'Only the first 100 assignment folders were imported.'})
         for folder in folders[:100]:
             if folder.get('IsHidden'):continue
@@ -223,7 +259,10 @@ def import_course(course,get,le):
             for attachment in folder.get('Attachments',[]):
                 aid=str(attachment.get('FileId',''))
                 if aid.isdigit():download(prefix+'/dropbox/folders/'+fid+'/attachments/'+aid,str(attachment.get('FileName') or title)[:200],'assignment',source)
-    except Exception:report['issues'].append({'title':'Assignments','reason':'Assignment listing was not accessible; content-only results may still be available.'})
+    except Exception as exc:
+        reason=str(exc) if isinstance(exc,ImportError) else 'Assignment listing could not be read.'
+        report['sections']['assignments']={'status':'unavailable','reason':reason}
+        report['issues'].append({'title':'Assignments','reason':reason})
     p=data_directory()/'brightspace'/('report-'+cid+'.json')
     if data_directory() not in p.parent.resolve().parents:raise ImportError('Invalid private course report location.')
     p.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
@@ -247,6 +286,7 @@ def command(name,payload=None):
         if not isinstance(payload,list) or not payload or len(payload)>12 or any(not isinstance(x,str) or not x.isdigit() for x in payload):raise ImportError('Choose up to 12 classes for this semester.')
         allowed={c['id'] for c in status()['courses']}
         if not set(payload)<=allowed:raise ImportError('Choose classes from the discovered list.')
+        materials.select_imported_courses([c for c in status()['courses'] if c['id'] in payload])
     if name=='retry':
         record=next((r for r in saved_reports() if r.get('course_id')==payload),None)
         if not record or not str(record.get('brightspace_id','')).isdigit():

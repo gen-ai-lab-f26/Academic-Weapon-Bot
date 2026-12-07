@@ -44,12 +44,12 @@ def _text(value, maximum, name):
 def course_id(name):
     return hashlib.sha256(name.strip().casefold().encode()).hexdigest()[:20]
 
-def add_course(name, selected=None):
+def add_course(name, selected=None, discovered=False):
     name = _text(name, 120, 'class name')
     key = course_id(name)
     with _LOCK:
         db = _load()
-        db['courses'].setdefault(key, {'id': key, 'name': name, 'active': not db.get('semester_selected',False)})
+        db['courses'].setdefault(key, {'id': key, 'name': name, 'active': not discovered and not db.get('semester_selected',False)})
         if selected is not None:db['courses'][key]['active']=bool(selected)
         _save(db)
     return db['courses'][key]
@@ -60,7 +60,7 @@ def calendar_courses(items):
     for item in items:
         name=item.get('course') or 'Unassigned calendar items'
         if name=='Course not named':name='Unassigned calendar items'
-        course=add_course(name)
+        course=add_course(name,discovered=True)
         due=item['due_at'][:10]+' (time not provided)' if item.get('all_day') else item['due_at']
         text='Calendar entry: '+item['title']+'\nCourse: '+name+'\nDue as imported: '+due+'\n\n'+item.get('description','')
         doc=add_material(course['id'],item['title'],text,'assignment','calendar','calendar-'+item['id'])
@@ -103,7 +103,7 @@ def library():
             detected=classify(m['title'],m['text'],m.get('source_context') or '')
             if detected!='other' or m['kind']!='assignment':m['kind']=detected
     active={k for k,c in db['courses'].items() if c.get('active',True)}
-    return {'all_courses':list(db['courses'].values()),'courses':[c for k,c in db['courses'].items() if k in active], 'materials': [dict((k,v) for k,v in m.items() if k != 'text')
+    return {'selection_review_required':not db.get('semester_selected',False),'all_courses':list(db['courses'].values()),'courses':[c for k,c in db['courses'].items() if k in active], 'materials': [dict((k,v) for k,v in m.items() if k != 'text')
             for m in db['materials'].values() if m.get('active',True) and m['course_id'] in active],
             'threads': [dict(id=t['id'],course_id=t['course_id'],title=t['title']) for t in db['threads'].values() if t['course_id'] in active]}
 
@@ -220,3 +220,9 @@ def overview_passages(course,limit=6):
             if passage:
                 selected.append(dict(passage,kind=doc['kind']));seen.add(doc['id']);kinds.add(doc['kind'])
     return selected
+
+
+def select_imported_courses(courses):
+    """The import checkboxes are the semester choice, not merely a download filter."""
+    ids=[add_course(c['name'],selected=True)['id'] for c in courses]
+    return select_semester(ids)

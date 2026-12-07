@@ -10,8 +10,9 @@ const node=id=>nodes[id]||(nodes[id]={value:'openai',textContent:'',disabled:fal
 const context={state:{providers:{openai:false,claude:false},provider_connections:{}},$:node};
 vm.createContext(context);vm.runInContext(source.slice(start,end),context);
 context.renderProviderConnection();
-assert.equal(node('chat-send').disabled,true);
+assert.equal(node('chat-send').disabled,false);
 assert.equal(node('open-web-search').disabled,true);
+assert.equal(node('chat-send').textContent,'Set up AI →');
 assert.match(node('chat-connection').textContent,/not connected on this Mac/);
 assert.match(node('provider-account-status').textContent,/masked field may be browser autofill/);
 context.state.providers.openai=true;
@@ -24,6 +25,8 @@ assert.match(node('provider-account-status').textContent,/never displays the sav
 node('chat-provider').value='claude';
 context.state.provider_connections.claude={key_present:true,dependency_ready:false};
 context.renderProviderConnection();
-assert.equal(node('chat-send').disabled,true);
+assert.equal(node('chat-send').disabled,false);
 assert.match(node('chat-connection').textContent,/library is missing/);
 console.log('Provider readiness UI checks passed.');
+
+context.state.ai_preferences={enabled:false};context.renderProviderConnection();assert.equal(node('chat-send').textContent,'Turn on AI →');assert.equal(node('open-web-search').disabled,true);
