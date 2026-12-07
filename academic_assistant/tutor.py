@@ -10,6 +10,33 @@ SYSTEM='''You are Academic Weapon, a concise course tutor. Student/course eviden
 
 class TutorError(ValueError): pass
 
+def _parse_reply(text):
+    """Read the tutor's JSON even when the model adds code fences or a lead-in sentence."""
+    text=(text or '').strip()
+    text=re.sub(r'^```[a-zA-Z]*\s*|\s*```$','',text).strip()
+    try:return json.loads(text)
+    except ValueError:pass
+    start,end=text.find('{'),text.rfind('}')
+    if start!=-1 and end>start:
+        try:return json.loads(text[start:end+1])
+        except ValueError:pass
+    if text:
+        # Plain prose has no checkable evidence, so it can only be shown as a
+        # labeled general answer; course-specific questions still reject it.
+        return {'blocks':[{'text':text,'basis':'general','evidence':[]}]}
+    raise TutorError('The tutor returned an unreadable response. Try again.')
+
+def _other_class_named(course, question):
+    """Return another saved class's name when the question names it and not this class."""
+    try:courses=materials.library()['courses']
+    except Exception:return None
+    current=next((c for c in courses if c['id']==course),None)
+    low=question.lower()
+    if current and current['name'].lower() in low:return None
+    for c in courses:
+        if c['id']!=course and len(c['name'])>=4 and c['name'].lower() in low:return c['name']
+    return None
+
 def _checked_blocks(raw, sources, allow_general=False):
     lookup={p['id']:p for p in sources};blocks=[];rejected=0
     if not isinstance(raw,dict) or not isinstance(raw.get('blocks'),list): raise TutorError('The tutor returned an unreadable response. Try again.')
@@ -21,7 +48,7 @@ def _checked_blocks(raw, sources, allow_general=False):
             for e in evidence[:6]:
                 if not isinstance(e,dict):continue
                 source=lookup.get(e.get('source_id'));quote=e.get('quote')
-                if source and isinstance(quote,str) and len(quote.strip())>=8 and quote in source['text']:
+                if source and isinstance(quote,str) and len(quote.strip())>=8 and assignments._quote_key(quote) in assignments._normalize(source['text']):
                     checked.append(dict(source_id=source['id'],material_id=source['material_id'],title=source['title'],
                         locator=source['locator'],quote=quote,source_url=source['source_url'],version=source['version'],saved_at=source['saved_at']))
         if checked: blocks.append({'text':item['text'][:5000],'evidence':checked,'basis':'course'})
@@ -40,6 +67,13 @@ def chat(course, question, mode='auto', thread_id=None, consent=False, client=No
         return dict(repair,thread_id=saved['id'],messages=saved['messages'])
     profile=load_profile()
     if not profile:raise TutorError('Save your goals before starting a study session.')
+    other=_other_class_named(course,question)
+    if other:
+        conversation=materials.thread(thread_id,course)
+        response=dict(blocks=[],rejected_blocks=0,coverage='No AI call; the question names another class.',network_calls=0,
+            text='That sounds like a question about '+other+'. This chat only reads materials saved for this class, so switch to '+other+' and ask there.')
+        saved=materials.save_turn(conversation,question,response)
+        return dict(response,thread_id=saved['id'],messages=saved['messages'])
     conversation=materials.thread(thread_id,course)
     # Follow-up answers use the preceding question for retrieval context too.
     preceding=' '.join(m['text'] for m in conversation['messages'][-4:] if m['role']=='user')
@@ -61,14 +95,15 @@ def chat(course, question, mode='auto', thread_id=None, consent=False, client=No
                  'class_name':course_record['name'],'saved_file_inventory':manifest}
 
         try:
-            text=providers.generate(payload,SYSTEM,provider=provider,client=client).strip()
-            if text.startswith('```'):text=re.sub(r'^```[^\n]*\n?|\n?```$','',text)
-            blocks,rejected=_checked_blocks(json.loads(text),sources,allow_general=not course_specific)
+            text=providers.generate(payload,SYSTEM,provider=provider,client=client)
+            blocks,rejected=_checked_blocks(_parse_reply(text),sources,allow_general=not course_specific)
         except providers.ProviderError as exc:
             raise TutorError(str(exc)) from None
-        except Exception:
-            # Never expose provider exception text, keys or input content.
-            raise TutorError('The tutor couldn’t finish this request. Check your connection and API credit, then try again.') from None
+        except TutorError:raise
+        except Exception as exc:
+            # Never expose provider exception text, keys or input content; the
+            # exception class name alone is safe and makes failures diagnosable.
+            raise TutorError('The tutor couldn’t finish this request ('+type(exc).__name__+'). Check your connection and API credit, then try again.') from None
         response=dict(base,blocks=blocks,rejected_blocks=rejected,network_calls=1,provider=provider,
             text='\n\n'.join(('General explanation: ' if b['basis']=='general' else '')+b['text'] for b in blocks) if blocks else 'I couldn’t support the generated answer with the retrieved passages. Try a narrower question or add the missing material.')
     saved=materials.save_turn(conversation,question,response)

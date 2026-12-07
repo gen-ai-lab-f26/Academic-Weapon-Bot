@@ -27,7 +27,8 @@ def generate(payload,system,provider='claude',client=None):
         if client is None:
             if not available()['claude']:raise ProviderError('Claude is not connected on this computer yet. Ask the app owner to enable it.')
             client=assignments.Anthropic(api_key=os.environ['ANTHROPIC_API_KEY'])
-        message=client.messages.create(model=os.environ.get('ANTHROPIC_MODEL',assignments.MODEL),max_tokens=2200,system=system,messages=[{'role':'user','content':json.dumps(payload,ensure_ascii=False)}])
+        message=client.messages.create(model=os.environ.get('ANTHROPIC_MODEL',assignments.MODEL),max_tokens=4000,system=system,messages=[{'role':'user','content':json.dumps(payload,ensure_ascii=False)}])
+        if getattr(message,'stop_reason',None)=='max_tokens':raise ProviderError('The answer was too long and got cut off. Ask a narrower question.')
         return ''.join(getattr(b,'text','') for b in message.content)
     if provider=='openai':
         response=_openai({'model':os.environ.get('OPENAI_MODEL','gpt-4.1-mini'),'instructions':system,

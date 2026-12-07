@@ -186,3 +186,25 @@ Limits: no live NYU login, recovery of the remaining real syllabi, paid model co
 | Product claims | "Assignments available in your Brightspace calendar" (not "every assignment"); quote checking described as confirming wording appears in the pasted notes, not relevance or correctness (Product Page, README, app) | n/a |
 
 92 automated tests passing. Earlier rows of this log that say "verified quotes" mean the wording check described above.
+
+## 2026-12-06 (late) — Chatbot walkthrough with real PE Finance materials (Daniel + Claude)
+
+Setup: PR #10 branch, Daniel's Mac and Claude API key, real Brightspace calendar. Loaded the PE Finance syllabus and 7 lecture decks from Brightspace. The Mac's Python has no python-docx/python-pptx, so .docx/.pptx uploads failed with "A document reader is missing". The text was extracted in the browser and saved as .md files instead.
+
+| # | Test | Before fix | After fix |
+|---|------|-----------|-----------|
+| 2 | Grade breakdown + late policy (syllabus) | FAIL: every question returned "The tutor couldn't finish this request" (real model output did not parse) | PASS: 20/50/10/20 and "late submissions … failing grade", quoted from the syllabus |
+| 3 | Final exam prep across lectures + assignments | — | PASS (partly): asks about exam scope, links the five modeling assignments; 2 blocks rejected by the quote check |
+| 4 | Unanswerable (exam date, question count) | — | PASS: says the date is TBD per the syllabus and the question count isn't in the materials |
+| 5 | Ask PRL chat about PE grading | FAIL: "unreadable response" every time (no PE data leaked) | PASS: tells the student to switch to Private Equity Finance; no API call |
+| 6 | Open citations | — | PARTIAL: quotes support the answer; duplicate citations; "Open saved source" opens the saved copy, not the Brightspace original |
+
+Fixes (tutor.py, providers.py, tests/test_tutor_parsing.py):
+- Parse the tutor's JSON when the model wraps it in fences or a lead-in sentence; plain prose becomes a labeled general block (still rejected for course-specific questions).
+- Error message names the exception type (never the key or content).
+- Quote check uses the same typography normalizer as the assignment analyzer.
+- max_tokens 2200 → 4000; a cut-off answer says so instead of failing.
+- Questions that name another saved class are redirected without an AI call.
+171 tests pass.
+
+Still open: class list empty in setup step 5 until a re-sync + reload; LBO effort reason shown twice; empty-calendar message text present alongside items; Word/PowerPoint readers not installed by default; "0 Brightspace sources" label ignores manually added files; duplicate citations; no link from a citation back to the Brightspace original.
