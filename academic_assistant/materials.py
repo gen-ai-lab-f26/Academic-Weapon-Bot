@@ -155,9 +155,20 @@ def source_search(course,question):
     return {'sources':sources,'study_pack':pack,'intent':retrieval_intent(question),'network_calls':0,
             'message':'Matching saved excerpts; no AI answer was generated.' if sources else 'No matching saved excerpt found. Try a more specific topic or add the missing material. This is not proof the information is absent from the course.'}
 
-def retrieve(course, question, limit=6, fallback=False):
+def _stem(word):
+    """Light stemming: grade/grades/grading/graded, fee/fees, quiz/quizzes, class/classes match."""
+    w=word
+    if w.endswith('ies') and len(w)>4:w=w[:-3]+'y'
+    elif w.endswith('zzes'):w=w[:-3]
+    elif w.endswith(('sses','xes','ches','shes')):w=w[:-2]
+    elif w.endswith('s') and not w.endswith('ss'):w=w[:-1]
+    for suffix in ('ing','ed','e'):
+        if w.endswith(suffix) and len(w)-len(suffix)>=4:return w[:-len(suffix)]
+    return w
+
+def retrieve(course, question, limit=8, fallback=False):
     """Lexical retrieval over numbered text passages; no cross-class fallback."""
-    terms = {w.rstrip('s') for w in re.findall(r'[\w-]{3,}', question.lower())} - {'the','and','what','with','this','that','from','have','help','please','according','lecture','class','course','main','about','does','how','why','when','which','explain','tell','are','for','you','can','should','would','could'}
+    terms = {_stem(w) for w in re.findall(r'[\w-]{3,}', question.lower())} - {_stem(x) for x in {'the','and','what','with','this','that','from','have','help','please','according','lecture','class','course','main','about','does','how','why','when','which','explain','tell','are','for','you','can','should','would','could'}}
     with _LOCK:
         db = _load()
     if course not in db['courses'] or not db['courses'][course].get('active',True):
@@ -179,7 +190,7 @@ def retrieve(course, question, limit=6, fallback=False):
                 buf.append(line)
         if buf: chunks.append((start,len(lines),'\n'.join(buf)))
         for a,b,text in chunks:
-            words={w.rstrip('s') for w in re.findall(r'[\w-]{3,}', (m['title']+' '+text).lower())}
+            words={_stem(w) for w in re.findall(r'[\w-]{3,}', (m['title']+' '+text).lower())}
             passages.append(dict(id=m['id']+':'+str(a)+':'+str(len(passages)), material_id=m['id'],
                 title=m['title'], locator='Lines %s–%s'%(a,b), text=text, source_url=m.get('source_url'),
                 version=m['version'],saved_at=m['saved_at'],kind=_retrieval_kind(m),origin=m['origin'],extraction_coverage=m.get('coverage'),_words=words))

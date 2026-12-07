@@ -21,6 +21,42 @@ def _openai(payload,opener=None):
         return json.loads(body)
     except Exception:raise ProviderError('OpenAI could not finish the request. Check the connection, model setting and API credit.') from None
 
+# USD per million tokens (input, output), from Anthropic's published pricing.
+PRICES={'claude-haiku-4-5':(1.0,5.0)}
+LAST_USAGE=None
+
+def _price(model):
+    for prefix,price in PRICES.items():
+        if str(model or '').startswith(prefix):return price
+    return None
+
+def _record_usage(provider,model,usage):
+    """Keep token counts (never content) so cost per question/session can be measured."""
+    global LAST_USAGE
+    if usage is None:LAST_USAGE=None;return None
+    tokens_in=int(getattr(usage,'input_tokens',0) or 0);tokens_out=int(getattr(usage,'output_tokens',0) or 0)
+    price=_price(model)
+    cost=round((tokens_in*price[0]+tokens_out*price[1])/1_000_000,6) if price else None
+    LAST_USAGE={'provider':provider,'model':model,'input_tokens':tokens_in,'output_tokens':tokens_out,'cost_usd':cost}
+    try:
+        from datetime import datetime,timezone
+        from .profile import data_directory
+        with open(data_directory()/'usage_log.jsonl','a') as f:
+            f.write(json.dumps(dict(LAST_USAGE,at=datetime.now(timezone.utc).isoformat()))+'\n')
+    except OSError:pass
+    return LAST_USAGE
+
+def usage_summary():
+    """Totals from the local usage log: calls, tokens, cost."""
+    from .profile import data_directory
+    rows=[]
+    try:
+        with open(data_directory()/'usage_log.jsonl') as f:rows=[json.loads(line) for line in f if line.strip()]
+    except (OSError,ValueError):pass
+    costs=[r['cost_usd'] for r in rows if r.get('cost_usd') is not None]
+    return {'calls':len(rows),'input_tokens':sum(r.get('input_tokens',0) for r in rows),'output_tokens':sum(r.get('output_tokens',0) for r in rows),
+            'cost_usd':round(sum(costs),4),'avg_cost_per_call_usd':round(sum(costs)/len(costs),5) if costs else None}
+
 def generate(payload,system,provider='claude',client=None):
     if not ai_preferences()['enabled']:raise ProviderError('AI is switched off on this Mac. Turn it on in AI setup before sending.')
     if provider=='claude':
@@ -28,6 +64,7 @@ def generate(payload,system,provider='claude',client=None):
             if not available()['claude']:raise ProviderError('Claude is not connected on this computer yet. Ask the app owner to enable it.')
             client=assignments.Anthropic(api_key=os.environ['ANTHROPIC_API_KEY'])
         message=client.messages.create(model=os.environ.get('ANTHROPIC_MODEL',assignments.MODEL),max_tokens=4000,system=system,messages=[{'role':'user','content':json.dumps(payload,ensure_ascii=False)}])
+        _record_usage('claude',getattr(message,'model',None) or os.environ.get('ANTHROPIC_MODEL',assignments.MODEL),getattr(message,'usage',None))
         if getattr(message,'stop_reason',None)=='max_tokens':raise ProviderError('The answer was too long and got cut off. Ask a narrower question.')
         return ''.join(getattr(b,'text','') for b in message.content)
     if provider=='openai':

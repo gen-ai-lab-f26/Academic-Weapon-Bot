@@ -33,6 +33,12 @@ class StudyTests(unittest.TestCase):
         self.assertTrue(materials.retrieve(self.other,'supernovae'))
         self.assertTrue(all(x['material_id']==self.doc['id'] for x in materials.retrieve(self.course,'LBO')))
 
+    def test_grading_matches_grade(self):
+        materials.add_material(self.course,'Attendance','Attendance and lateness will materially affect grades.')
+        table=materials.add_material(self.course,'Syllabus grading','Grading\nEngagement 20%\nFinal Exam 20%')
+        ids=[p['material_id'] for p in materials.retrieve(self.course,'How is my grade calculated?')]
+        self.assertIn(table['id'],ids)
+
     def test_rare_terms_outrank_common_words(self):
         for i in range(4):
             materials.add_material(self.course,'Lecture %d'%i,'In this lecture the main firm topics are covered before class.')
