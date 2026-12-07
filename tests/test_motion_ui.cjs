@@ -8,12 +8,13 @@ const preference={matches:false,addEventListener(name,callback){preferenceChange
 const button={textContent:'',disabled:false,attrs:{},setAttribute(k,v){this.attrs[k]=v;},addEventListener(name,callback){events[name]=callback;}};
 let draws=0;
 const ctx={clearRect(){draws++;},createRadialGradient(){return {addColorStop(){}};},fillRect(){},beginPath(){},arc(){},fill(){}};
-const canvas={width:420,height:420,getContext(){return ctx;}};
-const document={body,hidden:false,getElementById(id){return id==='motion-toggle'?button:canvas;},addEventListener(name,callback){visibilityChange=callback;}};
+const canvas={width:420,height:420,dataset:{orb:'main'},getContext(){return ctx;}};
+const miniCanvas={width:64,height:64,dataset:{orb:'mini'},getContext(){return ctx;}};
+const document={body,hidden:false,querySelectorAll(){return [canvas,miniCanvas];},getElementById(id){return id==='motion-toggle'?button:canvas;},addEventListener(name,callback){visibilityChange=callback;}};
 const context={document,window:{matchMedia(){return preference;}},localStorage:{getItem(k){return storage.get(k);},setItem(k,v){storage.set(k,v);}},requestAnimationFrame(callback){pending.set(++id,callback);return id;},cancelAnimationFrame(handle){pending.delete(handle);},IntersectionObserver:class{constructor(callback){intersection=callback;}observe(){}}};
 vm.createContext(context);vm.runInContext(fs.readFileSync('academic_assistant/static/motion.js','utf8'),context);
 assert.equal(body.dataset.motion,'on');assert.equal(pending.size,0,'off-screen orb must not loop');
-intersection([{isIntersecting:true}]);assert.equal(pending.size,1);
+intersection([{target:canvas,isIntersecting:true},{target:miniCanvas,isIntersecting:true}]);assert.equal(pending.size,1);
 const handle=[...pending.keys()][0],callback=pending.get(handle);pending.delete(handle);callback(64);assert.ok(draws>0);assert.equal(pending.size,1);
 events.click();assert.equal(body.dataset.motion,'paused');assert.equal(pending.size,0);assert.equal(storage.get('aw-motion-paused'),'true');assert.equal(button.attrs['aria-pressed'],'true');
 events.click();assert.equal(body.dataset.motion,'on');assert.equal(pending.size,1);

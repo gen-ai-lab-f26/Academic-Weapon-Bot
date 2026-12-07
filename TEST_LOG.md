@@ -238,3 +238,11 @@ Changed Home to include a visible waving/blinking companion; added looping motio
 Validation: 177 existing Python tests pass. JS syntax, existing provider UI checks and HTML nesting/reference/duplicate checks pass. `node tests/test_motion_ui.cjs` passes pause, persistence, reduced-motion, hidden-tab and off-screen suspension checks with a minimal drawing stub. Local server checks returned motion.css and motion.js with expected content types.
 
 Visual limitation: the cloud browser could not reach the local preview (connection refused), and its error-page observation was blocked by browser policy. No visual screenshot, actual frame-rate measurement, mobile check or user-test success is claimed. No real credentials or student data were used; no paid provider calls were made. Review the design branch on a Mac before merging.
+
+## Living artwork, touching hands and upcoming calendar panel
+
+Added independently animated transparent human/robot hand layers that approach and touch, an original generated green glass-swirl sculpture in class covers, and the user-supplied halftone cloud texture drifting behind the interface. New local WebP assets total approximately 586 KB. The two artwork assets were generated with the built-in image tool; the cloud texture was supplied by Jacobo. Existing static hero is retained for comparison.
+
+Study entry points now share the particle-orb renderer with the main chatbot. Dynamic canvases are observed, throttled and suspended offscreen/when hidden. Pause-motion and system reduced-motion cover the new effects. The calendar uses a glass capsule with the next saved date, real upcoming counts, category badges and original conflict warnings; unknown times remain unknown and all-day display dates do not shift to the prior day. No invented productivity statistics, API calls, timers or completion states are introduced.
+
+Validation: all 177 Python tests passed. JS syntax, provider readiness, motion lifecycle and new upcoming-date filtering checks passed. HTML checks and local asset endpoint checks passed. Real desktop/mobile visual review remains outstanding: the cloud browser could not reach the local server. No live provider, Brightspace, Drive or outside-tester success is claimed.
