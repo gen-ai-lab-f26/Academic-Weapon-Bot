@@ -258,3 +258,9 @@ Validation: JS provider/motion/upcoming checks passed; no backend behavior chang
 ## Cobalt hand reference revision
 
 Replaced the hero hand artwork with an original transparent, blue rim-lit human hand and graphite/chrome robot with cyan joints. Asset: academic_assistant/static/hands-cobalt.webp. Generated with the built-in image tool from Jacobo's reference; prompt requested a 3:1 transparent pair, human left, robot right, centered near-touch, natural skin, graphite metal, cyan joints and no text/background. Original PNG retained. Cobalt gradient/grid and centered live HTML copy now match the reference mood. Recalibrated split and final translations for the new asset; single reach and reduced-motion final pose retained. No functionality or provider changes. Browser visual review remains outstanding.
+
+## Consistent deep-blue workspace
+
+Added cobalt.css as the final shared palette layer. Sidebar, class covers/bodies, setup/preferences, connection panels, calendar/agenda, inputs, dialogs and tutor now use navy surfaces, pale text and cyan highlights. All class swirls retain motion with one coherent blue treatment; status warnings retain amber/red distinction and text labels. Cloud contrast is reduced to support reading. Existing hero, source controls, consent and provider logic are retained. No extra animation or network dependency.
+
+Validation: provider, motion and upcoming UI checks passed; Python compile and static route wiring checked. Visual desktop/mobile review remains outstanding; no browser rendering or contrast certification claimed.
