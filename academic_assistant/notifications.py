@@ -31,11 +31,15 @@ def preferences(value=None):
             p={**DEFAULTS,**store['preferences']}
             for k in DEFAULTS:
                 if k in value:p[k]=value[k]
-            if p['delivery'] not in ('local','hosted'):raise ValueError('Choose local or hosted delivery.')
+            if p['delivery'] not in ('local','hosted','student'):raise ValueError('Choose a notification delivery method.')
             for k in ('enabled','assignments','exams','progress','changes'):
                 if type(p[k]) is not bool:raise ValueError('Choose which notifications to receive.')
             if not isinstance(p['email'],str) or len(p['email'])>254 or (p['email'] and not re.fullmatch(r'[A-Za-z0-9.!#$%&\x27*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}',p['email'])):raise ValueError('Enter one email address.')
             if p['enabled'] and not p['email']:raise ValueError('Enter an email address before enabling notifications.')
+            if p['delivery']=='student':
+                from . import student_reminders
+                account=student_reminders.status()
+                if account.get('connected') and p['email'].casefold()!=(account.get('email') or '').casefold():raise ValueError('Disconnect the current Google reminder account before changing the notification email, or use a separate local profile.')
             if p['frequency'] not in ('daily','weekly','important'):raise ValueError('Choose a notification frequency.')
             if not isinstance(p['time'],str) or not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d',p['time']):raise ValueError('Choose a delivery time.')
             try:ZoneInfo(p['timezone'])
@@ -94,10 +98,10 @@ def record_ai_practice(course,value,question):
 
 
 def status():
-    from . import hosted_reminders
+    from . import hosted_reminders, student_reminders
     p=preferences()
     with materials._LOCK:store=_store(materials._load())
-    return dict(preferences=p,cloud=hosted_reminders.status(),configured=bool(os.environ.get('AW_SMTP_HOST') and os.environ.get('AW_EMAIL_FROM')),
+    return dict(preferences=p,cloud=hosted_reminders.status(),student=student_reminders.status(),configured=bool(os.environ.get('AW_SMTP_HOST') and os.environ.get('AW_EMAIL_FROM')),
                 completed=store['completed'],last_error=store.get('last_error'),
                 delivery_mode='Local: the app and Mac must be running and online.',
                 recent_deliveries=[dict(at=x.get('at'),status=x.get('status')) for x in list(store['deliveries'].values())[-5:]])
@@ -256,7 +260,7 @@ def deliver(report,key,now=None):
 
 def tick(items,synced_at=None,now=None):
     p=preferences();now=_now(now);local=now.astimezone(ZoneInfo(p['timezone']))
-    if p['delivery']=='hosted':return {'sent':False,'reason':'hosted_delivery_selected'}
+    if p['delivery'] in ('hosted','student'):return {'sent':False,'reason':'hosted_delivery_selected'}
     if status()['cloud'].get('enabled'):return {'sent':False,'reason':'hosted_cancellation_pending'}
     if not p['enabled'] or not status()['configured']:return {'sent':False,'reason':'not_enabled_or_configured'}
     if local.strftime('%H:%M')<p['time']:return {'sent':False,'reason':'not_time'}
@@ -286,6 +290,10 @@ def start_worker(stop,calendar_provider):
         while not stop.wait(60):
             try:
                 p=preferences()
+                from . import student_reminders
+                if p['delivery']=='student' or student_reminders.status().get('enabled'):
+                    student_reminders.push(calendar_provider())
+                    if p['delivery']=='student':continue
                 if p['delivery']=='hosted' or status()['cloud'].get('enabled'):
                     from . import hosted_reminders
                     hosted_reminders.push(calendar_provider())

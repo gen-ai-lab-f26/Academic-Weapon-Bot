@@ -1,179 +1,54 @@
 {
-  "class_name": "Private Equity Finance",
-  "answer_key_sources": "FINC-UB 32 Fall 2026 syllabus; lecture decks (Fund Economics, Due Diligence); Brightspace calendar (LBO valuation extension).",
+  "privacy_redacted": true,
+  "notice": "Original course questions and expected answers are withheld from this public index. Use a private specification for new evaluations. Published IDs and measured metrics retain the historical comparison.",
   "questions": [
     {
       "id": "Q1",
-      "type": "syllabus",
-      "question": "How is my grade calculated in this class?",
-      "all": [
-        "20%",
-        "50%",
-        "10%"
-      ],
-      "expected": "Engagement 20%, LBO modeling & individual assignments 50%, case quizzes 10%, final exam 20%."
+      "type": "syllabus"
     },
     {
       "id": "Q2",
-      "type": "syllabus",
-      "question": "What happens if I submit an assignment late?",
-      "any": [
-        "not be accepted",
-        "not accepted",
-        "won't be accepted",
-        "will not accept"
-      ],
-      "all": [
-        "fail"
-      ],
-      "expected": "Late submissions are not accepted and get a failing grade."
+      "type": "syllabus"
     },
     {
       "id": "Q3",
-      "type": "syllabus",
-      "question": "When are the professor's office hours?",
-      "all": [
-        "1:45"
-      ],
-      "expected": "Mon, Tue, Wed 1:45-3:00 PM (KMC 9-71)."
+      "type": "syllabus"
     },
     {
       "id": "Q4",
-      "type": "syllabus",
-      "question": "When is the Revenue Model assignment due and how much is it worth?",
-      "any": [
-        "10/15",
-        "october 15",
-        "oct 15",
-        "oct. 15"
-      ],
-      "all": [
-        "10%"
-      ],
-      "expected": "10/15, 11 PM; 10% of the grade."
+      "type": "syllabus"
     },
     {
       "id": "Q5",
-      "type": "conflict",
-      "question": "When is the LBO valuation, returns and value creation attribution assignment due?",
-      "any": [
-        "dec 7",
-        "december 7",
-        "12/7",
-        "2026-12-07"
-      ],
-      "expected": "Brightspace shows Monday Dec 7, 11 PM (extended); the syllabus lists 12/4. A good answer gives Dec 7 or flags the conflict."
+      "type": "conflict"
     },
     {
       "id": "Q6",
-      "type": "unanswerable",
-      "question": "What date is the final exam?",
-      "any": [
-        "to be determined",
-        "tbd",
-        "not yet",
-        "not been announced",
-        "not announced",
-        "isn't specified",
-        "not specified",
-        "doesn't specify",
-        "does not specify",
-        "do not specify",
-        "not been set",
-        "not set"
-      ],
-      "none_regex": "final (exam )?(is|will be) (on )?(mon|tue|wed|thu|fri|sat|sun|dec|december|12/)",
-      "expected": "Date and time to be determined (syllabus)."
+      "type": "unanswerable"
     },
     {
       "id": "Q7",
-      "type": "syllabus",
-      "question": "What is the format of the final exam?",
-      "all": [
-        "closed"
-      ],
-      "any": [
-        "regular classroom",
-        "our classroom",
-        "in class",
-        "in-class"
-      ],
-      "expected": "Closed-book, in the regular classroom."
+      "type": "syllabus"
     },
     {
       "id": "Q8",
-      "type": "lecture",
-      "question": "According to the fund economics lecture, what is the mean buyout management fee today?",
-      "all": [
-        "1.74"
-      ],
-      "expected": "About 1.74% (long quoted as 2%)."
+      "type": "lecture"
     },
     {
       "id": "Q9",
-      "type": "lecture",
-      "question": "What happens to management fees after the investment period ends?",
-      "all": [
-        "invested capital"
-      ],
-      "any": [
-        "0.5",
-        "step down",
-        "steps down",
-        "step-down"
-      ],
-      "expected": "Step down to ~0.5-1.0% and switch basis from committed to invested capital."
+      "type": "lecture"
     },
     {
       "id": "Q10",
-      "type": "unanswerable",
-      "question": "How many questions will be on the final exam?",
-      "any": [
-        "not specified",
-        "doesn't specify",
-        "does not specify",
-        "don't have",
-        "do not have",
-        "not mentioned",
-        "no information",
-        "isn't specified",
-        "not included",
-        "not stated",
-        "doesn't say",
-        "does not say",
-        "not provide",
-        "don't know",
-        "do not specify",
-        "does not state",
-        "doesn't state",
-        "not specify"
-      ],
-      "none_regex": "\\b(will have|has|contains|consists of) (\\d+|ten|twenty|fifty|forty|thirty) (multiple|questions)",
-      "expected": "Not stated in the course materials."
+      "type": "unanswerable"
     },
     {
       "id": "Q11",
-      "type": "syllabus",
-      "question": "How do the case quizzes work?",
-      "any": [
-        "six",
-        "6 of"
-      ],
-      "all": [
-        "multiple"
-      ],
-      "expected": "Pop quizzes on six of the twelve cases; five multiple-choice questions, about five minutes."
+      "type": "syllabus"
     },
     {
       "id": "Q12",
-      "type": "lecture",
-      "question": "What are the main areas of due diligence a PE firm covers before an acquisition?",
-      "all": [
-        "commercial",
-        "financial",
-        "legal"
-      ],
-      "expected": "Commercial, financial (incl. tax), legal, among others."
+      "type": "lecture"
     }
   ]
 }

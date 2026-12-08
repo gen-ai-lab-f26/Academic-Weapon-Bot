@@ -143,4 +143,15 @@ class StudentEndpoints(unittest.TestCase):
             self.assertEqual(self.request('/api/notifications/test',{'consent':True})[0],400)
         send.assert_not_called()
 
+
+    def test_student_owned_installer_requires_app_token_and_is_not_in_state(self):
+        self.assertEqual(self.request('/api/notifications/student/prepare',{},token=False)[0],403)
+        code,body=self.request('/api/notifications/student/prepare',{})
+        self.assertEqual(code,200);self.assertIn('setupAcademicWeapon',body['script'])
+        from academic_assistant import student_reminders
+        key=student_reminders._load()['key']
+        self.assertNotIn(key,json.dumps(self.request('/api/state')[1]))
+        self.assertNotIn(key,json.dumps(self.request('/api/notifications/status')[1]))
+        self.assertEqual(self.request('/api/notifications/student/test',{'consent':False})[0],400)
+
 if __name__=='__main__':unittest.main()

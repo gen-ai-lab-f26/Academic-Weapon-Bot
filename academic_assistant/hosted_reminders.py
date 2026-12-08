@@ -13,7 +13,7 @@ from urllib.error import HTTPError
 from .profile import data_directory
 from . import materials
 _LOCK=threading.RLock()
-DEFAULT_URL='https://academic-weapon-reminders-jacobobustos54-4784.vercel.app'  # Filled with the verified production URL at deployment, or use AW_REMINDER_SERVICE_URL.
+DEFAULT_URL=''  # Hosted beta is configured explicitly; new profiles use local delivery.
 class HostedError(ValueError):pass
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
@@ -30,7 +30,7 @@ def _save(value):
     with os.fdopen(fd,'w') as f:json.dump(value,f)
     tmp.replace(p)
 def service_url():
-    value=os.environ.get('AW_REMINDER_SERVICE_URL') or DEFAULT_URL
+    value=os.environ.get('AW_REMINDER_SERVICE_URL') or _load().get('url') or DEFAULT_URL
     parsed=urlsplit(value)
     if parsed.scheme!='https' or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path not in ('','/') or parsed.port not in (None,443):raise HostedError('The hosted reminder service URL is not configured.')
     try:address=ipaddress.ip_address(parsed.hostname)
