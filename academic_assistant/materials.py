@@ -109,7 +109,7 @@ def library():
     active={k for k,c in db['courses'].items() if c.get('active',True)}
     return {'selection_review_required':not db.get('semester_selected',False),'all_courses':list(db['courses'].values()),'courses':[c for k,c in db['courses'].items() if k in active], 'materials': [dict((k,v) for k,v in m.items() if k != 'text')
             for m in db['materials'].values() if m.get('active',True) and m['course_id'] in active],
-            'threads': [dict(id=t['id'],course_id=t['course_id'],title=t['title']) for t in db['threads'].values() if t['course_id'] in active]}
+            'threads': [dict(id=t['id'],course_id=t['course_id'],title=t['title'],updated_at=t.get('updated_at')) for t in db['threads'].values() if t['course_id'] in active]}
 
 def get_material(key):
     with _LOCK:
@@ -248,6 +248,7 @@ def thread(key, course):
 def save_turn(value, question, response):
     value['messages']=(value['messages']+[{'role':'user','text':question},{'role':'assistant',**response}])[-40:]
     value['title']=value['messages'][0]['text'][:65]
+    value['updated_at']=stamp()
     with _LOCK:
         db=_load();db['threads'][value['id']]=value;_save(db)
     return value
@@ -298,3 +299,31 @@ def select_imported_courses(courses):
     """The import checkboxes are the semester choice, not merely a download filter."""
     ids=[add_course(c['name'],selected=True)['id'] for c in courses]
     return select_semester(ids)
+
+
+def assignment_passages(course, title, question, limit=10):
+    """Put matching saved instructions before supporting excerpts, within one class."""
+    terms={_stem(w) for w in _tokens(title)}-{'the','and','for','assignment'}
+    docs=[m for m in library()['materials'] if m['course_id']==course and m['origin']!='calendar' and _retrieval_kind(m)=='assignment']
+    matching=[]
+    for doc in docs:
+        words={_stem(w) for w in _tokens(doc['title'])}
+        overlap=len(terms & words)/max(1,len(terms))
+        if terms and overlap>=.5:matching.append((overlap,doc['id']))
+    matching.sort(reverse=True)
+    ids=[key for _,key in matching[:2]]
+    candidates=retrieve(course,title,limit=2000)
+    instructions=[]
+    for key in ids:
+        own=[p for p in candidates if p['material_id']==key]
+        own.sort(key=lambda p:int(p['locator'].split()[1].split('–')[0]))
+        instructions.extend(own[:3])
+    supporting=retrieve(course,question+' '+title,limit=limit)
+    selected=[];seen=set()
+    for passage in instructions+supporting:
+        if passage['id'] in seen:continue
+        seen.add(passage['id']);selected.append(passage)
+        if len(selected)>=limit:break
+    return selected,{'title':title,'instructions_found':bool(instructions),
+                    'instruction_material_ids':list(dict.fromkeys(p['material_id'] for p in instructions)),
+                    'coverage':'Bounded saved excerpts; not a complete assignment-page review.'}

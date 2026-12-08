@@ -164,3 +164,18 @@ body .connection-hero .hand-touch-glow{animation:none!important;opacity:.2;scale
 @media(max-width:400px){body .home-quick-actions{grid-template-columns:1fr}body .home-quick-actions button{min-height:62px}}
 @media(prefers-reduced-motion:reduce){body .home-quick-actions button,body .connection-hero .hero-action{transition:none}}
 @media(prefers-contrast:more){body .home-quick-actions button,body .connection-hero .hero-action{background:#14334e;border-color:#c4dfef;color:#fff}}
+/* Reported NYU-session fixes: clearer class identity, dates and escape routes. */
+#setup-return{display:block;margin:14px auto 0;min-height:44px}#setup-return[hidden]{display:none}
+.help-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.help-menu button{font-size:18px;min-height:72px}#settings .setup-help{scroll-margin-top:24px}#settings .setup-help>summary{font-size:20px;font-weight:500}#help-troubleshooting details{padding:14px 0;border-bottom:1px solid #42617a}
+#study .chat-history-picker{display:flex;align-items:center;gap:12px;margin:10px 0 16px}#study .chat-history-picker label{white-space:nowrap;font-size:14px}#study .chat-history-picker select{flex:1;min-width:0;margin:0!important}
+.agenda-focus{border-left:5px solid var(--class-color,#a8d0ff);padding-left:20px}
+.agenda-course,.agenda-item-course,.cal-course{color:var(--class-color,#c6e6ff)!important;font-weight:600!important;letter-spacing:.1px}
+.agenda-focus .agenda-course{font-size:20px}.agenda-row{border-left:4px solid var(--class-color,#a8d0ff);padding-left:15px}.agenda-row-copy .agenda-item-course{font-size:16px!important}.agenda-row-copy .agenda-item-due{font-size:18px!important;font-weight:600;color:#f3f8ff!important;margin-top:7px}
+.agenda-focus .agenda-day{font-size:clamp(38px,4vw,52px)}.agenda-focus .agenda-time{font-size:23px;color:#edf6ff;font-weight:500}
+.cal-item{border-left:5px solid var(--class-color,#a8d0ff)!important}.cal-body .cal-course{font-size:18px}.cal-item .cal-time{font-size:21px;font-weight:600;color:#f0f7ff}.cal-day{font-size:21px;font-weight:600}.agenda-row-copy strong{font-size:18px!important;line-height:1.4}
+@media(max-width:650px){.help-menu{grid-template-columns:1fr}#study .chat-history-picker{display:block}#study .chat-history-picker select{width:100%}.cal-item .cal-time{font-size:18px}.agenda-focus .agenda-course{font-size:18px}}
+
+#profile-form .privacy-brief{margin-top:18px;text-align:left;border-top:1px solid #42617a;padding-top:14px}#profile-form .privacy-brief summary{font-size:15px;cursor:pointer;color:#c6e3f5}#profile-form .privacy-brief p{font-size:15px;line-height:1.65;color:#b7cfe2}
+
+.home-class-card.illustrated-class{border-top:4px solid var(--class-color,#a8d0ff)}#study #study-classes button{border-left:3px solid var(--class-color,#a8d0ff)}

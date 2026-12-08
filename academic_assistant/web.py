@@ -253,7 +253,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/chat":
                 try:
                     load_secrets()
-                    result=tutor.chat(value.get("course_id"),value.get("question"),value.get("mode","auto"),value.get("thread_id"),value.get("consent"),provider=value.get("provider","claude"))
+                    result=tutor.chat(value.get("course_id"),value.get("question"),value.get("mode","auto"),value.get("thread_id"),value.get("consent"),provider=value.get("provider","claude"),assignment_title=value.get("assignment_title"))
                     self.send_data(200,result)
                 except tutor.TutorError as exc:
                     self.send_data(400,{"error":str(exc)})
