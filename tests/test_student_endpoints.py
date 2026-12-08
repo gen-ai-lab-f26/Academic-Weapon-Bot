@@ -111,4 +111,26 @@ class StudentEndpoints(unittest.TestCase):
         self.assertEqual(self.request('/api/source-updates',{'course_id':course['id']})[1]['updates'],[])
         self.assertEqual(self.request('/api/source-updates',{'course_id':'unknown'})[0],400)
 
+    def test_notification_preview_is_local_and_sends_nothing(self):
+        with patch('academic_assistant.notifications.send_email') as send,patch('academic_assistant.providers.generate') as model:
+            code,result=self.request('/api/notifications/preview',{'sample':True})
+        self.assertEqual(code,200);self.assertTrue(result['report']['sample']);self.assertEqual(result['report']['practice']['percent'],70)
+        send.assert_not_called();model.assert_not_called()
+        self.assertEqual(self.request('/api/notifications/preview',{'sample':True},token=False)[0],403)
+        self.assertEqual(self.request('/api/notifications/test',{'consent':False})[0],400)
+
+    def test_notification_optin_test_send_and_practice_scope(self):
+        _,course=self.request('/api/course',{'name':'Fictional notification course'})
+        self.assertEqual(self.request('/api/notifications/preferences',{'enabled':True,'email':'student@example.test'})[0],200)
+        code,row=self.request('/api/notifications/practice',{'course_id':course['id'],'correct':14,'total':20,'topic':'Doppler','next_step':'Review missed questions.'})
+        self.assertEqual(code,200);self.assertEqual(row['percent'],70)
+        self.assertEqual(self.request('/api/notifications/practice-delete',{'course_id':'other','id':row['id']})[0],400)
+        with patch('academic_assistant.notifications.send_email') as send:
+            code,result=self.request('/api/notifications/test',{'consent':True})
+        self.assertEqual(code,200);self.assertTrue(result['sent']);self.assertEqual(send.call_count,1)
+        self.request('/api/notifications/preferences',{'enabled':False})
+        with patch('academic_assistant.notifications.send_email') as send:
+            self.assertFalse(self.request('/api/notifications/test',{'consent':True})[1]['sent'])
+        send.assert_not_called()
+
 if __name__=='__main__':unittest.main()

@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const src=fs.readFileSync('academic_assistant/static/app.js','utf8');
-const nodes=new Map();const $=id=>{if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',hidden:true,focus(){},reset(){},replaceChildren(){},append(){}});return nodes.get(id);};
+const nodes=new Map();const $=id=>{if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',hidden:true,focus(){},addEventListener(){},reset(){},replaceChildren(){},append(){}});return nodes.get(id);};
 let calls=0;const ctx={$,coachTool:'',activeAssignment:'Leadership reflection',pendingStudyTool:null,currentClass:'a',api:async()=>{calls++;return {entries:[]};},el:()=>({append(){}}),document:{createElement(){return {append(){}};}}};
 vm.createContext(ctx);vm.runInContext(src.slice(src.indexOf('function closeCoachPanels('),src.indexOf('function allocateCourseVisuals(')),ctx);
 $('coach-brief').onclick();assert.equal($('coach-focus').value,'Leadership reflection');assert.equal($('coach-plan-fields').hidden,true);

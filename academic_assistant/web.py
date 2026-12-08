@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from .profile import USES, GOALS, STYLES, data_directory, load_profile, save_profile, load_secrets
 from .workflow import TOOLS, plan_request, verify_deadline
 from .assignments import analyze_assignments, _BODY_LIMIT as _ASSIGN_LIMIT
-from . import calendar_feed, materials, tutor, drive_sync, onboarding, providers, google_connection, course_import, course_health, study_coach
+from . import calendar_feed, materials, tutor, drive_sync, onboarding, providers, google_connection, course_import, course_health, study_coach, notifications
 _ICS_LIMIT = 3_200_000
 
 STATIC = Path(__file__).parent / "static"
@@ -37,6 +37,8 @@ def student_calendar(value=None):
     profile=load_profile()
     items=[dict(i,emphasis=course_health.calendar_emphasis(i,profile)) for i in items]
     value['unselected_items']=sum((i.get('course','').strip().casefold() if i.get('course')!='Course not named' else 'unassigned calendar items') not in included for i in items)
+    completed=set(notifications.status()['completed'])
+    items=[dict(i,notification_key=notifications.event_key(i),completed=notifications.event_key(i) in completed) for i in items]
     value['items']=[i for i in items if (i.get('course','').strip().casefold() if i.get('course')!='Course not named' else 'unassigned calendar items') in included]
     return value
 
@@ -121,7 +123,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path == "/api/state":
                 self.send_data(200, {"profile": load_profile(), "uses": USES, "goals": GOALS, "styles": STYLES,
-                                     "tools": TOOLS, "courses": saved_courses(), "onboarding": onboarding.status(), "providers":providers.available(),"provider_connections":providers.connection_status(),"ai_preferences":providers.ai_preferences()})
+                                     "notifications":notifications.status(),"tools": TOOLS, "courses": saved_courses(), "onboarding": onboarding.status(), "providers":providers.available(),"provider_connections":providers.connection_status(),"ai_preferences":providers.ai_preferences()})
             elif path == "/api/library":
                 lib=materials.library()
                 if not lib['all_courses']:
@@ -130,6 +132,8 @@ class Handler(BaseHTTPRequestHandler):
                     if items:
                         materials.calendar_courses(items);lib=materials.library()
                 self.send_data(200, {**lib, "drive": onboarding.drive_setup_status()})
+            elif path == "/api/notifications/status":
+                self.send_data(200,notifications.status())
             elif path == "/api/usage":
                 self.send_data(200, providers.usage_summary())
             elif path == "/api/import/status":
@@ -254,6 +258,22 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_data(200,study_coach.learning_record(value.get('course_id'),value.get('action','read'),value.get('entry'),key=value.get('id')))
             elif path == "/api/source-updates":
                 self.send_data(200,{'updates':study_coach.source_updates(value.get('course_id'))})
+            elif path == "/api/notifications/preferences":
+                self.send_data(200,notifications.preferences(value))
+            elif path == "/api/notifications/completed":
+                self.send_data(200,notifications.complete(value.get('key'),value.get('done')))
+            elif path == "/api/notifications/practice-delete":
+                self.send_data(200,notifications.delete_practice(value.get("course_id"),value.get("id")))
+            elif path == "/api/notifications/practice":
+                self.send_data(200,notifications.record_practice(value.get('course_id'),value.get('correct'),value.get('total'),value.get('topic'),value.get('next_step')))
+            elif path in ("/api/notifications/preview","/api/notifications/test"):
+                calendar=student_calendar()
+                report=notifications.sample_report() if value.get('sample') is True else notifications.build_report(calendar['items'],calendar.get('synced_at'))
+                if path.endswith('/test'):
+                    if value.get('consent') is not True:raise ValueError('Confirm sending a test email first.')
+                    if value.get('sample') is True:raise ValueError('Test emails use your saved report, not the fictional design sample.')
+                    self.send_data(200,notifications.deliver(report,'test:'+datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M')))
+                else:self.send_data(200,{'report':{k:v for k,v in report.items() if k!='preferences'}})
             elif path == "/api/chat":
                 try:
                     load_secrets()
@@ -344,6 +364,7 @@ def main():
         parser.exit(1, "Port unavailable. Try --port 8766.\n")
     stop=threading.Event()
     drive_sync.start_worker(stop)
+    notifications.start_worker(stop,student_calendar)
     address = f"http://127.0.0.1:{server.server_port}"
     print("Dashboard:", address)
     print("Local profile and course data stay outside the repository. Calendar and transcript sync do not call AI. Study chat calls the selected Claude/OpenAI provider only with consent. Effort estimates use Claude when selected. Public web research requires its own consent.")

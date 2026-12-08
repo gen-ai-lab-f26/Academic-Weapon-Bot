@@ -29,3 +29,5 @@ For each case record: build SHA, date, provider/model, input (fictional or redac
 **Live model quality, macOS rendering and actual course connector behavior: pending Daniel's test.** Automated fixtures verify data flow and boundaries, not that every generated brief, plan or learning observation will be correct.
 
 Integration note: Daniel's separate PR #16 remains open. Its structured-response schema will need the learning-observation field when those branches are combined; this revision does not claim his separate PR has been merged.
+
+Notification follow-up: see [NOTIFICATIONS.md](NOTIFICATIONS.md) for the survey/preferences/preview, Mark done, practice-score and one-real-test-email checklist. These are pending live checks; automated fixtures use mocked SMTP and do not send email.

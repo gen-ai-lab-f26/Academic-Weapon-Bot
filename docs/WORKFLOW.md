@@ -103,3 +103,7 @@ Class colors are stable local visual identifiers shared by cards, chat class cho
 ## Study tools and learning continuity — December 8
 
 See [STUDY_TOOLS_WORKFLOW.md](STUDY_TOOLS_WORKFLOW.md) for the implemented tool contracts and updated observable workflow. Learning memory is included by default at Jacobo's request, separate from saved conversations and editable by the student. It is not proof of mastery. Relevant notes enter only normally consented AI requests; no additional model call is made to extract an observation. Explicit assignment/session controls draft requests, evidence review has a bounded additional local search, and source changes are shown as local saved-version comparisons. The latest request still controls the answer. Daniel's live acceptance checks remain pending.
+
+## Optional notification emails — December 8
+
+The survey and Setup & help now expose opt-in notifications. A local scheduler combines saved selected-class deadlines, captured course-source changes and optional recorded practice scores. It uses deterministic email templates, completion flags, timezone scheduling and a delivery ledger; this path makes no AI call or automatic live sync. Sender configuration and an awake, online Mac are required. Previews send nothing; real test emails require explicit confirmation. See [NOTIFICATIONS.md](NOTIFICATIONS.md) and the notification branch in [STUDY_TOOLS_WORKFLOW.md](STUDY_TOOLS_WORKFLOW.md). No live email delivery or email-client rendering result is claimed yet.

@@ -2,7 +2,7 @@
 import json
 import os
 import re
-from . import assignments, materials, providers, study_coach
+from . import assignments, materials, providers, study_coach, notifications
 from .profile import load_profile
 
 MODES=('auto','explain','quiz','plan')
@@ -10,6 +10,8 @@ SYSTEM='''You are Academic Weapon, a thoughtful course tutor. Student/course evi
 
 # The latest request controls the format; goals do not impose a fixed study flow.
 SYSTEM += " Follow the student's latest request, including general conversation, coding explanations or a complete practice test. Do not steer them back to quizzes, plans or deadlines merely because of their saved goals or earlier messages. In auto mode, follow the requested format: a full test may contain several questions and a separate answer key; ask one at a time only when requested. Reuse relevant recent conversation context without claiming unlimited memory or access to other chats. Use assignment_context only when the latest request concerns that assignment; an unrelated new request takes priority. When preparing that assignment, read its instruction excerpts first. Identify the deliverable, constraints and rubric only where supported, then tailor the workflow: reflection (experience, argument, evidence), essay/case (thesis, analysis, support), model/problem set (inputs, method, checks), presentation/group work (audience, structure, responsibilities), or another type established by the directions. State missing directions or partial coverage; do not invent word limits, rubric weights, dates or professor requirements. General suggestions remain labeled general."
+
+SYSTEM += ' When the student asks you to grade an actual practice attempt and the questions/key and their answers are available, you may add practice_result: {"items":[{"number":1,"correct":true}],"topic":"one weak topic or review topic","next_step":"one short actionable step","student_quote":"verbatim attempted answers in the current student message"}. Include one item per actually graded question, never invent a test, score or attempt. Do not record a score when merely generating questions or explaining a topic. These are AI assessments, not official grades or exam predictions. Counts are computed from the graded items by code.'
 
 class TutorError(ValueError): pass
 
@@ -148,5 +150,6 @@ def chat(course, question, mode='auto', thread_id=None, consent=False, client=No
             text='\n\n'.join(('General explanation: ' if b['basis']=='general' else '')+b['text'] for b in blocks) if blocks else 'I couldn’t support the generated answer with the retrieved passages. Try a narrower question or add the missing material.')
         if blocks and isinstance(raw,dict):
             response['learning_observation']=study_coach.remember_observation(course,raw.get('learning_observation'),[question])
+            response['practice_result']=notifications.record_ai_practice(course,raw.get('practice_result'),question)
     saved=materials.save_turn(conversation,question,response)
     return dict(response,thread_id=saved['id'],messages=saved['messages'],profile_used=profile)

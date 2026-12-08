@@ -35,3 +35,19 @@ Memory notes: up to 50 per class; at most five relevant/recent notes enter a cha
 The student sees one collapsed Study tools section. Tool forms draft messages without sending; normal Send/consent rules apply. Ordinary questions stay free-form. Evidence details and source changes expand on demand. The prompt asks for short sections by default while respecting requests for depth or a complete test.
 
 See [Daniel's acceptance checklist](DANIEL_STUDY_TOOLS_TEST.md). Automated tests are fixtures; no paid model requests were made for this implementation.
+
+## Notification branch
+
+After saved-calendar/course imports and recorded practice assessments update the local workspace, a separate scheduler applies the student's notification preferences, completion flags, selected classes and delivery ledger. It builds a concise template-based email, checks timing/content, then sends via configured encrypted SMTP. This path makes no AI call; it does not run simply because a source file instructs it to send something. Off/default-unconfigured states send nothing. See [notification contracts and pending acceptance checks](NOTIFICATIONS.md).
+
+```mermaid
+flowchart TD
+    D["Saved deadlines and source versions"] --> N["Apply opt-in, categories and timezone"]
+    P["Recorded practice results"] --> N
+    N --> C{"Relevant and not already attempted?"}
+    C -->|No| X["Skip"]
+    C -->|Yes| T["Build short email template"]
+    T --> V["Check completion, conflicts and consent"]
+    V --> S["Configured encrypted email sender"]
+    S --> L["Record delivery or pause on uncertainty"]
+```
