@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from . import materials
 
 _SEND_LOCK=threading.Lock()
-DEFAULTS=dict(enabled=False,email='',frequency='daily',time='08:00',timezone='America/New_York',assignments=True,exams=True,progress=False,changes=True,major_days=7,small_days=2)
+DEFAULTS=dict(delivery='local',enabled=False,email='',frequency='daily',time='08:00',timezone='America/New_York',assignments=True,exams=True,progress=False,changes=True,major_days=7,small_days=2)
 
 
 def _store(db):
@@ -31,6 +31,7 @@ def preferences(value=None):
             p={**DEFAULTS,**store['preferences']}
             for k in DEFAULTS:
                 if k in value:p[k]=value[k]
+            if p['delivery'] not in ('local','hosted'):raise ValueError('Choose local or hosted delivery.')
             for k in ('enabled','assignments','exams','progress','changes'):
                 if type(p[k]) is not bool:raise ValueError('Choose which notifications to receive.')
             if not isinstance(p['email'],str) or len(p['email'])>254 or (p['email'] and not re.fullmatch(r'[A-Za-z0-9.!#$%&\x27*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}',p['email'])):raise ValueError('Enter one email address.')
@@ -93,9 +94,10 @@ def record_ai_practice(course,value,question):
 
 
 def status():
+    from . import hosted_reminders
     p=preferences()
     with materials._LOCK:store=_store(materials._load())
-    return dict(preferences=p,configured=bool(os.environ.get('AW_SMTP_HOST') and os.environ.get('AW_EMAIL_FROM')),
+    return dict(preferences=p,cloud=hosted_reminders.status(),configured=bool(os.environ.get('AW_SMTP_HOST') and os.environ.get('AW_EMAIL_FROM')),
                 completed=store['completed'],last_error=store.get('last_error'),
                 delivery_mode='Local: the app and Mac must be running and online.',
                 recent_deliveries=[dict(at=x.get('at'),status=x.get('status')) for x in list(store['deliveries'].values())[-5:]])
@@ -254,6 +256,8 @@ def deliver(report,key,now=None):
 
 def tick(items,synced_at=None,now=None):
     p=preferences();now=_now(now);local=now.astimezone(ZoneInfo(p['timezone']))
+    if p['delivery']=='hosted':return {'sent':False,'reason':'hosted_delivery_selected'}
+    if status()['cloud'].get('enabled'):return {'sent':False,'reason':'hosted_cancellation_pending'}
     if not p['enabled'] or not status()['configured']:return {'sent':False,'reason':'not_enabled_or_configured'}
     if local.strftime('%H:%M')<p['time']:return {'sent':False,'reason':'not_time'}
     if p['frequency']=='weekly' and local.weekday()!=6:return {'sent':False,'reason':'weekly_sunday'}
@@ -281,7 +285,12 @@ def start_worker(stop,calendar_provider):
     def run():
         while not stop.wait(60):
             try:
-                if not preferences()['enabled']:continue
+                p=preferences()
+                if p['delivery']=='hosted' or status()['cloud'].get('enabled'):
+                    from . import hosted_reminders
+                    hosted_reminders.push(calendar_provider())
+                    if p['delivery']=='hosted':continue
+                if not p['enabled']:continue
                 value=calendar_provider();tick(value.get('items',[]),value.get('synced_at'))
             except Exception:
                 # Never log addresses, coursework, scores, credentials or SMTP error details.

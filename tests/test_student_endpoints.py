@@ -133,4 +133,14 @@ class StudentEndpoints(unittest.TestCase):
             self.assertFalse(self.request('/api/notifications/test',{'consent':True})[1]['sent'])
         send.assert_not_called()
 
+    def test_hosted_routes_require_app_token_and_test_consent(self):
+        self.assertEqual(self.request('/api/notifications/hosted/connect',{},token=False)[0],403)
+        with patch('academic_assistant.hosted_reminders._request') as request:
+            self.assertEqual(self.request('/api/notifications/hosted/test',{'consent':False})[0],400)
+        request.assert_not_called()
+        self.request('/api/notifications/preferences',{'enabled':True,'email':'student@example.test','delivery':'hosted'})
+        with patch('academic_assistant.notifications.send_email') as send:
+            self.assertEqual(self.request('/api/notifications/test',{'consent':True})[0],400)
+        send.assert_not_called()
+
 if __name__=='__main__':unittest.main()

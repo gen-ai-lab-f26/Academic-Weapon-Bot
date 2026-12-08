@@ -51,3 +51,7 @@ flowchart TD
     V --> S["Configured encrypted email sender"]
     S --> L["Record delivery or pause on uncertainty"]
 ```
+
+### Hosted reminder path
+
+The notification branch can now use a remote durable workflow: local saved data → minimal metadata sync → private reminder snapshot → timezone-aware durable sleep → recheck opt-in/generation/current snapshot → reserve/idempotent send → provider status → student inbox. The local app is needed to discover and sync new coursework, not to wake an already-scheduled hosted reminder. Email verification, unsubscribe and the provider's delivered status are separate from chat AI consent and evidence checking. See `hosted-notifications/README.md`.

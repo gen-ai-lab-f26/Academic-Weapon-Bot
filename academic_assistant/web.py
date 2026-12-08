@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from .profile import USES, GOALS, STYLES, data_directory, load_profile, save_profile, load_secrets
 from .workflow import TOOLS, plan_request, verify_deadline
 from .assignments import analyze_assignments, _BODY_LIMIT as _ASSIGN_LIMIT
-from . import calendar_feed, materials, tutor, drive_sync, onboarding, providers, google_connection, course_import, course_health, study_coach, notifications
+from . import calendar_feed, materials, tutor, drive_sync, onboarding, providers, google_connection, course_import, course_health, study_coach, notifications, hosted_reminders
 _ICS_LIMIT = 3_200_000
 
 STATIC = Path(__file__).parent / "static"
@@ -259,9 +259,26 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/source-updates":
                 self.send_data(200,{'updates':study_coach.source_updates(value.get('course_id'))})
             elif path == "/api/notifications/preferences":
-                self.send_data(200,notifications.preferences(value))
+                previous=notifications.preferences()
+                saved=notifications.preferences(value)
+                try:hosted_reminders.push(student_calendar(),force=True,reactivate=saved['enabled'] and not previous['enabled'])
+                except hosted_reminders.HostedError:pass
+                self.send_data(200,saved)
             elif path == "/api/notifications/completed":
-                self.send_data(200,notifications.complete(value.get('key'),value.get('done')))
+                saved=notifications.complete(value.get('key'),value.get('done'))
+                try:hosted_reminders.push(student_calendar(),force=True)
+                except hosted_reminders.HostedError:pass
+                self.send_data(200,saved)
+            elif path == "/api/notifications/hosted/connect":
+                self.send_data(200,hosted_reminders.connect())
+            elif path == "/api/notifications/hosted/verify":
+                self.send_data(200,hosted_reminders.verify(value.get('code'),student_calendar()))
+            elif path == "/api/notifications/hosted/sync":
+                self.send_data(200,hosted_reminders.push(student_calendar(),force=True))
+            elif path == "/api/notifications/hosted/status":
+                self.send_data(200,hosted_reminders.refresh())
+            elif path == "/api/notifications/hosted/test":
+                self.send_data(200,hosted_reminders.test(value.get('consent'),value.get('delay_seconds',0),value.get('request_id')))
             elif path == "/api/notifications/practice-delete":
                 self.send_data(200,notifications.delete_practice(value.get("course_id"),value.get("id")))
             elif path == "/api/notifications/practice":
@@ -270,6 +287,7 @@ class Handler(BaseHTTPRequestHandler):
                 calendar=student_calendar()
                 report=notifications.sample_report() if value.get('sample') is True else notifications.build_report(calendar['items'],calendar.get('synced_at'))
                 if path.endswith('/test'):
+                    if notifications.preferences()['delivery']=='hosted':raise ValueError('Use the hosted test action for hosted delivery.')
                     if value.get('consent') is not True:raise ValueError('Confirm sending a test email first.')
                     if value.get('sample') is True:raise ValueError('Test emails use your saved report, not the fictional design sample.')
                     self.send_data(200,notifications.deliver(report,'test:'+datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M')))
@@ -344,6 +362,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_data(200, student_calendar(result))
             else:
                 self.send_data(404, {"error": "Action not found"})
+        except hosted_reminders.HostedError as exc:
+            self.send_data(400,{"error":str(exc)})
         except (ValueError, TypeError, OSError):
             self.send_data(400, {"error": "Check your choices and try again. Set up your profile before previewing a workflow."})
 

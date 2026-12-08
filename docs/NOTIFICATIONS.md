@@ -54,3 +54,11 @@ STARTTLS on port 587 is supported with `AW_SMTP_SECURITY=starttls`. Cleartext SM
 5. Configure an authorized sender privately. Confirm the recipient and send ONE test email. Check the inbox, mobile layout, plain-text alternative and spam placement. Do not publish the real address or email screenshot with private coursework.
 6. Enable a scheduled test with fictional dates; verify one digest across repeated ticks. Turn off and confirm no further sends. Test important-only and weekly with controlled clock fixtures; do not claim simulated time is a real scheduled delivery.
 7. Report actual build, time, provider/client, expected vs actual result and any failure; only record a retest if it actually occurs.
+
+## Hosted delivery revision
+
+A separate service now lives in `hosted-notifications/`. The local app offers Always-on hosted delivery, email code verification, Sync reminders, delivery-status refresh and an explicit 60-second hosted test. Selected reminder metadata is stored privately; the durable workflow sleeps and wakes on the hosting platform. No local process is needed for a reminder already synchronized and scheduled. The original local SMTP mode remains available and is never used as a silent fallback for hosted failures.
+
+Local preferences and completion changes attempt an immediate cloud sync; the open app also checks once per minute for changes. Failed cancellation is shown as pending rather than confirmed. Switching back to local mode first needs hosted cancellation, preventing duplicate delivery paths. Email unsubscribe cannot be undone by a background sync. First setup needs a verified approved email and an accessible authenticated API; the owner's email-provider key stays only in the hosting dashboard.
+
+See [hosted service contracts](../hosted-notifications/README.md). A provider's delivered event means the receiving email server accepted it; inbox placement/person receipt must be checked separately. Actual live validation results belong in TEST_LOG.md, not inferred from mocked tests or successful deployment.
