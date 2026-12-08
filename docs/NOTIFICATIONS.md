@@ -1,6 +1,6 @@
 # Notification emails
 
-Implemented on the prototype branch with two explicit delivery modes: hosted reminders use a separate protected service; local SMTP requires the Mac/app to remain awake and running. The hosted deployment is READY with sender/storage configuration checks passing. **Academic Weapon verification, scheduled sending and actual inbox delivery remain unverified pending protected browser sign-in.** Resend’s Hello World sample is not counted as an application test.
+Implemented on the prototype branch with two explicit delivery modes: hosted reminders use a separate protected service; local SMTP requires the Mac/app to remain awake and running. The hosted deployment is READY with sender/storage configuration checks passing. Academic Weapon verification and two real delayed test reminders reached the authorized test inbox. Live testing found and corrected workflow packaging and storage-update issues; the final acceptance record persisted and off remained off after refresh. See TEST_LOG.md for the exact limits. Resend’s Hello World sample is not counted as an application test.
 
 ## Student experience
 
@@ -12,7 +12,7 @@ Implemented on the prototype branch with two explicit delivery modes: hosted rem
 
 ## Email design
 
-Navy header, white deadline cards, coloured class accents and prominent due times. Only two deadline cards are expanded; more items get a count and remain in the app. Subject lists the first two items with due timing (and a count for larger normal digests). Long subjects can still be truncated by email clients. One optional recent practice card shows the actual recorded fraction/percentage and one next step. The HTML uses tables, inline styles, system fonts and a plain-text alternative; no tracking pixels, scripts, remote fonts or images.
+Navy header, white deadline cards, coloured class accents and prominent due times. Only two deadline cards are expanded; more items get a count and remain in the app. Subject lists the first two items with due timing (and a count for larger normal digests). Long subjects can still be truncated by email clients. One optional recent practice card shows the actual recorded fraction/percentage and one next step. The template uses tables, inline styles, system fonts and a plain-text alternative; it adds no tracking pixels, scripts, remote fonts or images. The actual Resend sandbox delivery injected provider open/click tracking, so the delivered message is not tracker-free. Review sender-domain tracking settings before broader release.
 
 The in-app preview has a working Open my calendar action. The delivered local-app email tells the student to open the app on their Mac, because a localhost link would not open their prototype on another device. A real hosted HTTPS AW_APP_URL enables an email button and a Manage notifications link. The reminder service is hosted separately; the student workspace remains local. Email-client rendering/dark mode remain to be checked in the actual inbox.
 

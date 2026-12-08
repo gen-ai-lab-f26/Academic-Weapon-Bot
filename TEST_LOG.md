@@ -448,3 +448,30 @@ Resolved the access-design decision by retaining Vercel SSO. The local app opens
 - Validation: full **240 Python tests passed**, **12 JavaScript checks passed**, **11 hosted-service tests passed**, and the protected production build passed. New cases cover bridge packet matching/expiry, token redaction, exact origin/window/nonce handling, declined-send confirmation and verified replacement-device cleanup. Hosted tests use fake storage/provider adapters, not a live-delivery claim.
 - Protected deployment `dpl_9awesdEzEiRNzWchSNYTvAGbFwEQ` reached READY. Visiting its private self-test in the cloud browser visibly redirected to Vercel login, confirming the outer protection remains enabled. No login cookies, bypass tokens or sender secrets were copied.
 - **Actual application verification email, live private-store writes, durable wakeup, provider delivery receipt and recipient inbox remain pending authenticated browser testing.** No Academic Weapon test email was sent in this check. The earlier Resend Hello World screenshot is a provider setup sample only. This engineering check is not an outside-user test or retest.
+
+
+## December 8, 2026 — live protected reminder attempt and packaging failure
+
+Signed into the private self-test through Vercel's ordinary protected browser flow. Academic Weapon sent its own verification email; the recipient entered the code through secure browser authentication and the page showed Verified. Gmail confirmed that application verification message in the inbox. This is separate from Resend's Hello World sample. The private-store verification/snapshot writes and durable test startup therefore ran live.
+
+The first 60-second test woke on the hosting platform, but failed before sending: application steps were absent from the workflow registration manifest. Runtime logs reported the unregistered plan/send steps. No reminder reached the inbox. The test subscription was switched off and the page confirmed off. No protection change was made.
+
+Changed workflow directives to standalone lines recognized by the installed compiler, and kept explicit workflow start calls in the API entrypoint. Added a postbuild manifest check requiring both workflows and all four application steps. The check reproduced the missing-step failure before the directive fix, then passed with 23 registered steps (including the four application steps) and two workflows. A corrected protected deployment and another real delayed test are pending at this log point.
+
+
+## December 8, 2026 — first actual reminder receipt; storage follow-up
+
+Corrected deployment `dpl_6s79ML76Cgr8RJ6RpqA5hpptawvL` reached READY. The second protected 60-second test invoked the registered planning/sending steps and an Academic Weapon fictional-assignment reminder reached the authorized Gmail inbox at approximately 11:46 AM ET. Gmail contained both HTML and plain-text parts. This establishes actual receipt for that message, not a guarantee of future delivery, mobile rendering, or complete source coverage.
+
+The live test then found a storage issue not represented by the memory adapter: the delivery record stayed reserved and an off update returned a conditional-write conflict. No duplicate resend was attempted to repair that record. Added fresh uncompressed private reads (Accept-Encoding: identity), rejection of weak/missing write versions and bounded conflict backoff while preserving conditional writes. A storage-adapter regression and all 11 prior hosted tests pass (12 total); the production build and registration check also pass. Cleanup and another live check are pending the corrected deployment at this point.
+
+Inspection of the received HTML found that the sandbox email provider inserted an open-tracking pixel and a click-redirect link, even though our template adds neither. Therefore the delivered sandbox message must not be described as tracker-free. Before a broader release, review sender-domain tracking settings with the provider. No private address, signed unsubscribe URL, authentication code or raw email headers are committed in this log.
+
+
+## December 8, 2026 — final protected delivery and cleanup check
+
+Deployment `dpl_J3NdqXqD6y8uHSX8Xqa5pgDBfsro` reached READY with Vercel SSO unchanged. The fresh uncompressed private-read correction allowed the previously failing off update to persist; a subsequent status refresh showed off. An additional 60-second test then ran its planning, sending and receipt steps. Gmail independently confirmed the second actual fictional-assignment reminder in the inbox at approximately 11:50 AM ET. The delivery ledger persisted accepted for this final message. The earlier message's historical reserved entry was retained, not rewritten into a fabricated success record.
+
+After the final send, Stop test reminders succeeded and another status refresh confirmed scheduler off. No fictional daily reminders were intentionally left enabled. No duplicate repair resend was performed; the two received reminders came from two separately requested test runs. The initial packaging-failed run sent none. The final provider status available to this test was accepted, not a verified delivered event; inbox receipt is independently established by Gmail. Email reading/inspection is not represented as the user personally reading it.
+
+Checks: **240 Python tests**, **12 JavaScript checks**, **12 hosted-service tests** and production build/registration integrity check pass. The last build checks both workflows and all four application steps. Live checks establish protected browser sign-in, application email verification, private snapshot writes, hosted delayed wakeup/send, persisted acceptance, actual Gmail receipt and off persistence for this owner-only fictional test. They do not establish unrestricted student rollout, all email-client rendering, a full Mac local-popup walkthrough, future daily/weekly clock delivery, live coursework completeness or long-term uptime. The sender sandbox remains owner-only; provider-injected tracking is documented above. Daniel's separate PR #16 remains unmerged.
