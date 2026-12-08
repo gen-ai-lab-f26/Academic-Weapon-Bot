@@ -3,11 +3,13 @@
 ## Current evidence summary — December 7, 2026
 
 - **Baseline run:** Daniel's December 4 manual, plain ChatGPT and connected-Claude comparisons are recorded in [docs/BASELINE.md](docs/BASELINE.md). This is a teammate self-test with one run per workflow, not outside-user evidence or proof of general superiority.
+- **Benchmark vs plain chat (Dec 7):** 12 PE Finance questions, same Claude model, 3 conditions, answer key from syllabus/decks/calendar. Final: plain chat no files 2/12; plain chat with every file pasted 11/12 (stale due date, no citations, $0.065/question); Academic Weapon 12/12 with citations on all 12 at $0.0105/question, after 3 evidence-driven fix rounds (9 → 8 → 10 → 12). See [docs/BENCHMARK.md](docs/BENCHMARK.md); caveat: tuned on the same 12 questions.
 - **Real failure, fix and retest recorded:** Daniel's real Claude walkthrough initially failed every tutor question because real model responses did not match the fake client's perfect JSON. The December 6 late/night entries below record parsing/quote/retrieval fixes and actual Mac retests. Syllabus and unanswerable questions passed; exam-prep evidence was partial. Do not treat later automated checks as a new live provider test.
 - **Outside testers:** two outside-student reports: [U1, NYU](docs/USER_TEST_01.md) and [U2, Purdue](docs/USER_TEST_02.md). U1’s first session was uncoached. Jacobo subsequently reported a retest after changes: good overall experience, with API payment/setup and some organization still annoying. This is qualitative follow-up, not verified source recovery/citation correctness. U2’s timing/coaching and live Purdue integration were not established.
 - **Latest integration checks:** all 185 Python tests passed on December 7 against the latest source/Home revision. Provider-readiness, motion lifecycle and upcoming-date JavaScript checks and JS syntax passed. Fictional fixtures only; no new paid calls or NYU/Drive authorization.
 - **Visual/live release check:** Jacobo supplied screenshots during design iteration. The newest consistent cobalt theme still needs a full Mac walkthrough after integration, including onboarding, import, real chat/citations and calendar. Google Drive authorization and recovery of remaining syllabi remain unverified.
-- **Submission still needs:** final Product Page evidence/video, slides, measured repeated-run costs and live-demo rehearsal; strengthen task-specific fix/retest evidence.
+- **Cost measured (Dec 7):** ~$0.01 per study-partner question, logged per call at `/api/usage`.
+- **Submission still needs:** uncoached outside testers recorded in this log (U3 template ready), final Product Page screenshot/video, slides and live-demo rehearsal.
 
 Older dated entries below describe the state at the time; pending claims there are not the current summary.
 
