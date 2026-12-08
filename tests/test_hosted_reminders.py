@@ -55,3 +55,23 @@ class HostedReminderTests(unittest.TestCase):
   h._save({'verified':True,'token':'a'*43,'url':'https://reminders.example.test'})
   with patch.object(h,'_request',return_value={'enabled':True}) as req:
    h.push({'items':[]});h.push({'items':[]});self.assertEqual(req.call_count,1)
+
+ def test_bridge_packets_keep_sso_and_reject_mismatched_replies(self):
+  packet=h.bridge_packet('connect')
+  self.assertEqual(packet['origin'],'https://reminders.example.test')
+  self.assertEqual(h.status()['transport'],'bridge')
+  self.assertNotIn('token',h.status())
+  with self.assertRaises(h.HostedError):h.bridge_result('wrong',{'verified':True})
+  h.bridge_result(packet['id'],{'verified':True,'enabled':True})
+  self.assertTrue(h.status()['verified'])
+  with patch.object(h,'_request') as network:
+   self.assertEqual(h.push({'items':[]},force=True)['reason'],'signed_in_browser_required')
+  network.assert_not_called()
+  self.assertTrue(h.status()['sync_pending'])
+ def test_bridge_test_requires_consent_and_sync_success_clears_pending(self):
+  with self.assertRaises(h.HostedError):h.bridge_packet('test',{'consent':False})
+  packet=h.bridge_packet('connect');h.bridge_result(packet['id'],{'verified':True})
+  packet=h.bridge_packet('sync',calendar={'items':[]})
+  self.assertNotIn('email',packet['payload']['snapshot'])
+  h.bridge_result(packet['id'],{'verified':True,'enabled':True,'scheduler_state':'scheduled'})
+  self.assertFalse(h.status()['sync_pending'])

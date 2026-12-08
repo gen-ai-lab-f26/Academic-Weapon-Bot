@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const source=fs.readFileSync('academic_assistant/static/app.js','utf8');const nodes=new Map();
 const $=id=>{if(!nodes.has(id))nodes.set(id,{value:'',checked:false,disabled:false,hidden:true,dataset:{},addEventListener(){}});return nodes.get(id);};
 const calls=[];let preview;
-const ctx={$,state:{notifications:{preferences:{enabled:false,email:'student@example.test'}}},currentClass:'a',step:0,setupActive:false,document:{querySelectorAll(){return [];}},api:async(path,body)=>{calls.push({path,body});return {report:{sample:body.sample}};},confirm(){throw Error('No send confirmation expected');}};
+const ctx={$,window:{addEventListener(){}},setInterval(){},state:{notifications:{preferences:{enabled:false,email:'student@example.test'}}},currentClass:'a',step:0,setupActive:false,document:{querySelectorAll(){return [];}},api:async(path,body)=>{calls.push({path,body});return {report:{sample:body.sample}};},confirm(){throw Error('No send confirmation expected');}};
 vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('function renderNotificationSurvey('),source.indexOf('function allocateCourseVisuals(')),ctx);
 ctx.renderNotificationSurvey();assert.equal($('survey-notify-email').disabled,true);$('survey-notify-enabled').checked=true;$('survey-notify-enabled').onchange();assert.equal($('survey-notify-email').required,true);
 vm.runInContext(source.slice(source.indexOf('function displayStep('),source.indexOf('function render(){')),ctx);ctx.displayStep();assert.equal($('survey-notify-email').disabled,true,'hidden email must not block earlier questions');ctx.step=2;ctx.displayStep();assert.equal($('survey-notify-email').disabled,false);

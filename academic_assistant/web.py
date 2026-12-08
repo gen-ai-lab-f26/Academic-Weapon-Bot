@@ -269,6 +269,10 @@ class Handler(BaseHTTPRequestHandler):
                 try:hosted_reminders.push(student_calendar(),force=True)
                 except hosted_reminders.HostedError:pass
                 self.send_data(200,saved)
+            elif path == "/api/notifications/hosted/packet":
+                self.send_data(200,hosted_reminders.bridge_packet(value.get('action'),value.get('body'),student_calendar()))
+            elif path == "/api/notifications/hosted/result":
+                self.send_data(200,hosted_reminders.bridge_result(value.get('id'),value.get('result'),value.get('error')))
             elif path == "/api/notifications/hosted/connect":
                 self.send_data(200,hosted_reminders.connect())
             elif path == "/api/notifications/hosted/verify":

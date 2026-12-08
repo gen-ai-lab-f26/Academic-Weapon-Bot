@@ -6,6 +6,7 @@ import os
 import secrets
 import threading
 import uuid
+import time
 from urllib.request import Request,build_opener,HTTPRedirectHandler
 from urllib.parse import urlsplit
 from urllib.error import HTTPError
@@ -41,7 +42,7 @@ def status():
     with _LOCK:r=_load()
     try:url=service_url()
     except HostedError:url=None
-    return dict(configured=bool(url),verified=bool(r.get('verified')),enabled=bool(r.get('enabled')),scheduler_state=r.get('scheduler_state','not_connected'),next_send_at=r.get('next_send_at'),last_synced_at=r.get('last_synced_at'),error=r.get('error'),deliveries=r.get('deliveries',[]),service_url=url)
+    return dict(configured=bool(url),verified=bool(r.get('verified')),enabled=bool(r.get('enabled')),scheduler_state=r.get('scheduler_state','not_connected'),next_send_at=r.get('next_send_at'),last_synced_at=r.get('last_synced_at'),error=r.get('error'),deliveries=r.get('deliveries',[]),service_url=url,transport=r.get('transport','bridge'),sync_pending=bool(r.get('sync_pending')))
 def _request(action,body=None,opener=None):
     with _LOCK:
         r=_load();url=service_url()
@@ -108,6 +109,12 @@ def push(calendar,force=False,reactivate=False):
     if preferences()['delivery']!='hosted':value['preferences']['enabled']=False
     fingerprint=hashlib.sha256(json.dumps(value,sort_keys=True).encode()).hexdigest()
     if not force and fingerprint==r.get('snapshot_hash'):return {'synced':False,'reason':'unchanged'}
+    if r.get('transport')=='bridge':
+        with _LOCK:
+            r['sync_pending']=True
+            if reactivate:r['reactivate_pending']=True
+            _save(r)
+        return {'synced':False,'reason':'signed_in_browser_required'}
     result=_request('sync',{'snapshot':value,'reactivate':reactivate})
     with _LOCK:r=_load();r['snapshot_hash']=fingerprint;_save(r)
     return result
@@ -116,3 +123,54 @@ def refresh():return _request('status',{'refresh':True})
 def test(consent,delay_seconds=0,request_id=None):
     if consent is not True:raise HostedError('Confirm sending the hosted test first.')
     return _request('test',{'consent':True,'delay_seconds':delay_seconds,'request_id':request_id or uuid.uuid4().hex})
+
+
+def bridge_packet(action,body=None,calendar=None):
+    """Return one short-lived packet to the app's trusted in-memory browser bridge."""
+    from .notifications import preferences
+    body=body or {};p=preferences();url=service_url()
+    with _LOCK:
+        r=_load()
+        if r.get('url') and r['url']!=url:r={}
+        if not r.get('token'):r.update(token=secrets.token_urlsafe(32),url=url)
+        r['transport']='bridge'
+        if action=='connect':
+            if not p['enabled'] or p['delivery']!='hosted' or not p['email']:raise HostedError('Save your email and hosted preferences first.')
+            value={'action':'enroll','email':p['email']}
+        elif action=='verify':
+            code=body.get('code')
+            if not isinstance(code,str) or len(code)!=6 or not code.isdigit():raise HostedError('Enter the six-digit email code.')
+            value={'action':'verify','code':code}
+        elif action=='sync':
+            if not r.get('verified'):raise HostedError('Verify your email first.')
+            value={'action':'sync','snapshot':snapshot(calendar or {})}
+            if p['delivery']!='hosted':value['snapshot']['preferences']['enabled']=False
+            value['reactivate']=body.get('reactivate') is True or r.get('reactivate_pending') is True
+        elif action=='status':value={'action':'status','refresh':True}
+        elif action=='test':
+            if body.get('consent') is not True:raise HostedError('Confirm sending the test email.')
+            if body.get('delay_seconds',0) not in (0,60):raise HostedError('Choose an immediate or 60-second test.')
+            value={'action':'test','consent':True,'delay_seconds':body.get('delay_seconds',0),'request_id':body.get('request_id') or uuid.uuid4().hex}
+        else:raise HostedError('Unknown browser reminder action.')
+        key=uuid.uuid4().hex
+        r['pending_bridge']={'id':key,'action':action,'expires':time.time()+600,'hash':hashlib.sha256(json.dumps(value.get('snapshot',{}),sort_keys=True).encode()).hexdigest()}
+        _save(r)
+        return {'id':key,'origin':url,'token':r['token'],'payload':value}
+
+def bridge_result(packet_id,result,error=None):
+    from .notifications import preferences
+    with _LOCK:
+        r=_load();pending=r.get('pending_bridge',{})
+        if pending.get('id')!=packet_id or pending.get('expires',0)<time.time():raise HostedError('The connection request expired. Retry the action.')
+        r.pop('pending_bridge',None)
+        if error:r['error']='The protected reminder connection did not confirm this action. Sign into Vercel in the connection window and retry.'
+        elif not isinstance(result,dict):raise HostedError('The reminder service returned an invalid result.')
+        else:
+            for key in ('verified','enabled','scheduler_state','next_send_at','last_synced_at','error','deliveries'):
+                if key in result:r[key]=result[key]
+            if 'error' not in result:r['error']=None
+            if pending['action']=='sync':r['sync_pending']=False;r['snapshot_hash']=pending['hash'];r.pop('reactivate_pending',None)
+            if result.get('unsubscribed'):r.pop('reactivate_pending',None)
+        _save(r)
+    if isinstance(result,dict) and result.get('unsubscribed'):preferences({'enabled':False})
+    return status()

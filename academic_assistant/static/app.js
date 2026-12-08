@@ -615,14 +615,44 @@ $("practice-record-form").onsubmit=async e=>{e.preventDefault();const course=cur
 $("practice-record-undo").onclick=async()=>{if(!lastRecordedPractice)return;try{await api("/api/notifications/practice-delete",lastRecordedPractice);lastRecordedPractice=null;$("practice-record-undo").hidden=true;$("practice-record-status").textContent="Removed from future reports.";}catch(e){$("practice-record-status").textContent=e.message;}};
 
 
-function renderHostedStatus(){const c=state?.notifications?.cloud||{};$("hosted-reminder-setup").hidden=$("notify-delivery").value!=="hosted";$("hosted-state").textContent=c.error||(!c.configured?"Hosted service is not configured yet.":!c.verified?"Save your preferences, then verify your email.":"Email verified · "+(c.scheduler_state||"awaiting sync")+(c.next_send_at?" · Next: "+new Date(c.next_send_at).toLocaleString():"")+(c.deliveries?.length?" · Latest delivery: "+c.deliveries.at(-1).status:""));}
+function renderHostedStatus(){const c=state?.notifications?.cloud||{};$("hosted-reminder-setup").hidden=$("notify-delivery").value!=="hosted";$("hosted-state").textContent=c.error||(!c.configured?"Hosted service is not configured yet.":!c.verified?"Save your preferences, then verify your email.":"Email verified · "+(c.sync_pending?"Changes waiting for protected sync":c.scheduler_state||"awaiting sync")+(c.next_send_at?" · Next: "+new Date(c.next_send_at).toLocaleString():"")+(c.deliveries?.length?" · Latest delivery: "+c.deliveries.at(-1).status:""));}
 $("notify-delivery").onchange=renderHostedStatus;
-async function hostedAction(action,body={}){try{const result=await api("/api/notifications/hosted/"+action,body);await loadNotifications();if(result.code_sent)$("hosted-state").textContent="Code sent. Enter it below; it expires in 15 minutes.";if(result.scheduled)$("hosted-state").textContent="Test scheduled for "+new Date(result.at).toLocaleTimeString()+". You can close the local app; check your inbox, then refresh delivery status.";return result;}catch(e){$("hosted-state").textContent=e.message;throw e;}}
+let reminderBridgeWindow=null,reminderBridgeNonce="",reminderBridgeReady=false,reminderBridgeQueue=Promise.resolve();
+const reminderBridgeReplies=new Map();
+function openReminderBridge(){
+ const url=state?.notifications?.cloud?.service_url;if(!url)throw Error("The hosted reminder service is not configured.");
+ if(reminderBridgeWindow&&!reminderBridgeWindow.closed)return;
+ reminderBridgeNonce=crypto.randomUUID().replaceAll("-","");reminderBridgeReady=false;
+ reminderBridgeWindow=window.open(url+"/connect#origin="+encodeURIComponent(location.origin)+"&nonce="+reminderBridgeNonce,"academic-weapon-protected-connection","popup,width=650,height=600");
+ if(!reminderBridgeWindow)throw Error("Allow the protected connection popup, then retry.");
+ $("hosted-state").textContent="Sign into Vercel in the protected connection window. Then return here.";
+}
+window.addEventListener("message",event=>{
+ const origin=state?.notifications?.cloud?.service_url;
+ if(!origin||event.origin!==origin||event.source!==reminderBridgeWindow||event.data?.nonce!==reminderBridgeNonce)return;
+ if(event.data.type==="aw-reminder-ready"){reminderBridgeReady=true;return;}
+ if(event.data.type==="aw-reminder-result"){const reply=reminderBridgeReplies.get(event.data.id);if(reply){reminderBridgeReplies.delete(event.data.id);event.data.error?reply.reject(Error(event.data.error)):reply.resolve(event.data.result);}}
+});
+async function waitForReminderBridge(){for(let n=0;n<240;n++){if(reminderBridgeReady&&reminderBridgeWindow&&!reminderBridgeWindow.closed)return;if(!reminderBridgeWindow||reminderBridgeWindow.closed)throw Error("The protected connection window was closed. Open it again to sync.");await new Promise(resolve=>setTimeout(resolve,500));}throw Error("Sign into Vercel in the connection window, then retry the action.");}
+function hostedAction(action,body={}){
+ try{openReminderBridge();}catch(e){$("hosted-state").textContent=e.message;return Promise.reject(e);}
+ const run=async()=>{let packet;try{
+  await waitForReminderBridge();packet=await api("/api/notifications/hosted/packet",{action,body});
+  const result=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{reminderBridgeReplies.delete(packet.id);reject(Error("The service did not confirm the action. Check delivery status before retrying a send."));},90000);reminderBridgeReplies.set(packet.id,{resolve:v=>{clearTimeout(timer);resolve(v);},reject:e=>{clearTimeout(timer);reject(e);}});reminderBridgeWindow.postMessage({type:"aw-reminder-request",nonce:reminderBridgeNonce,packet},packet.origin);});
+  await api("/api/notifications/hosted/result",{id:packet.id,result});await loadNotifications();
+  if(result.code_sent)$("hosted-state").textContent="Code sent. Enter it below; it expires in 15 minutes.";
+  if(result.scheduled)$("hosted-state").textContent="Test scheduled for "+new Date(result.at).toLocaleTimeString()+". Close the local app if you wish; the hosted workflow will send it. Check your inbox and refresh delivery status afterward.";
+  return result;
+ }catch(e){if(packet)await api("/api/notifications/hosted/result",{id:packet.id,error:true}).catch(()=>{});$("hosted-state").textContent=e.message;throw e;}};
+ const pending=reminderBridgeQueue.then(run,run);reminderBridgeQueue=pending.catch(()=>{});return pending;
+}
 $("hosted-connect").onclick=()=>hostedAction("connect").catch(()=>{});
-$("hosted-verify").onclick=()=>hostedAction("verify",{code:$("hosted-code").value.trim()}).then(()=>{$("hosted-code").value="";}).catch(()=>{});
+$("hosted-verify").onclick=async()=>{try{await hostedAction("verify",{code:$("hosted-code").value.trim()});$("hosted-code").value="";await hostedAction("sync");}catch{}};
 $("hosted-sync").onclick=()=>hostedAction("sync").catch(()=>{});
 $("hosted-status").onclick=()=>hostedAction("status").catch(()=>{});
 $("hosted-delayed-test").onclick=async()=>{const p=state?.notifications?.preferences;if(!p?.enabled||p.delivery!=="hosted"){message("Save hosted delivery and turn emails on first.");return;}if(!confirm("Schedule one real test email to "+p.email+" in 60 seconds?"))return;try{await hostedAction("sync");await hostedAction("test",{consent:true,delay_seconds:60,request_id:crypto.randomUUID().replaceAll("-","")});}catch{}};
+
+setInterval(()=>{if(!reminderBridgeWindow||reminderBridgeWindow.closed||!reminderBridgeReady||!state?.notifications?.cloud?.verified)return;if(state.notifications.preferences.delivery==="hosted"||state.notifications.cloud.enabled)hostedAction("sync").catch(()=>{});},60000);
 
 function allocateCourseVisuals(courses,saved={}){
   const result={};for(const [id,value] of Object.entries(saved||{}))if(Number.isInteger(value)&&value>=0&&value<8)result[id]=value;

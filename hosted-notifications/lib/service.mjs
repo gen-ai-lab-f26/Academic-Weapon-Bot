@@ -8,7 +8,7 @@ export class ReminderService{
  async row(id){return (await this.store.read(path(id)))?.data;}
  async enroll(token,address){
   const id=accountId(token);address=email(address);if(!allowed(address))throw new AppError('This email is not enabled for the reminder beta.',403);
-  const now=this.clock();const old=await this.row(id);if(old?.email===address&&old.verified)return publicStatus(old);
+  const now=this.clock();const old=await this.row(id);if(old?.email===address&&old.verified&&!old.replaced_by)return publicStatus(old);
   const code=String(randomInt(100000,1000000));const codeHash=hmac(id+':'+code);const day=now.toISOString().slice(0,10);
   await mutate(this.store,'rates/'+hash(address)+'.json',r=>{r=r||{day,count:0};if(r.day!==day)r={day,count:0};if(r.count>=5||r.last_at&&now.getTime()-Date.parse(r.last_at)<60000)throw new AppError('Please wait before requesting another code.',429);r.count++;r.last_at=now.toISOString();return r;});
   const row=await mutate(this.store,path(id),r=>({...r,email:address,verified:false,generation:newGeneration(),snapshot:null,deliveries:r?.deliveries||{},verify:{hash:codeHash,expires:now.getTime()+15*60000,attempts:0},scheduler_state:'awaiting_verification',error:null}));
@@ -18,8 +18,11 @@ export class ReminderService{
  }
  async verify(token,code){
   const id=accountId(token);if(typeof code!=='string'||!/^\d{6}$/.test(code))throw new AppError('Enter the six-digit email code.');let ok=false;
-  const row=await mutate(this.store,path(id),r=>{if(!r||!r.verify||r.verify.expires<this.clock().getTime()||r.verify.attempts>=6)throw new AppError('The code expired. Request a new one.',403);r.verify.attempts++;ok=constant(r.verify.hash,hmac(id+':'+code));if(ok){r.verified=true;r.verify=null;r.error=null;r.scheduler_state='awaiting_sync';}return r;});
-  if(!ok)throw new AppError('That code did not match.',403);return publicStatus(row);
+  const row=await mutate(this.store,path(id),r=>{if(!r||!r.verify||r.verify.expires<this.clock().getTime()||r.verify.attempts>=6)throw new AppError('The code expired. Request a new one.',403);r.verify.attempts++;ok=constant(r.verify.hash,hmac(id+':'+code));if(ok){r.verified=true;r.verify=null;r.replaced_by=null;r.error=null;r.scheduler_state='awaiting_sync';}return r;});
+  if(!ok)throw new AppError('That code did not match.',403);
+  let previous=null;await mutate(this.store,'emails/'+hash(row.email)+'.json',r=>{previous=r?.id;return {id};});
+  if(previous&&previous!==id)await mutate(this.store,path(previous),r=>{if(!r)return {verified:false};r.verified=false;r.replaced_by=id;if(r.snapshot)r.snapshot.preferences.enabled=false;r.generation=newGeneration();r.scheduler_state='off';r.next_send_at=null;return r;});
+  return publicStatus(row);
  }
  async sync(token,snapshot,{reactivate=false}={}){
   const id=accountId(token);const value=validateSnapshot(snapshot);const contentHash=hash(JSON.stringify(value));

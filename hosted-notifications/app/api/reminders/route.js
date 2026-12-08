@@ -9,7 +9,7 @@ const json=(x,status=200)=>Response.json(x,{status,headers:{'Cache-Control':'no-
 async function startOnce(workflow,args,token){try{return (await start(workflow,args,{hook:{token}})).runId;}catch(e){if(HookConflictError.is(e))return e.conflictingRunId;throw e;}}
 export async function POST(request){try{
  if(Number(request.headers.get('content-length')||0)>200000)return json({error:'Request too large.'},413);
- if(request.headers.get('origin'))return json({error:'Use the local app connection.'},403);
+ if(request.headers.get('origin')&&request.headers.get('origin')!==new URL(request.url).origin)return json({error:'Use the local app connection.'},403);
  const token=(request.headers.get('authorization')||'').replace(/^Bearer /,'');accountId(token);
  const raw=await request.text();if(raw.length>200000)return json({error:'Request too large.'},413);const body=JSON.parse(raw);const s=service();let result;
  if(body.action==='enroll'){if(!ready())throw new AppError('Email sender configuration is incomplete.',503);result=await s.enroll(token,body.email);}
