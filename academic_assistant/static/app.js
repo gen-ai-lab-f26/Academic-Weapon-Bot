@@ -3,7 +3,6 @@ const token = document.querySelector('meta[name="app-token"]').content;
 const $ = id => document.getElementById(id);
 let courseVisuals={};try{courseVisuals=JSON.parse(localStorage.getItem("aw-course-visuals-v2")||"{}");}catch{}
 let state, repairCourse="", step = 0, goalsDirty=false, setupActive=false, setupStage=1, detailClass="",setupReturnTab="overview",activeAssignment="",loadingConversation=false,conversationRequest=0;
-const classThreads=new Map();
 async function api(path, body) {
   const response = await fetch(path, {method: body === undefined ? "GET" : "POST", headers:{"X-App-Token":token,"Content-Type":"application/json"}, body:body===undefined?undefined:JSON.stringify(body)});
   const value = await response.json();
@@ -252,15 +251,20 @@ function updateThreads(){
 }
 async function selectClass(id,fresh=false){
   if(id===currentClass&&currentThread&&!fresh){updateThreads();return;}
-  if(currentClass&&currentThread)classThreads.set(currentClass,currentThread);
-  const request=++conversationRequest;loadingConversation=false;
-  $("source-results").hidden=true;$("study-pack").value="";activeAssignment="";currentClass=id;
+  ++conversationRequest;loadingConversation=false;
+  $("source-results").hidden=true;$("study-pack").value="";activeAssignment="";currentClass=id;currentThread="";
   $("chat-class-title").textContent=libraryData?.courses.find(c=>c.id===id)?.name||"Choose a class";
-  const threads=(libraryData?.threads||[]).filter(t=>t.course_id===id).sort((a,b)=>String(a.updated_at||'').localeCompare(String(b.updated_at||''))),saved=classThreads.get(id);
-  currentThread=fresh?"":threads.find(t=>t.id===saved)?.id||threads.at(-1)?.id||"";
-  $("chat-consent").checked=false;renderChatWelcome();updateThreads();
+  $("chat-consent").checked=false;$("chat-messages").setAttribute("aria-busy","false");renderChatWelcome();updateThreads();
   document.querySelectorAll("#study-classes button").forEach(b=>b.classList.toggle("selected",b.textContent===libraryData.courses.find(c=>c.id===id)?.name));
-  if(currentThread){loadingConversation=true;$("chat-messages").setAttribute("aria-busy","true");try{const result=await api("/api/thread",{id:currentThread,course_id:id});if(request===conversationRequest)renderMessages(result.messages);}catch(e){if(request===conversationRequest){currentThread="";showError("chat-error",e);}}finally{if(request===conversationRequest){loadingConversation=false;$("chat-messages").setAttribute("aria-busy","false");}}}
+}
+async function openPastConversation(id){
+  if(!id){await selectClass(currentClass,true);return;}
+  if(!(libraryData?.threads||[]).some(t=>t.id===id&&t.course_id===currentClass)){showError("chat-error",Error("Choose a saved conversation for this class."));return;}
+  const course=currentClass,request=++conversationRequest;currentThread=id;activeAssignment="";loadingConversation=true;
+  $("chat-consent").checked=false;$("source-results").hidden=true;renderChatWelcome();$("chat-messages").setAttribute("aria-busy","true");updateThreads();
+  try{const result=await api("/api/thread",{id,course_id:course});if(request===conversationRequest&&course===currentClass)renderMessages(result.messages);}
+  catch(e){if(request===conversationRequest){currentThread="";updateThreads();showError("chat-error",e);}}
+  finally{if(request===conversationRequest){loadingConversation=false;$("chat-messages").setAttribute("aria-busy","false");}}
 }
 function openAssignmentStudy(item){
   const course=libraryData?.courses.find(c=>c.name===item.course);if(!course){message("Choose this class in Classes this semester first.");return;}
@@ -304,7 +308,7 @@ function renderMessages(messages){
   });root.scrollTop=root.scrollHeight;
 }
 $("new-chat").onclick=()=>selectClass(currentClass,true);
-$("chat-thread").onchange=async event=>{currentThread=event.target.value;activeAssignment="";if(!currentThread){selectClass(currentClass,true);return;}classThreads.set(currentClass,currentThread);try{const t=await api("/api/thread",{id:currentThread,course_id:currentClass});renderMessages(t.messages);}catch(e){showError("chat-error",e);}};
+$("chat-thread").onchange=event=>openPastConversation(event.target.value);
 $("chat-form").onsubmit=async event=>{
   event.preventDefault();$("chat-error").textContent="";
   if(loadingConversation){$("chat-error").textContent="Your saved conversation is still loading. Please try again in a moment.";return;}
@@ -314,7 +318,7 @@ $("chat-form").onsubmit=async event=>{
   if(!currentClass){$("chat-error").textContent="Add and choose a class first.";return;}
   if(!$("chat-consent").checked){$("chat-error").textContent="Check Allow AI for this conversation before sending class text. It does not create a key or change your account.";return;}
   const button=$("chat-send");document.body.dataset.chatState="thinking";button.disabled=true;button.textContent="Reading sources…";$("chat-messages").setAttribute("aria-busy","true");
-  try{const result=await api("/api/chat",{course_id:currentClass,question:$("chat-question").value,mode:"auto",thread_id:currentThread||null,consent:$("chat-consent").checked,provider:$("chat-provider").value,assignment_title:activeAssignment||null});currentThread=result.thread_id;classThreads.set(currentClass,currentThread);renderMessages(result.messages);$("chat-question").value="";await loadLibrary();}
+  try{const result=await api("/api/chat",{course_id:currentClass,question:$("chat-question").value,mode:"auto",thread_id:currentThread||null,consent:$("chat-consent").checked,provider:$("chat-provider").value,assignment_title:activeAssignment||null});currentThread=result.thread_id;renderMessages(result.messages);$("chat-question").value="";await loadLibrary();}
   catch(e){showError("chat-error",e);}finally{document.body.dataset.chatState="idle";button.disabled=false;renderProviderConnection();$("chat-messages").setAttribute("aria-busy","false");}
 };
 async function syncDrive(button){if(!libraryData?.drive.configured){showSetup(3);return;}const previous=button.textContent;button.disabled=true;button.textContent="Checking notes…";try{await api("/api/drive/sync",{});await loadLibrary();message("Transcript sync finished. Materials shows what was imported and skipped.");}catch(e){message(e.message);}finally{button.disabled=false;button.textContent=previous;}}
