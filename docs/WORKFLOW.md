@@ -30,7 +30,7 @@ This is a bounded source-review workflow, not an autonomous background analysis 
 
 1. Validate the active class and local thread; reload saved preferences.
 2. Recognize an explicit missing-file/import maintenance request. Return local source counts, gaps and repair actions without an AI call. Do not claim the repair ran.
-3. Retrieve up to six relevant passages from the selected class. For an explicit class study brief, balance source categories. There is no cross-class fallback. This is lexical retrieval, not an exhaustive semantic search.
+3. Retrieve up to eight relevant passages from the selected class (up to ten for the explicit assignment-preparation workflow below). For an explicit class study brief, balance source categories. There is no cross-class fallback. This is lexical retrieval, not an exhaustive semantic search.
 4. Check selected-provider configuration and require explicit consent before sending question, goals, recent messages, class file inventory and relevant excerpts. Provider API billing is separate from consumer ChatGPT/Claude subscriptions.
 5. Let the student converse naturally. Ordinary conceptual questions can receive clearly labelled general explanations even if local retrieval is empty. Exact course-specific dates, grades and professor requirements need course evidence. If absent, explain the gap instead of guessing.
 6. Validate quoted evidence against the supplied passages. Unsupported course blocks are withheld. Exact quote matching does not establish that a claim logically follows or that the source is current.
@@ -86,3 +86,24 @@ POST /api/sources/search uses the normal app token/origin safeguards and active-
 ## Clear workspace navigation
 
 Home lists My classes this semester; visual identities persist in local browser storage and do not affect class IDs or evidence. Calendar groups its class filter, sync, file upload and consented effort action in one toolbar. AI key configuration and the global AI switch live under Setup & help; study keeps the conversation, class choice, per-conversation consent and a link to settings. Missing-key Send actions navigate to settings while retaining the draft. Prototype test views remain in the code for documented examples but are no longer in student navigation. Calendar highlights and source-conflict disclosures retain their original semantics.
+
+
+## NYU freshman/senior session follow-up
+
+Sessions U4 and U5 are real qualitative feedback reported by Jacobo, one session each with no retest. See USER_TEST_04_NYU_FRESHMAN.md and USER_TEST_05_NYU_SENIOR.md. They are separate from AI-simulated personas; the blank Columbia U3 form is not counted as a completed session here. Timing, coaching, build and source-accuracy measurements were not supplied.
+
+Workspace navigation resets the document scroll position only after navigation is accepted. An explicit Back to workspace action leaves connection setup without marking incomplete onboarding complete or making students click through other steps. Setup & help exposes connections, AI/billing, privacy and troubleshooting sections. A short survey disclosure distinguishes local storage/imports from consented provider requests and separate Google permissions.
+
+Saved conversation selection is visible in Study. Opening the app or switching classes starts with a blank conversation. Saved conversations open only when the student selects one from Open a past conversation; New conversation explicitly starts fresh. An already open conversation is preserved when navigating between tabs during the same page session. Slow responses from another class cannot overwrite the active conversation. Saved turns remain bounded to 40 messages. Provider context now includes at most 20 recent messages and 24,000 characters, not all saved chats or cross-class history. More history can increase token cost; the prior benchmark is not a new measurement of this revision.
+
+For calendar-launched assignment preparation, POST /api/chat accepts an optional assignment_title (up to 300 characters). Retrieval first selects up to six passages from up to two matching non-calendar assignment documents, then adds supporting same-class excerpts up to ten total. This is a bounded instruction review, not full-page or exhaustive rubric verification. The model receives whether matching instructions were found and is directed to identify supported requirements, disclose missing directions and adapt the preparation to the deliverable. Suggested reflection/essay/model/presentation workflows are not professor requirements. Unrelated requests remain free-form; a quiz or full test follows the student's requested format. Fresh questions do not automatically inherit prior retrieval vocabulary; short referential follow-ups can reuse it. Prompt behavior requires live evaluation, not only fixture tests.
+
+Class colors are stable local visual identifiers shared by cards, chat class choices and calendar rows. Eight palette colors are allocated without reuse until exhausted; larger class sets reuse colors. Color supplements visible class names and does not alter deadlines, event importance or source authority.
+
+## Study tools and learning continuity — December 8
+
+See [STUDY_TOOLS_WORKFLOW.md](STUDY_TOOLS_WORKFLOW.md) for the implemented tool contracts and updated observable workflow. Learning memory is included by default at Jacobo's request, separate from saved conversations and editable by the student. It is not proof of mastery. Relevant notes enter only normally consented AI requests; no additional model call is made to extract an observation. Explicit assignment/session controls draft requests, evidence review has a bounded additional local search, and source changes are shown as local saved-version comparisons. The latest request still controls the answer. Daniel's live acceptance checks remain pending.
+
+## Optional notification emails — December 8
+
+The survey and Setup & help now expose opt-in notifications. A local scheduler combines saved selected-class deadlines, captured course-source changes and optional recorded practice scores. It uses deterministic email templates, completion flags, timezone scheduling and a delivery ledger; this path makes no AI call or automatic live sync. Sender configuration and an awake, online Mac are required. Previews send nothing; real test emails require explicit confirmation. See [NOTIFICATIONS.md](NOTIFICATIONS.md) and the notification branch in [STUDY_TOOLS_WORKFLOW.md](STUDY_TOOLS_WORKFLOW.md). No live email delivery or email-client rendering result is claimed yet.

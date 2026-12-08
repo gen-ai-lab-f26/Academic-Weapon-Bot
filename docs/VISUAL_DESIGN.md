@@ -74,3 +74,45 @@ Class title buttons open saved materials; each card retains source coverage/disc
 New local assets: academic_assistant/static/card-water.webp (91 KB), card-forest.webp (154 KB), card-architecture.webp (105 KB). Built-in image generation used generic prompts with no class/private information: wide editorial cobalt water ripples; blue-hour pine canopy/mist; ribbed blue architectural glass/steel. Each prompt specified a darker lower third for HTML text, no UI/text/logos/people/floating primitives. Original PNGs retained; WebP copies served locally, no runtime image service.
 
 Checks: 185 Python tests pass. JS syntax, provider/keyless UI, motion lifecycle, upcoming-date and stable class-visual checks pass. Home structure, script-target/unique IDs and exact-byte/content-type HTTP serving of the three assets passed. No live paid/connector calls or rendered browser/outside-user retest performed.
+
+
+## Liquid-glass onboarding
+
+Jacobo rejected the flat layered onboarding blobs and supplied a short glossy liquid-orb recording as the motion reference. Replaced the blobs with an original local WebGL scene: deforming three-dimensional surface, moving blue/orange/white studio reflections, refraction and a subtle change across survey stages. The recording/player itself is not embedded or published. No new app dependencies, network assets, provider calls or student data are involved.
+
+Survey questions now use a restrained dark layout, three-line progress indicator, rounded selection tiles with explicit checked state, staggered entrances and short selection pulses. Input targets stay still; existing question IDs, choices and save workflow are retained. Mobile uses a smaller art panel above the questions. Motion pauses off-screen, in hidden tabs, with the global pause control and for reduced-motion preference. Resolution is capped at 440px/320px, drawing at most 25fps; WebGL failure/context loss shows a static fallback without blocking the form.
+
+Validation: 189 Python tests and all five JS checks pass (provider, existing motion, upcoming agenda, class visuals, new survey lifecycle). New coverage exercises stage changes, pause/resume, hidden tabs, off-screen state, reduced motion, unavailable WebGL, compilation failure and context loss. Exact-byte/MIME HTTP checks and HTML unique-ID/script-file checks pass. The shader was compiled and rendered offline via EGL at 0, 4 and 8 seconds and visually inspected; this is not a browser layout/performance or outside-user retest. Mac browser appearance and interaction still require review.
+
+
+## December 7 — merge review, larger text and blue setup/chat refinement
+
+At Jacobo’s request, reviewed Daniel’s PR #13 before UI work, corrected calendar-origin authority wording and private benchmark output handling, approved and merged via merge commit f45c861. Daniel’s benchmark/quality evidence remains attributed to him and was not rerun with a paid model here.
+
+New user-requested changes: larger body/control text and 18–19px survey priorities; blue raised/inset setup surfaces inspired by the supplied light reference; transparent animated-orb exterior instead of a black square. Every setup step shares the blue material. The study view keeps class selection on the left, help/provider/thread/consent/source/repair controls and conversations, with a compact title, restrained dark-blue surfaces, subtle central orb and simpler composer. Responsive class navigation becomes a horizontal list on narrow screens.
+
+Google report: source inspection did not reproduce a Google handler intentionally routing to Brightspace. The screenshot showed missing Google OAuth registration. Missing registration now opens explicit Google setup without a blank popup; ready accounts use a Google-only validated OAuth destination. Blocked popups do not start an OAuth attempt, errors close the blank popup, configuration refreshes readiness, and status stays visible after authorization. Existing Drive sync continues to use /api/drive/sync; unconfigured Drive opens setup step 3, never the Brightspace step. This is regression-tested routing, not proof of successful authorization on the student’s Mac. Google registration/allowed-account credentials are still required; none were supplied or created in this review.
+
+Validation: 201 Python tests pass, and all seven JS checks pass (provider readiness, existing motion lifecycle, agenda, class visuals, rich text, survey lifecycle and Google/Drive routing). HTML IDs/script references/form ownership and exact-byte/MIME HTTP serving pass. Offline EGL compilation/render confirms the orb’s exterior pixels have zero RGBA and object pixels remain opaque. No browser visual/performance walkthrough, live Google login/folder import, outside-user retest or paid AI call was performed.
+
+
+## December 7 — approved survey style across the workspace
+
+Jacobo approved the blue survey design and asked for that same background texture, type scale, raised/inset surfaces and simplicity throughout the completed app. Shared blue styling now covers navigation, Home cards/actions, Calendar, materials, settings, dialogs and Study. Existing status colors and source/conflict disclosures remain meaningful.
+
+Study replaces the separate particle scene and spark icon with the same liquid-glass shader as onboarding: a clear central blob above the welcome message, class navigation at the side, restrained composer and secondary provider/help-mode/thread controls under Conversation settings. All existing control IDs, class scoping, AI consent, source search, repair and conversation actions are retained. Study launch icons now use the same liquid image.
+
+Rendering uses one local WebGL surface copied into visible 2D canvases, so adding class buttons does not create many GPU contexts. It draws at most 25fps with a maximum 440px desktop/320px mobile surface, and scales down when only small icons are visible. Newly inserted icons are observed; removed or hidden canvases do not keep the loop alive. Global pause, system reduced motion, hidden tabs and WebGL fallback/context-loss handling apply to every instance. No remote artwork, video, API call or dependency is added.
+
+Validation: 201 Python tests pass; all seven JS checks pass. Updated motion checks exercise one GPU context shared across survey/study/icons, hidden-target exclusion, dynamic icon addition/removal, stage isolation, pause/reduced-motion and failure fallback. HTML IDs/control references/form ownership and exact-byte/MIME serving passed. JavaScript syntax passed. No rendered Mac browser review or outside-user retest was performed here; user’s supplied screenshots are the style reference, not a test of this new revision.
+
+
+## Follow-up — distinct Home course images
+
+Jacobo added participant feedback that repeated class-cover images with changed shading looked unprofessional despite the liked visual style. Recorded as additional feedback on the same sessions, not another session or retest; no individual participant attribution was supplied.
+
+Root cause: 12 distinct visual IDs resolved through modulo four to four actual files. Corrected to a one-to-one eight-image pool, with a versioned local-storage mapping and collision repair for active classes. Images remain stable across reload/reorder and filters; arbitrary class names work. No tint/crop variants are used as substitute identities. More than eight simultaneous classes necessarily reuse this finite pool. Covers are clipped to their own card, with explicit image/gradient/title layering.
+
+Added original static WebP assets in academic_assistant/static/: card-mountain.webp (alpine ridge), card-dunes.webp (desert at dusk), card-moon.webp (lunar surface) and card-ice.webp (Arctic ice channel). Built-in image generation used four separate generic prompts with no private content. Shared prompt: editorial photorealistic wide 3:2 course-card image, restrained cobalt/navy/silver palette, distinct subject silhouette, dark quiet lower third for HTML titles, no text/UI/symbols/logos/people/watermark/collage. Subject prompts respectively specified a misty jagged alpine ridge at blue hour; sweeping dusk dunes with silver highlights; a cratered lunar horizon against navy space; translucent vertical iceberg walls reflected in dark Arctic water. Original generated PNGs were retained; optimized local WebP files are the app assets.
+
+Checks: 206 Python tests and all nine JS checks pass. The visual identity test now verifies eight distinct actual image URLs and asset existence, not only numeric IDs. Eight distinct image hashes and exact-byte/image-webp HTTP serving checks pass. New artwork was visually inspected as a contact sheet; full Mac layout review and participant retest remain pending.

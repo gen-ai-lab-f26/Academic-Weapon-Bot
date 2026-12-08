@@ -99,4 +99,59 @@ class StudentEndpoints(unittest.TestCase):
         self.assertEqual(result['network_calls'],0);self.assertEqual(len(result['sources']),1)
         self.assertEqual(self.request('/api/sources/search',{'course_id':course['id'],'question':'reflection'},token=False)[0],403)
 
+
+    def test_coach_endpoints_require_token_and_active_class(self):
+        _,course=self.request('/api/course',{'name':'Fictional coaching class'})
+        entry={'topic':'Net debt','note':'Check the sign when calculating equity value.','status':'needs_practice'}
+        self.assertEqual(self.request('/api/learning',{'course_id':course['id'],'action':'save','entry':entry},token=False)[0],403)
+        self.assertEqual(self.request('/api/learning',{'course_id':'unknown'})[0],400)
+        self.assertEqual(self.request('/api/learning',{'course_id':course['id'],'action':'save','entry':entry})[0],200)
+        self.assertEqual(len(self.request('/api/learning',{'course_id':course['id']})[1]['entries']),1)
+        self.assertEqual(self.request('/api/source-updates',{'course_id':course['id']},token=False)[0],403)
+        self.assertEqual(self.request('/api/source-updates',{'course_id':course['id']})[1]['updates'],[])
+        self.assertEqual(self.request('/api/source-updates',{'course_id':'unknown'})[0],400)
+
+    def test_notification_preview_is_local_and_sends_nothing(self):
+        with patch('academic_assistant.notifications.send_email') as send,patch('academic_assistant.providers.generate') as model:
+            code,result=self.request('/api/notifications/preview',{'sample':True})
+        self.assertEqual(code,200);self.assertTrue(result['report']['sample']);self.assertEqual(result['report']['practice']['percent'],70)
+        send.assert_not_called();model.assert_not_called()
+        self.assertEqual(self.request('/api/notifications/preview',{'sample':True},token=False)[0],403)
+        self.assertEqual(self.request('/api/notifications/test',{'consent':False})[0],400)
+
+    def test_notification_optin_test_send_and_practice_scope(self):
+        _,course=self.request('/api/course',{'name':'Fictional notification course'})
+        self.assertEqual(self.request('/api/notifications/preferences',{'enabled':True,'email':'student@example.test'})[0],200)
+        code,row=self.request('/api/notifications/practice',{'course_id':course['id'],'correct':14,'total':20,'topic':'Doppler','next_step':'Review missed questions.'})
+        self.assertEqual(code,200);self.assertEqual(row['percent'],70)
+        self.assertEqual(self.request('/api/notifications/practice-delete',{'course_id':'other','id':row['id']})[0],400)
+        with patch('academic_assistant.notifications.send_email') as send:
+            code,result=self.request('/api/notifications/test',{'consent':True})
+        self.assertEqual(code,200);self.assertTrue(result['sent']);self.assertEqual(send.call_count,1)
+        self.request('/api/notifications/preferences',{'enabled':False})
+        with patch('academic_assistant.notifications.send_email') as send:
+            self.assertFalse(self.request('/api/notifications/test',{'consent':True})[1]['sent'])
+        send.assert_not_called()
+
+    def test_hosted_routes_require_app_token_and_test_consent(self):
+        self.assertEqual(self.request('/api/notifications/hosted/connect',{},token=False)[0],403)
+        with patch('academic_assistant.hosted_reminders._request') as request:
+            self.assertEqual(self.request('/api/notifications/hosted/test',{'consent':False})[0],400)
+        request.assert_not_called()
+        self.request('/api/notifications/preferences',{'enabled':True,'email':'student@example.test','delivery':'hosted'})
+        with patch('academic_assistant.notifications.send_email') as send:
+            self.assertEqual(self.request('/api/notifications/test',{'consent':True})[0],400)
+        send.assert_not_called()
+
+
+    def test_student_owned_installer_requires_app_token_and_is_not_in_state(self):
+        self.assertEqual(self.request('/api/notifications/student/prepare',{},token=False)[0],403)
+        code,body=self.request('/api/notifications/student/prepare',{})
+        self.assertEqual(code,200);self.assertIn('setupAcademicWeapon',body['script'])
+        from academic_assistant import student_reminders
+        key=student_reminders._load()['key']
+        self.assertNotIn(key,json.dumps(self.request('/api/state')[1]))
+        self.assertNotIn(key,json.dumps(self.request('/api/notifications/status')[1]))
+        self.assertEqual(self.request('/api/notifications/student/test',{'consent':False})[0],400)
+
 if __name__=='__main__':unittest.main()

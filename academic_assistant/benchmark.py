@@ -46,6 +46,7 @@ def _app(course, question):
 
 
 def score(item, text):
+    if not any(item.get(k) for k in ('all','any','none_regex')):return False
     low = text.lower()
     ok = all(k.lower() in low for k in item.get('all', []))
     if item.get('any'):
@@ -67,6 +68,7 @@ def class_context(course):
 def run(spec_path, conditions=('plain_no_files', 'plain_all_files', 'academic_weapon')):
     load_secrets()
     spec = json.loads(Path(spec_path).read_text())
+    if spec.get('privacy_redacted'):raise ValueError('This public benchmark index is redacted. Supply your private evaluation specification instead.')
     course = next(c for c in materials.library()['courses'] if c['name'] == spec['class_name'])['id']
     context = class_context(course)
     rows = []

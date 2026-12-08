@@ -5,4 +5,7 @@ assert.equal(new Set(Object.values(first)).size,8);
 const again=context.allocateCourseVisuals([...courses].reverse(),JSON.parse(JSON.stringify(first)));assert.equal(JSON.stringify(again),JSON.stringify(first));
 const extended=context.allocateCourseVisuals([...courses,{id:'class-new'}],first);for(const c of courses)assert.equal(extended[c.id],first[c.id]);assert.notEqual(extended['class-new'],undefined);assert.equal(first['class-new'],undefined);
 const selection=context.allocateCourseVisuals([courses[3]],first);assert.equal(selection[courses[3].id],first[courses[3].id]);
-console.log('Distinct visual assignments survive reload, reorder, selection and new classes.');
+const images=courses.map(c=>context.courseArtwork(first[c.id]).src);assert.equal(new Set(images).size,8,'distinct IDs must resolve to distinct actual image files, not modulo-four recolors');
+const corrupted={...first,[courses[1].id]:first[courses[0].id]};const repaired=context.allocateCourseVisuals(courses,corrupted);assert.equal(new Set(courses.map(c=>context.courseArtwork(repaired[c.id]).src)).size,8);
+for(const src of images)assert.ok(fs.existsSync('academic_assistant/static'+src),'image must exist locally: '+src);
+console.log('Distinct image URLs, migration collision repair, stable reload/reorder and new-class checks passed.');

@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from .profile import USES, GOALS, STYLES, data_directory, load_profile, save_profile, load_secrets
 from .workflow import TOOLS, plan_request, verify_deadline
 from .assignments import analyze_assignments, _BODY_LIMIT as _ASSIGN_LIMIT
-from . import calendar_feed, materials, tutor, drive_sync, onboarding, providers, google_connection, course_import, course_health
+from . import calendar_feed, materials, tutor, drive_sync, onboarding, providers, google_connection, course_import, course_health, study_coach, notifications, hosted_reminders, student_reminders
 _ICS_LIMIT = 3_200_000
 
 STATIC = Path(__file__).parent / "static"
@@ -37,6 +37,8 @@ def student_calendar(value=None):
     profile=load_profile()
     items=[dict(i,emphasis=course_health.calendar_emphasis(i,profile)) for i in items]
     value['unselected_items']=sum((i.get('course','').strip().casefold() if i.get('course')!='Course not named' else 'unassigned calendar items') not in included for i in items)
+    completed=set(notifications.status()['completed'])
+    items=[dict(i,notification_key=notifications.event_key(i),completed=notifications.event_key(i) in completed) for i in items]
     value['items']=[i for i in items if (i.get('course','').strip().casefold() if i.get('course')!='Course not named' else 'unassigned calendar items') in included]
     return value
 
@@ -121,7 +123,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path == "/api/state":
                 self.send_data(200, {"profile": load_profile(), "uses": USES, "goals": GOALS, "styles": STYLES,
-                                     "tools": TOOLS, "courses": saved_courses(), "onboarding": onboarding.status(), "providers":providers.available(),"provider_connections":providers.connection_status(),"ai_preferences":providers.ai_preferences()})
+                                     "notifications":notifications.status(),"tools": TOOLS, "courses": saved_courses(), "onboarding": onboarding.status(), "providers":providers.available(),"provider_connections":providers.connection_status(),"ai_preferences":providers.ai_preferences()})
             elif path == "/api/library":
                 lib=materials.library()
                 if not lib['all_courses']:
@@ -130,6 +132,8 @@ class Handler(BaseHTTPRequestHandler):
                     if items:
                         materials.calendar_courses(items);lib=materials.library()
                 self.send_data(200, {**lib, "drive": onboarding.drive_setup_status()})
+            elif path == "/api/notifications/status":
+                self.send_data(200,notifications.status())
             elif path == "/api/usage":
                 self.send_data(200, providers.usage_summary())
             elif path == "/api/import/status":
@@ -138,10 +142,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_data(200,google_connection.status())
             elif path == "/api/calendar":
                 self.send_data(200, student_calendar())
-            elif path in ("/hand-connection.webp","/hands-cutout.webp","/hands-cobalt.webp","/course-swirl.webp","/halftone-clouds.webp","/card-water.webp","/card-forest.webp","/card-architecture.webp"):
+            elif path in ("/hand-connection.webp","/hands-cutout.webp","/hands-cobalt.webp","/course-swirl.webp","/halftone-clouds.webp","/card-water.webp","/card-forest.webp","/card-architecture.webp","/card-mountain.webp","/card-dunes.webp","/card-moon.webp","/card-ice.webp"):
                 self.send_data(200,(STATIC / path.lstrip("/")).read_bytes(),"image/webp")
-            elif path in ("/", "/app.js", "/style.css", "/glass.css", "/motion.css", "/motion.js", "/atmosphere.css", "/cobalt.css"):
-                name, mime = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"), "/glass.css": ("glass.css", "text/css"), "/motion.css": ("motion.css", "text/css"), "/motion.js": ("motion.js", "text/javascript"), "/atmosphere.css": ("atmosphere.css", "text/css"), "/cobalt.css": ("cobalt.css", "text/css")}[path]
+            elif path in ("/", "/app.js", "/style.css", "/glass.css", "/motion.css", "/motion.js", "/atmosphere.css", "/cobalt.css", "/survey.css", "/survey-motion.js", "/refined.css"):
+                name, mime = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"), "/glass.css": ("glass.css", "text/css"), "/motion.css": ("motion.css", "text/css"), "/motion.js": ("motion.js", "text/javascript"), "/atmosphere.css": ("atmosphere.css", "text/css"), "/cobalt.css": ("cobalt.css", "text/css"), "/refined.css": ("refined.css", "text/css"), "/survey.css": ("survey.css", "text/css"), "/survey-motion.js": ("survey-motion.js", "text/javascript")}[path]
                 content = (STATIC / name).read_text().replace("APP_TOKEN_PLACEHOLDER", self.server.token)
                 self.send_data(200, content.encode(), mime)
             else:
@@ -250,10 +254,70 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_data(200, materials.thread(value.get("id"),value.get("course_id")))
             elif path == "/api/sources/search":
                 self.send_data(200,materials.source_search(value.get("course_id"),value.get("question")))
+            elif path == "/api/learning":
+                self.send_data(200,study_coach.learning_record(value.get('course_id'),value.get('action','read'),value.get('entry'),key=value.get('id')))
+            elif path == "/api/source-updates":
+                self.send_data(200,{'updates':study_coach.source_updates(value.get('course_id'))})
+            elif path == "/api/notifications/student/prepare":
+                self.send_data(200,student_reminders.prepare())
+            elif path == "/api/notifications/student/connect":
+                result=student_reminders.connect(value.get('url'))
+                student_reminders.push(student_calendar(),force=True)
+                self.send_data(200,result)
+            elif path == "/api/notifications/student/sync":
+                self.send_data(200,student_reminders.push(student_calendar(),force=True))
+            elif path == "/api/notifications/student/status":
+                self.send_data(200,student_reminders.refresh())
+            elif path == "/api/notifications/student/test":
+                self.send_data(200,student_reminders.test(student_calendar(),value.get('consent')))
+            elif path == "/api/notifications/student/disconnect":
+                self.send_data(200,student_reminders.disconnect())
+            elif path == "/api/notifications/preferences":
+                previous=notifications.preferences()
+                saved=notifications.preferences(value)
+                try:hosted_reminders.push(student_calendar(),force=True,reactivate=saved['enabled'] and not previous['enabled'])
+                except hosted_reminders.HostedError:pass
+                try:student_reminders.push(student_calendar(),force=True,reactivate=saved['enabled'] and not previous['enabled'])
+                except student_reminders.StudentReminderError:pass
+                self.send_data(200,saved)
+            elif path == "/api/notifications/completed":
+                saved=notifications.complete(value.get('key'),value.get('done'))
+                try:hosted_reminders.push(student_calendar(),force=True)
+                except hosted_reminders.HostedError:pass
+                try:student_reminders.push(student_calendar(),force=True)
+                except student_reminders.StudentReminderError:pass
+                self.send_data(200,saved)
+            elif path == "/api/notifications/hosted/packet":
+                self.send_data(200,hosted_reminders.bridge_packet(value.get('action'),value.get('body'),student_calendar()))
+            elif path == "/api/notifications/hosted/result":
+                self.send_data(200,hosted_reminders.bridge_result(value.get('id'),value.get('result'),value.get('error')))
+            elif path == "/api/notifications/hosted/connect":
+                self.send_data(200,hosted_reminders.connect())
+            elif path == "/api/notifications/hosted/verify":
+                self.send_data(200,hosted_reminders.verify(value.get('code'),student_calendar()))
+            elif path == "/api/notifications/hosted/sync":
+                self.send_data(200,hosted_reminders.push(student_calendar(),force=True))
+            elif path == "/api/notifications/hosted/status":
+                self.send_data(200,hosted_reminders.refresh())
+            elif path == "/api/notifications/hosted/test":
+                self.send_data(200,hosted_reminders.test(value.get('consent'),value.get('delay_seconds',0),value.get('request_id')))
+            elif path == "/api/notifications/practice-delete":
+                self.send_data(200,notifications.delete_practice(value.get("course_id"),value.get("id")))
+            elif path == "/api/notifications/practice":
+                self.send_data(200,notifications.record_practice(value.get('course_id'),value.get('correct'),value.get('total'),value.get('topic'),value.get('next_step')))
+            elif path in ("/api/notifications/preview","/api/notifications/test"):
+                calendar=student_calendar()
+                report=notifications.sample_report() if value.get('sample') is True else notifications.build_report(calendar['items'],calendar.get('synced_at'))
+                if path.endswith('/test'):
+                    if notifications.preferences()['delivery'] in ('hosted','student'):raise ValueError('Use the selected remote scheduler test action.')
+                    if value.get('consent') is not True:raise ValueError('Confirm sending a test email first.')
+                    if value.get('sample') is True:raise ValueError('Test emails use your saved report, not the fictional design sample.')
+                    self.send_data(200,notifications.deliver(report,'test:'+datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M')))
+                else:self.send_data(200,{'report':{k:v for k,v in report.items() if k!='preferences'}})
             elif path == "/api/chat":
                 try:
                     load_secrets()
-                    result=tutor.chat(value.get("course_id"),value.get("question"),value.get("mode","auto"),value.get("thread_id"),value.get("consent"),provider=value.get("provider","claude"))
+                    result=tutor.chat(value.get("course_id"),value.get("question"),value.get("mode","auto"),value.get("thread_id"),value.get("consent"),provider=value.get("provider","claude"),assignment_title=value.get("assignment_title"),study_tool=value.get('study_tool'))
                     self.send_data(200,result)
                 except tutor.TutorError as exc:
                     self.send_data(400,{"error":str(exc)})
@@ -320,6 +384,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_data(200, student_calendar(result))
             else:
                 self.send_data(404, {"error": "Action not found"})
+        except hosted_reminders.HostedError as exc:
+            self.send_data(400,{"error":str(exc)})
         except (ValueError, TypeError, OSError):
             self.send_data(400, {"error": "Check your choices and try again. Set up your profile before previewing a workflow."})
 
@@ -340,6 +406,7 @@ def main():
         parser.exit(1, "Port unavailable. Try --port 8766.\n")
     stop=threading.Event()
     drive_sync.start_worker(stop)
+    notifications.start_worker(stop,student_calendar)
     address = f"http://127.0.0.1:{server.server_port}"
     print("Dashboard:", address)
     print("Local profile and course data stay outside the repository. Calendar and transcript sync do not call AI. Study chat calls the selected Claude/OpenAI provider only with consent. Effort estimates use Claude when selected. Public web research requires its own consent.")

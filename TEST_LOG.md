@@ -323,3 +323,155 @@ Rewrote INTENT.md for the actual local dashboard/class tutor/source/calendar wor
 ## December 7 — review of Daniel’s chatbot-quality update
 
 Reviewed PR #13 with the current first-use UI. Development checks found no Python regressions in the initial 200-test combination. Before merge, corrected two boundaries: saved calendar origin does not prove a live/newer Brightspace source, and future benchmark answers must be written with private permissions outside the checkout. Tutor receives an explicit New York current date for relative-date wording. Historical benchmark files and reported results remain Daniel’s evidence; this review did not rerun paid models or independently validate the source answers. Added a fictional test that runs the benchmark twice and checks private output placement, permissions and non-overwrite behavior.
+
+
+## December 7 — new-user browser installation failure
+
+Jacobo's fresh-user screenshot showed “Course import needs the optional local browser installed once by the app owner.” The matching source path is a ModuleNotFoundError importing Playwright. The prior fresh-test instruction launched plain python3 while the normal launcher prefers .venv; a different Python environment can explain the discrepancy, but the Mac's installed environments were not independently inspected. Calendar import remains independent. This is teammate feedback, not another outside participant.
+
+Added explicit one-time Install Browser Tools.command: create/use project .venv, install Playwright/pypdf, download Chromium and verify its executable. No key/course-data access, paid API call or automatic installation from the web UI. Status exposes package/setup readiness without launching a browser on every poll. Missing package actions return actionable setup before starting/queuing a worker. Setup UI opens instructions and disables unavailable import actions; Chromium-not-downloaded receives distinct guidance. State is set before worker startup so an immediate failure is not overwritten by Working. Corrected fresh-test instructions to use .venv/bin/python.
+
+Validation: all 189 Python tests pass, including missing-package/no-worker/no-queue, startup-error preservation, parent-module absence and readiness-not-connected checks. JS syntax, provider/keyless, motion, upcoming-date and class-identity checks pass. HTML unique-ID/script-target checks and installer bash syntax pass. Actual Mac dependency installation, browser launch, NYU login and course import still require local retest; none was performed in development.
+
+
+## December 7 — liquid-glass survey revision
+
+Jacobo rejected the flat layered onboarding blobs and supplied a short glossy liquid-orb recording as the motion reference. Replaced the blobs with an original local WebGL scene: deforming three-dimensional surface, moving blue/orange/white studio reflections, refraction and a subtle change across survey stages. The recording/player itself is not embedded or published. No new app dependencies, network assets, provider calls or student data are involved.
+
+Survey questions now use a restrained dark layout, three-line progress indicator, rounded selection tiles with explicit checked state, staggered entrances and short selection pulses. Input targets stay still; existing question IDs, choices and save workflow are retained. Mobile uses a smaller art panel above the questions. Motion pauses off-screen, in hidden tabs, with the global pause control and for reduced-motion preference. Resolution is capped at 440px/320px, drawing at most 25fps; WebGL failure/context loss shows a static fallback without blocking the form.
+
+Validation: 189 Python tests and all five JS checks pass (provider, existing motion, upcoming agenda, class visuals, new survey lifecycle). New coverage exercises stage changes, pause/resume, hidden tabs, off-screen state, reduced motion, unavailable WebGL, compilation failure and context loss. Exact-byte/MIME HTTP checks and HTML unique-ID/script-file checks pass. The shader was compiled and rendered offline via EGL at 0, 4 and 8 seconds and visually inspected; this is not a browser layout/performance or outside-user retest. Mac browser appearance and interaction still require review.
+
+
+## December 7 — merge review, larger text and blue setup/chat refinement
+
+At Jacobo’s request, reviewed Daniel’s PR #13 before UI work, corrected calendar-origin authority wording and private benchmark output handling, approved and merged via merge commit f45c861. Daniel’s benchmark/quality evidence remains attributed to him and was not rerun with a paid model here.
+
+New user-requested changes: larger body/control text and 18–19px survey priorities; blue raised/inset setup surfaces inspired by the supplied light reference; transparent animated-orb exterior instead of a black square. Every setup step shares the blue material. The study view keeps class selection on the left, help/provider/thread/consent/source/repair controls and conversations, with a compact title, restrained dark-blue surfaces, subtle central orb and simpler composer. Responsive class navigation becomes a horizontal list on narrow screens.
+
+Google report: source inspection did not reproduce a Google handler intentionally routing to Brightspace. The screenshot showed missing Google OAuth registration. Missing registration now opens explicit Google setup without a blank popup; ready accounts use a Google-only validated OAuth destination. Blocked popups do not start an OAuth attempt, errors close the blank popup, configuration refreshes readiness, and status stays visible after authorization. Existing Drive sync continues to use /api/drive/sync; unconfigured Drive opens setup step 3, never the Brightspace step. This is regression-tested routing, not proof of successful authorization on the student’s Mac. Google registration/allowed-account credentials are still required; none were supplied or created in this review.
+
+Validation: 201 Python tests pass, and all seven JS checks pass (provider readiness, existing motion lifecycle, agenda, class visuals, rich text, survey lifecycle and Google/Drive routing). HTML IDs/script references/form ownership and exact-byte/MIME HTTP serving pass. Offline EGL compilation/render confirms the orb’s exterior pixels have zero RGBA and object pixels remain opaque. No browser visual/performance walkthrough, live Google login/folder import, outside-user retest or paid AI call was performed.
+
+
+## December 7 — approved survey style across the workspace
+
+Jacobo approved the blue survey design and asked for that same background texture, type scale, raised/inset surfaces and simplicity throughout the completed app. Shared blue styling now covers navigation, Home cards/actions, Calendar, materials, settings, dialogs and Study. Existing status colors and source/conflict disclosures remain meaningful.
+
+Study replaces the separate particle scene and spark icon with the same liquid-glass shader as onboarding: a clear central blob above the welcome message, class navigation at the side, restrained composer and secondary provider/help-mode/thread controls under Conversation settings. All existing control IDs, class scoping, AI consent, source search, repair and conversation actions are retained. Study launch icons now use the same liquid image.
+
+Rendering uses one local WebGL surface copied into visible 2D canvases, so adding class buttons does not create many GPU contexts. It draws at most 25fps with a maximum 440px desktop/320px mobile surface, and scales down when only small icons are visible. Newly inserted icons are observed; removed or hidden canvases do not keep the loop alive. Global pause, system reduced motion, hidden tabs and WebGL fallback/context-loss handling apply to every instance. No remote artwork, video, API call or dependency is added.
+
+Validation: 201 Python tests pass; all seven JS checks pass. Updated motion checks exercise one GPU context shared across survey/study/icons, hidden-target exclusion, dynamic icon addition/removal, stage isolation, pause/reduced-motion and failure fallback. HTML IDs/control references/form ownership and exact-byte/MIME serving passed. JavaScript syntax passed. No rendered Mac browser review or outside-user retest was performed here; user’s supplied screenshots are the style reference, not a test of this new revision.
+
+
+## December 7 — Home text-only glass actions
+
+Jacobo requested a narrow Home styling adjustment based on the supplied translucent Inbox/Draft control reference. The four Home actions now have centered, consistently aligned 20px regular-weight labels, translucent neutral blue-gray glass, fine edge highlights and restrained inset/raised depth. Removed decorative pseudo-element glyphs and dynamic sync-arrow prefixes. The hero study button is text-only with the same glass treatment. Hands stay still at their touching position; study/survey liquid animation is retained. Existing button IDs and actions are unchanged.
+
+Checks: JavaScript syntax, all seven existing JS checks and HTML unique-ID/control-reference checks pass. No Python changes; prior 201-test Python result remains the baseline. No rendered Mac browser check or new user retest performed.
+
+
+## NYU freshman and senior sessions — reported by Jacobo
+
+Two additional real outside-user feedback sessions, recorded from Jacobo's notes: U4 current NYU freshman (male), privacy/conversation focus; U5 current NYU senior, calendar/navigation focus. One session per participant, no retest. Session dates, timings, build, coaching and exact questions were not provided. Notes are paraphrases, not invented direct quotes or accuracy measurements. Files: docs/USER_TEST_04_NYU_FRESHMAN.md and docs/USER_TEST_05_NYU_SENIOR.md. These are separate from the earlier simulated personas. U3's Columbia form is still a blank template in the reviewed source and is not counted as completed here.
+
+U4 asked where data goes and who can access it; local-storage wording helped. He liked the survey UI and wanted more conversational freedom and continuity. U5 requested distinct class colors and stronger class/date hierarchy, assignment-specific preparation, top-of-page tab navigation, a direct exit from connection setup, removal of the Home slogan, and clearer sectioned help.
+
+Implemented: readable privacy disclosure in the survey and Help; visible saved conversations, class-scoped resumption and slow-response isolation; longer bounded recent history and latest-request-first tutor guidance; instruction-first retrieval for calendar-launched assignment preparation with missing/partial coverage metadata; stable class colors across Home/Study/Calendar and larger due-date labels; scroll reset on accepted navigation; Back to workspace without restarting/completing onboarding; Help entry buttons and FAQ sections; decorative Home slogan removed.
+
+Validation: 206 Python tests pass, including five new cases for instruction precedence, class isolation, missing directions, fresh general/coding requests, assignment context and bounded history. All nine JS checks pass, including two new suites for navigation/exit, unsaved-goal cancellation, conversation resumption and async class-switch isolation. Existing provider, calendar/agenda, class art, rich text, Google and motion checks pass. JS syntax, HTML IDs/control references/form ownership and exact-byte/MIME asset serving pass. One initial regression exposed 'Explain more' losing its prior retrieval context; the follow-up detector was corrected and the full suite passed. No live paid provider run, rendered Mac review, outside-user retest or new benchmark was performed. Improved model behavior remains to be evaluated; prior benchmark scores and costs are historical, not results of these changes.
+
+
+## Follow-up — distinct Home course images
+
+Jacobo added participant feedback that repeated class-cover images with changed shading looked unprofessional despite the liked visual style. Recorded as additional feedback on the same sessions, not another session or retest; no individual participant attribution was supplied.
+
+Root cause: 12 distinct visual IDs resolved through modulo four to four actual files. Corrected to a one-to-one eight-image pool, with a versioned local-storage mapping and collision repair for active classes. Images remain stable across reload/reorder and filters; arbitrary class names work. No tint/crop variants are used as substitute identities. More than eight simultaneous classes necessarily reuse this finite pool. Covers are clipped to their own card, with explicit image/gradient/title layering.
+
+Added original static WebP assets in academic_assistant/static/: card-mountain.webp (alpine ridge), card-dunes.webp (desert at dusk), card-moon.webp (lunar surface) and card-ice.webp (Arctic ice channel). Built-in image generation used four separate generic prompts with no private content. Shared prompt: editorial photorealistic wide 3:2 course-card image, restrained cobalt/navy/silver palette, distinct subject silhouette, dark quiet lower third for HTML titles, no text/UI/symbols/logos/people/watermark/collage. Subject prompts respectively specified a misty jagged alpine ridge at blue hour; sweeping dusk dunes with silver highlights; a cratered lunar horizon against navy space; translucent vertical iceberg walls reflected in dark Arctic water. Original generated PNGs were retained; optimized local WebP files are the app assets.
+
+Checks: 206 Python tests and all nine JS checks pass. The visual identity test now verifies eight distinct actual image URLs and asset existence, not only numeric IDs. Eight distinct image hashes and exact-byte/image-webp HTTP serving checks pass. New artwork was visually inspected as a contact sheet; full Mac layout review and participant retest remain pending.
+
+
+## December 8 — conversations open only by explicit choice
+
+Jacobo reported that refreshing the prototype reopened an old conversation and asked for a blank starting state with optional access to past chats. Removed automatic most-recent/per-class conversation resumption. App load and class changes now start with New conversation; the visible history selector explicitly loads a chosen saved thread. Existing conversations are retained locally, not deleted. A slow history response is ignored after switching classes or starting a fresh conversation; invalid cross-class selections are rejected before requesting history.
+
+Profiles are local server-side data directories, not browser accounts: a genuinely fresh data directory has separate conversations, while another person using the same Mac/data profile can still access its saved history. Incognito alone does not create a fresh local profile. No remote multi-user account isolation is claimed.
+
+Validation: all nine JS checks and JS syntax pass. Updated conversation cases verify no automatic history request on first class selection, explicit history open, stale-response suppression and cross-class rejection. No Python behavior changed; the preceding 206-test Python result remains the baseline. Actual Mac visual walkthrough remains pending.
+
+## December 8, 2026 — focused study tools and default learning memory
+
+Jacobo requested implementation of the proposed workflow improvements, with concise answers and expandable tools. His follow-up explicitly made learning memory part of the normal experience rather than opt-in. This is an implementation/fixture record, **not an additional outside-user session or a live retest**.
+
+- Added Study tools: assignment briefs, time-budget session-plan requests, editable same-class learning memory, and local source-version comparisons. Evidence review permits at most one additional targeted local search after the initial bundle. No extra model call is made for the learning observation.
+- Learning observations require a bounded quote present in the current student's message; allowed automatic statuses are needs practice/practised, not mastery. Student-confirmed corrections take precedence. This validates provenance of the quote, not accuracy of the model's learning assessment.
+- Tool controls draft a request without sending. Normal AI-off/provider/consent gates still apply. Relevant learning notes are named in the consent disclosure. Local memory edits/source comparisons require no key or cloud call. The latest student request can replace a drafted tool request.
+- Re-import retains the last five text comparisons for each source, up to 1,200 characters per side. It establishes future version history; it cannot recover already-overwritten material or silently resolve a date conflict.
+- Guarded late chat responses after class/new-conversation changes. Existing blank-by-default chat and explicit history opening remain.
+- Validation: **215 Python tests passed**, including 9 new tests for learning correction/isolation, evidence-search bounds, source version history, time budgets, actual chat payloads, assignment directions, and protected endpoints. **10 JavaScript checks passed**, including tool drafting/explicit send and stale-response guards. app.js syntax, unique HTML IDs, JS ID references and non-nested forms passed. Two existing tests were adapted to the new helper dependency and bounded additional retrieval; the unrelated-question and history-isolation assertions remain.
+- No paid model call, live Brightspace/Google authorization or real student data was used. Live Claude/OpenAI output quality, learning-observation quality, plan compliance and Mac/mobile appearance are pending Daniel's acceptance check in `docs/DANIEL_STUDY_TOOLS_TEST.md`.
+- Updated observable workflow and tool contracts in `docs/STUDY_TOOLS_WORKFLOW.md`. Daniel's PR #16 remains separate and is not claimed as merged by this entry.
+
+## December 8, 2026 — opt-in notification emails and redesigned preview
+
+Jacobo approved implementing deadline digests, changed-material updates and optional practice progress, and requested a clearer visual email. Added a compact navy/white email template with two expanded deadline cards, bold times, class accents and one optional practice card/next step. Plain-text fallback has no images or trackers. The specimen is fictional and is not a real user test or sent message.
+
+- Last survey screen offers opt-in email without changing the three-question goal flow. Setup & help includes categories, frequency, address, local delivery time/timezone, lookahead, preview and an explicitly confirmed test action. Email progress defaults off. Calendar Mark done suppresses reminders, with Undo.
+- Local worker checks saved selected-class deadlines, captured material changes and actual recorded practice results. No model call or automatic live connector sync is made to compose/send a digest. AI-assessed structured practice counts are validated/calculated and labelled, not treated as official grades; manual results are student-recorded. Scores can be removed from future reports.
+- Encrypted configurable SMTP sender, opt-in gate, private delivery ledger, duplicate suppression and uncertainty pause implemented. Closing the app or sleeping the Mac prevents scheduled delivery. No hosted sender, real inbox delivery, spam placement or email-client visual compatibility is claimed.
+- Validation: **230 Python tests passed** (215 prior + 13 notification fixtures + 2 endpoint checks) and **11 JavaScript checks passed**. Tests use mocked SMTP/provider calls. Coverage includes opt-in validation, course boundaries, timezone/all-day times, stale/conflicting data, completion/undo, schedule/deduplication, failed-send handling, scores, private changed-material metadata, encrypted multipart MIME, API token/confirmation safeguards and no-send previews. Python/JS syntax and HTML IDs/form ownership/control references pass. Targeted follow-up checks cover survey back/forward validation and resetting practice-result controls on class changes.
+- **No actual email was sent, no paid AI call was made, and no outside-user retest was performed.** Sender credentials and a live Mac/inbox test remain pending. See docs/NOTIFICATIONS.md for exact contracts and Daniel's acceptance steps.
+
+## December 8, 2026 — hosted reminder service (initial validation)
+
+Implemented `hosted-notifications/` with pinned Next.js/Workflow/Blob dependencies, Resend sender adapter, email verification, private per-device records, durable timezone scheduling, scoped unsubscribe, current-snapshot checks, delivery reservations and provider idempotency keys. Added the local client/setup connection, minimal-data sync, delivery-state refresh and explicit 60-second hosted test. Reminder scheduling makes no AI call. Local SMTP is not used as a hosted fallback. Automatic sync cannot undo an email unsubscribe; explicit off→on is required.
+
+Validation to this point:
+
+- **238 Python tests** (230 previous + 7 hosted-client fixtures + 1 endpoint guard) and the existing **11 JavaScript checks** passed across full/targeted runs; source syntax and HTML form/ID references passed.
+- **10 hosted-service tests passed**, including 50 simultaneous duplicate-send attempts (one send), verification expiry/rate limits, token isolation, unsubscribe persistence, changed data/generations, provider uncertainty, whitelisted payloads, 100 scheduling dates, DST spring/fall and Sunday timing. The storage and mail adapters were mocked in these tests; these do not establish live delivery.
+- Production build passed with the generated durable workflow routes. First deployment `dpl_CNasELbh5S7JqwaQsYtPuiw1GN77` reached READY. An authenticated platform health check returned configured sender/storage and durable-workflow scheduling.
+- Unauthenticated health and API probes returned Vercel's outer 401 protection response. Automatic approval review rejected removing this SSO boundary; it remains unchanged pending Jacobo's explicit approval. No workaround, exposed bypass token or copied session was used for the local app.
+- Jacobo supplied the test recipient privately and configured the sender key directly in the hosting dashboard. He reported/showed receipt of Resend's own Hello World sample. **That sample is not evidence that Academic Weapon's service sent a reminder.** No Academic Weapon verification or scheduled email has been sent at this validation point. Live Blob/queue/provider/inbox checks remain pending the access decision and must be recorded separately.
+
+Source lives on the prototype branch; Daniel's separate PR #16 is not merged by this revision. The service's sender sandbox and beta allowlist are initially owner-only, not tested for other students' addresses. No participant session/retest is invented by this engineering log.
+
+
+## December 8, 2026 — protected browser connection, no SSO removal
+
+Resolved the access-design decision by retaining Vercel SSO. The local app opens a protected browser connection; it passes short-lived request packets only to the exact service origin/window/nonce. Vercel cookies stay in the browser, never copied into the app. Device-token and approved-email verification remain required. Already synchronized cloud schedules can continue with the Mac closed; new changes and cancellation wait for authenticated sync. Private beta participants require authorized Vercel access, including for email unsubscribe links. This is not public student enrollment.
+
+- Added a protected owner self-test with fictional assignments, scores off, verification controls, one explicit 60-second durable test and a Stop test reminders action. Verifying a replacement device for an email deactivates the prior subscription to prevent duplicate reminders after reinstall/profile tests. No source documents or conversation text are synchronized.
+- Validation: full **240 Python tests passed**, **12 JavaScript checks passed**, **11 hosted-service tests passed**, and the protected production build passed. New cases cover bridge packet matching/expiry, token redaction, exact origin/window/nonce handling, declined-send confirmation and verified replacement-device cleanup. Hosted tests use fake storage/provider adapters, not a live-delivery claim.
+- Protected deployment `dpl_9awesdEzEiRNzWchSNYTvAGbFwEQ` reached READY. Visiting its private self-test in the cloud browser visibly redirected to Vercel login, confirming the outer protection remains enabled. No login cookies, bypass tokens or sender secrets were copied.
+- **Actual application verification email, live private-store writes, durable wakeup, provider delivery receipt and recipient inbox remain pending authenticated browser testing.** No Academic Weapon test email was sent in this check. The earlier Resend Hello World screenshot is a provider setup sample only. This engineering check is not an outside-user test or retest.
+
+
+## December 8, 2026 — live protected reminder attempt and packaging failure
+
+Signed into the private self-test through Vercel's ordinary protected browser flow. Academic Weapon sent its own verification email; the recipient entered the code through secure browser authentication and the page showed Verified. Gmail confirmed that application verification message in the inbox. This is separate from Resend's Hello World sample. The private-store verification/snapshot writes and durable test startup therefore ran live.
+
+The first 60-second test woke on the hosting platform, but failed before sending: application steps were absent from the workflow registration manifest. Runtime logs reported the unregistered plan/send steps. No reminder reached the inbox. The test subscription was switched off and the page confirmed off. No protection change was made.
+
+Changed workflow directives to standalone lines recognized by the installed compiler, and kept explicit workflow start calls in the API entrypoint. Added a postbuild manifest check requiring both workflows and all four application steps. The check reproduced the missing-step failure before the directive fix, then passed with 23 registered steps (including the four application steps) and two workflows. A corrected protected deployment and another real delayed test are pending at this log point.
+
+
+## December 8, 2026 — first actual reminder receipt; storage follow-up
+
+Corrected deployment `dpl_6s79ML76Cgr8RJ6RpqA5hpptawvL` reached READY. The second protected 60-second test invoked the registered planning/sending steps and an Academic Weapon fictional-assignment reminder reached the authorized Gmail inbox at approximately 11:46 AM ET. Gmail contained both HTML and plain-text parts. This establishes actual receipt for that message, not a guarantee of future delivery, mobile rendering, or complete source coverage.
+
+The live test then found a storage issue not represented by the memory adapter: the delivery record stayed reserved and an off update returned a conditional-write conflict. No duplicate resend was attempted to repair that record. Added fresh uncompressed private reads (Accept-Encoding: identity), rejection of weak/missing write versions and bounded conflict backoff while preserving conditional writes. A storage-adapter regression and all 11 prior hosted tests pass (12 total); the production build and registration check also pass. Cleanup and another live check are pending the corrected deployment at this point.
+
+Inspection of the received HTML found that the sandbox email provider inserted an open-tracking pixel and a click-redirect link, even though our template adds neither. Therefore the delivered sandbox message must not be described as tracker-free. Before a broader release, review sender-domain tracking settings with the provider. No private address, signed unsubscribe URL, authentication code or raw email headers are committed in this log.
+
+
+## December 8, 2026 — final protected delivery and cleanup check
+
+Deployment `dpl_J3NdqXqD6y8uHSX8Xqa5pgDBfsro` reached READY with Vercel SSO unchanged. The fresh uncompressed private-read correction allowed the previously failing off update to persist; a subsequent status refresh showed off. An additional 60-second test then ran its planning, sending and receipt steps. Gmail independently confirmed the second actual fictional-assignment reminder in the inbox at approximately 11:50 AM ET. The delivery ledger persisted accepted for this final message. The earlier message's historical reserved entry was retained, not rewritten into a fabricated success record.
+
+After the final send, Stop test reminders succeeded and another status refresh confirmed scheduler off. No fictional daily reminders were intentionally left enabled. No duplicate repair resend was performed; the two received reminders came from two separately requested test runs. The initial packaging-failed run sent none. The final provider status available to this test was accepted, not a verified delivered event; inbox receipt is independently established by Gmail. Email reading/inspection is not represented as the user personally reading it.
+
+Checks: **240 Python tests**, **12 JavaScript checks**, **12 hosted-service tests** and production build/registration integrity check pass. The last build checks both workflows and all four application steps. Live checks establish protected browser sign-in, application email verification, private snapshot writes, hosted delayed wakeup/send, persisted acceptance, actual Gmail receipt and off persistence for this owner-only fictional test. They do not establish unrestricted student rollout, all email-client rendering, a full Mac local-popup walkthrough, future daily/weekly clock delivery, live coursework completeness or long-term uptime. The sender sandbox remains owner-only; provider-injected tracking is documented above. Daniel's separate PR #16 remains unmerged.

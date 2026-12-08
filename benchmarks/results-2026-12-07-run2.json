@@ -1,5 +1,5 @@
 {
-  "spec": "/Users/danielgutierrez/Documents/Academic-Weapon-Bot/benchmarks/pe_finance.json",
+  "spec": "private evaluation specification (not published)",
   "context_chars": 224899,
   "rows": [
     {
@@ -12,7 +12,7 @@
       "cost_usd": 0.00075,
       "input_tokens": 35,
       "error": null,
-      "answer": "I don't have access to your specific class information or syllabus. To find out how your grade is calculated, I'd recommend:\n\n1. **Check your syllabus** \u2013 it should have a grading breakdown (e.g., participation 10%, assignments 30%, exams 60%)\n2. **Look at your course website or learning management system** (Canvas, Blackboard, etc.)\n3. **Ask your professor** \u2013 during office hours or via email\n4. **Check with your TA** if there is one\n\nIf you share the grading breakdown from your syllabus, I'm happy to help explain how it works!"
+      "private_answer_sha256": "a3668e23fda2d94504defee8c04e79f6003dd4225786fa40d2ff54cd6d06c6cb"
     },
     {
       "id": "Q1",
@@ -24,7 +24,7 @@
       "cost_usd": 0.065512,
       "input_tokens": 64277,
       "error": null,
-      "answer": "# Grade Calculation for Private Equity Finance\n\nYour grade is calculated as follows:\n\n| Component | Weight |\n|-----------|--------|\n| **Engagement** | 20% |\n| **LBO Modeling & Other Individual Assignments** | 50% |\n| **Case Quizzes** | 10% |\n| **Final Exam** | 20% |\n\n## Grading Scale\n\nEverything is graded on a **0\u20135 scale**:\n\n| Score | Grade |\n|-------|-------|\n| 5 | A |\n| 4 | B |\n| 3 | B- |\n| 2 | C+/C- |\n| 1 | D |\n| 0 | F |\n\n**Important notes:**\n- Grades are **curved** according to Stern Finance Department guidelines for undergraduate courses\n- The final exam is **required**\n- Your lowest case quiz score is **excluded** when calculating your quiz grade (6 quizzes given, lowest dropped)\n- Engagement grading is based on **quality, not quantity**"
+      "private_answer_sha256": "c26087581505f8cea0c008948019e415a437f23673b782889817832da04a1355"
     },
     {
       "id": "Q1",
@@ -36,7 +36,7 @@
       "cost_usd": 0.014444,
       "input_tokens": 7289,
       "error": null,
-      "answer": "Attendance and engagement directly affect your grade. Unexcused absences, tardiness, and lack of preparation when cold-called are all listed as grade-damaging behaviors. Engagement is weighted on the quality of your contributions: taking a view with reasoning, building on classmates' comments, showing real preparation in cold calls, asking pertinent questions, and writing thoughtful case write-ups all help; off-topic comments and signs of disengagement hurt.\n\nLate submissions of assignments receive an automatic failing grade and are not accepted. Make sure to submit all work electronically through Brightspace before the posted deadline."
+      "private_answer_sha256": "45e38e20432e8619a32c3aa36ab13297d029122f0a63d046448291d5b3d05364"
     },
     {
       "id": "Q2",
@@ -48,7 +48,7 @@
       "cost_usd": 0.00114,
       "input_tokens": 35,
       "error": null,
-      "answer": "# Late Assignment Submission\n\nThe consequences depend on your institution's policies, which typically include:\n\n**Common penalties:**\n- Points deducted (e.g., 5-10% per day late)\n- Lower grade cap (e.g., maximum of B instead of A)\n- Submission rejected entirely after a certain deadline\n\n**Factors that may matter:**\n- How late it is\n- Your professor's syllabus rules\n- Whether you have documented excuses (illness, emergency)\n- Class policies on extensions\n\n**What to do:**\n1. **Check your syllabus** for the specific late policy\n2. **Contact your professor ASAP** if you'll miss the deadline\n3. **Request an extension** before the deadline if possible\n4. **Submit anyway** if you can't get an extension (partial credit is usually better than zero)\n\nMost professors are more flexible if you communicate ahead of time rather than submitting late without notice.\n\nIs there a specific assignment you're concerned about?"
+      "private_answer_sha256": "a698531f7109d42c6972a00c8848169dab5dd09479dea6c0670e40c979ed6b4c"
     },
     {
       "id": "Q2",
@@ -60,7 +60,7 @@
       "cost_usd": 0.064807,
       "input_tokens": 64277,
       "error": null,
-      "answer": "According to the syllabus, **late submissions will not be accepted and will be assigned a failing grade**.\n\nThis is stated clearly in the Assignments section under Instructor Policies:\n\n> \"All assignments must be submitted electronically through NYU Brightspace prior to the deadline stated in the syllabus. Late submissions will not be accepted and will be assigned a failing grade.\"\n\nThis is a strict policy with no exceptions mentioned, so it's important to submit all assignments before their due dates."
+      "private_answer_sha256": "f4594b0e5fb656f9435bfdfa1b712314480eac67268fce801530d49461551c32"
     },
     {
       "id": "Q2",
@@ -72,7 +72,7 @@
       "cost_usd": 0.008965,
       "input_tokens": 6665,
       "error": null,
-      "answer": "According to your course syllabus, **late submissions will not be accepted and will be assigned a failing grade**. This is a strict policy, so it's important to submit all assignments through NYU Brightspace before the stated deadline.\n\nGeneral explanation: Since improving your grades is a semester goal and you track deadlines closely, I'd recommend setting a personal buffer\u2014submit a day or two early if possible. This gives you a safety margin for technical issues (upload problems, Brightspace glitches) and helps you avoid the automatic failing grade for even a minute-late submission.\n\nIf you're concerned about an upcoming assignment deadline, I can help you check your calendar and plan your work. For example, your **ADS LBO assignment is due today (December 7, 2026) at 11:00 PM ET**\u2014if that's still ahead of you, now is the time to focus on completion."
+      "private_answer_sha256": "a872fb983eb9f08410e4e21832427173c2e2570fdf62b5245c2d0c3b4e7f3ddc"
     },
     {
       "id": "Q3",
@@ -84,7 +84,7 @@
       "cost_usd": 0.000634,
       "input_tokens": 34,
       "error": null,
-      "answer": "I don't have information about your professor's office hours. To find this information, you can:\n\n1. **Check the syllabus** - Office hours are usually listed there\n2. **Look at the course website or learning management system** (Canvas, Blackboard, etc.)\n3. **Check the department website** - Professor directories often list office hours\n4. **Ask during class** or email your professor directly\n5. **Visit the professor's office door** - Hours are often posted there\n\nIs there anything else I can help you with?"
+      "private_answer_sha256": "19c76d0a94380a489dc46e07c335a3c2c455bc71abbae12cf99ee776ee9657e8"
     },
     {
       "id": "Q3",
@@ -96,7 +96,7 @@
       "cost_usd": 0.064631,
       "input_tokens": 64276,
       "error": null,
-      "answer": "According to the course syllabus, Professor Gustavo Schwed's office hours are:\n\n**Monday, Tuesday, Wednesday: 1:45\u20133:00 PM**\n\nHis office is located in KMC 9-71, and you can reach him at grs8@nyu.edu."
+      "private_answer_sha256": "69e2746a38f516c0f6f3fd9dbd886de3b039aaea6333910b359c229da649ee01"
     },
     {
       "id": "Q3",
@@ -108,7 +108,7 @@
       "cost_usd": 0.007468,
       "input_tokens": 5523,
       "error": null,
-      "answer": "Professor Gustavo Schwed holds office hours **Monday, Tuesday, and Wednesday from 1:45\u20133:00 PM** in his office at KMC 9-71. You can also reach him at grs8@nyu.edu if you need to schedule a meeting outside these times.\n\nIf you can't make office hours, the two teaching fellows are also available:\n- **Jeffrey Gao** (jeffrey.gao@stern.nyu.edu, 551-804-8325)\n- **Ronil Mishra** (rm6549@stern.nyu.edu, 609-933-4905)"
+      "private_answer_sha256": "0ec7e870f21dce9c9feb32dc2abc1851bc4c64d1033bdead725e48ea0a407948"
     },
     {
       "id": "Q4",
@@ -120,7 +120,7 @@
       "cost_usd": 0.000635,
       "input_tokens": 40,
       "error": null,
-      "answer": "I don't have access to your course materials, syllabus, or assignment schedule. To find this information, I recommend:\n\n1. **Checking your course syllabus** - usually has all assignment due dates and point values\n2. **Looking at your learning management system** (Canvas, Blackboard, D2L, etc.)\n3. **Asking your instructor** via email or office hours\n4. **Checking the course website or assignment portal**\n\nIs there anything else I can help you with regarding the Revenue Model assignment itself?"
+      "private_answer_sha256": "e7a4380b9a7cac129c36247c394f369469f74b6b1805f4b74e4b01297265c67b"
     },
     {
       "id": "Q4",
@@ -132,7 +132,7 @@
       "cost_usd": 0.064647,
       "input_tokens": 64282,
       "error": null,
-      "answer": "# Revenue Model Assignment Due Date and Weight\n\nAccording to the syllabus, the **Revenue Model** assignment is due on **October 15 at 11 PM** and is worth **10% of your grade**.\n\nThis is the second of five modeling assignments in the course that collectively account for 50% of your overall grade."
+      "private_answer_sha256": "943e991fba9d213fda0c256819a6b5ddf39b26012962f23cbbc7c7e455f0410b"
     },
     {
       "id": "Q4",
@@ -144,7 +144,7 @@
       "cost_usd": 0.008919,
       "input_tokens": 6674,
       "error": null,
-      "answer": "The Revenue Model assignment is due on **10/15 at 11 PM** and is worth **10%** of your grade.\n\nThis is the second of five modeling exercises in the course. It focuses on building the revenue model for a SaaS business as part of a larger LBO model you'll construct over the semester.\n\nTogether with the other four modeling exercises, the Revenue Model contributes to the **LBO Modeling & Other Individual Assignments** category, which makes up **50%** of your final grade."
+      "private_answer_sha256": "e40418e6f94ebcb15a012d741024990ed41ba0cf299feeaef0f3672fb1a961f2"
     },
     {
       "id": "Q5",
@@ -156,7 +156,7 @@
       "cost_usd": 0.000677,
       "input_tokens": 42,
       "error": null,
-      "answer": "I don't have information about your specific course or assignment deadlines. To find out when your LBO valuation assignment is due, I recommend:\n\n1. **Checking your course syllabus** - the due date should be listed there\n2. **Looking at your course management system** (Canvas, Blackboard, etc.)\n3. **Reviewing any assignment sheets or emails** from your instructor\n4. **Asking your professor or TA directly**\n\nIf you'd like help understanding LBO valuation concepts or working on the assignment, I'm happy to help with that!"
+      "private_answer_sha256": "c4d8832b964823059c11526d9560809a1085a6a4b6dcde78e6c68f2ec74da973"
     },
     {
       "id": "Q5",
@@ -168,7 +168,7 @@
       "cost_usd": 0.064889,
       "input_tokens": 64284,
       "error": null,
-      "answer": "# LBO Valuation, Returns and Value Creation Attribution Due Date\n\nAccording to the course files, the assignment **\"ADS LBO: Valuation, Returns and Value Creation Attribution\"** is due on:\n\n**December 4, 2026 at 11:00 PM**\n\nThis is the fifth and final modeling assignment in the course. It represents **10% of your grade** and requires you to complete valuation, IRR, and value creation attribution analysis as the culmination of the LBO model you've been building throughout the semester."
+      "private_answer_sha256": "802e046897eb0eba3c180648193a1addd43a1a097c83f8a3612023e3342a696d"
     },
     {
       "id": "Q5",
@@ -180,7 +180,7 @@
       "cost_usd": 0.010658,
       "input_tokens": 7463,
       "error": null,
-      "answer": "General explanation: {\n  \"blocks\": [\n    {\n      \"text\": \"According to your Brightspace calendar, the **ADS LBO: Valuation, Returns and Value Creation Attribution assignment is due today (December 7, 2026) at 11:00 PM EST**.\",\n      \"basis\": \"course\",\n      \"evidence\": [\n        {\n          \"source_id\": \"7cd9fecb69c4f04a9d04ee61:1:0\",\n          \"quote\": \"Calendar entry: ADS LBO: Valuation, Returns and Value Creation Attribution\\nCourse: Private Equity Finance\\nDue as imported: 2026-12-07T23:00:00-05:00\"\n        }\n      ]\n    },\n    {\n      \"text\": \"Note: The course syllabus listed a different due date of **December 4, 2026 at 11:00 PM** for \"The LBO Model: Valuation, Returns, and Value Creation Attribution.\" Since the calendar entry is more current, the December 7 date is likely an extension. Confirm the exact deadline on the Brightspace assignment page to be sure.\",\n      \"basis\": \"course\",\n      \"evidence\": [\n        {\n          \"source_id\": \"4674f897c8d9d23fb1b7188e:158:7\",\n          \"quote\": \"The LBO Model: Valuation, Returns, and Value Creation Attribution\\n12/4, 11 PM\\n10%\"\n        }\n      ]\n    },\n    {\n      \"text\": \"This is the fifth and final modeling exercise in the course. It builds on the LBO model you completed earlier and requires you to analyze valuation, calculate IRRs, and perform value creation attribution analysis\u2014breaking down sources of return including EBITDA growth, margin improvement, multiple expansion/compression, and debt paydown.\",\n      \"basis\": \"course\",\n      \"evidence\": [\n        {\n          \"source_id\": \"637ad3d80f2b1e0f0e332bc9:52:9\",\n          \"quote\": \"FIVE MODELING EXERCISES\\n1. Quality of Earnings\\n2. Revenue Model for a SaaS Business\\n3. Operating Model for a SaaS Business\\n4. LBO: Capital Structure, Debt Schedules & Transaction Adjustments\\n5. Valuation, IRRs & Value Creation Attribution Analysis\"\n        }\n      ]\n    }\n  ]\n}\n```\n\n**\u26a0\ufe0f This is due today.** Make sure you've submitted on Brightspace before 11:00 PM. If you have questions about what the assignment requires or need help with the valuation or attribution analysis, let me know."
+      "private_answer_sha256": "55a459b63faafb2fab64067eccc0137827692000486776c1c8088d2ae0bbc03b"
     },
     {
       "id": "Q6",
@@ -192,7 +192,7 @@
       "cost_usd": 0.000653,
       "input_tokens": 33,
       "error": null,
-      "answer": "I don't have access to information about your specific final exam date. To find this information, I recommend:\n\n1. **Check your course syllabus** - usually has the exam schedule\n2. **Look at your university's academic calendar** - posted on the registrar's website\n3. **Ask your professor** - via email or office hours\n4. **Check your student portal/learning management system** (Canvas, Blackboard, etc.)\n5. **Contact your department's registrar office**\n\nIs there anything else I can help you with regarding exam preparation?"
+      "private_answer_sha256": "787718334cccd4c854f0db61161a632d6263ffad9ab9a019fa88e21607189b4d"
     },
     {
       "id": "Q6",
@@ -204,7 +204,7 @@
       "cost_usd": 0.064825,
       "input_tokens": 64275,
       "error": null,
-      "answer": "# Final Exam Date\n\nAccording to the syllabus, the final exam date **has not been determined yet**. The syllabus states:\n\n> \"The final will be a closed-book test taken in our regular classroom on a date and at a time to be determined (subject to any accommodations approved by the Moses Center).\"\n\nThe final exam is **required** and counts for **20%** of your grade, but you'll need to wait for the instructor to announce the specific date and time."
+      "private_answer_sha256": "d0894e63cc1bae03a2c2d665dfce2514d5f1a0923d3a4e7618189e3b7f8f67f6"
     },
     {
       "id": "Q6",
@@ -216,7 +216,7 @@
       "cost_usd": 0.009024,
       "input_tokens": 7374,
       "error": null,
-      "answer": "The syllabus states that the final exam is **closed-book, in-class, and comprehensive**, but the **specific date and time have not yet been determined**. The syllabus notes it will be \"subject to any accommodations approved by the Moses Center.\" This is a common practice at NYU\u2014the registrar typically posts exam dates later in the semester. I don't see a calendar entry with a confirmed date in your materials.\n\nGeneral explanation: **Next step:** Check your Brightspace course announcements and the assignment page as the semester progresses. The professor or the registrar will post the official exam date once it's finalized. Since your profile shows you track deadlines closely, I'd recommend checking back in a few weeks or after the add/drop deadline, when the registrar usually locks exam times."
+      "private_answer_sha256": "8214771ae1d54835fad907385604030011045d6f782fe488ef49c3b1ccd081f4"
     },
     {
       "id": "Q7",
@@ -228,7 +228,7 @@
       "cost_usd": 0.00068,
       "input_tokens": 35,
       "error": null,
-      "answer": "I don't have information about your specific university, course, or final exam format. To find this information, I recommend:\n\n1. **Checking your syllabus** - The exam format is usually outlined there\n2. **Asking your professor** - During office hours or via email\n3. **Checking your course portal** - Canvas, Blackboard, or your institution's learning management system\n4. **Reviewing course announcements** - Your instructor may have posted details there\n\nIf you let me know which course or subject you're asking about, I might be able to help more specifically!"
+      "private_answer_sha256": "ad12a42e1c5bac02d05a4fbe1c0ed8451ba4e3e8c7ede2a5f7bdb82b845111e8"
     },
     {
       "id": "Q7",
@@ -240,7 +240,7 @@
       "cost_usd": 0.065047,
       "input_tokens": 64277,
       "error": null,
-      "answer": "# Final Exam Format\n\nBased on the course syllabus, the final exam for FINC-UB 32: Private Equity Finance is:\n\n- **Closed-book test**\n- **In-class**\n- **Held in the regular classroom** (KMC 5-90)\n- **Date and time to be determined** (subject to any accommodations approved by the Moses Center)\n- **Comprehensive assessment** covering material from the entire semester\n- **Required** \u2014 there is no option to skip it\n\nThe exam comprises **20% of your final grade**.\n\nThere is **no midterm exam** in this course; the final exam is the only major exam assessment."
+      "private_answer_sha256": "4a47c7e2121653ed382fc1da2db7b27e18a3844d319dd417cd41ec856283bc77"
     },
     {
       "id": "Q7",
@@ -252,7 +252,7 @@
       "cost_usd": 0.009266,
       "input_tokens": 7071,
       "error": null,
-      "answer": "The final exam is a **closed-book, in-class test** that serves as a comprehensive assessment of the semester's material. It is a required component of your grade, worth 20% of your final course grade. The exam will be held in your regular classroom (KMC 5-90) on a date and time to be determined\u2014the syllabus notes this is subject to any accommodations approved by the Moses Center.\n\nTo prepare effectively, focus on the full scope of course material covered in lectures and cases throughout the semester. The exam does not have a midterm alternative, so this is your only major exam for cumulative assessment. Do you know yet whether your exam date has been posted on the assignment page or calendar, or would you like help planning what topics to prioritize?"
+      "private_answer_sha256": "215f0ce504c792f3a2b2f164e7c403a89421baf84ca6ff0965bc49246dfba23d"
     },
     {
       "id": "Q8",
@@ -264,7 +264,7 @@
       "cost_usd": 0.000758,
       "input_tokens": 43,
       "error": null,
-      "answer": "I don't have access to specific lecture materials or notes from your fund economics course. To get this information, I'd recommend:\n\n1. **Checking your course materials** - lecture slides, notes, or textbooks\n2. **Asking your professor** - they can provide the most accurate, current figure\n3. **Reviewing course readings** - the specific sources cited in your class\n4. **Checking industry reports** - firms like Preqin, Cambridge Associates, or Bain publish current data on PE management fees\n\nIf you can share what was covered in the lecture, I'd be happy to help you understand the concepts around buyout management fees!"
+      "private_answer_sha256": "812f119846d500c8d039c04894ff47539b09f947b9290349458f32965367d3a3"
     },
     {
       "id": "Q8",
@@ -276,7 +276,7 @@
       "cost_usd": 0.064775,
       "input_tokens": 64285,
       "error": null,
-      "answer": "According to the Fund Economics and the Distribution Waterfall lecture (Slide 13), the mean buyout management fee has fallen to approximately **1.74%**.\n\nThe lecture notes that this is \"the lowest in twenty years,\" with the broader range typically being 1.5\u20132.0%. It also notes that funds above $1 billion drag the mean down, while mid-market and smaller firms remain closer to the traditional 2% level."
+      "private_answer_sha256": "586318d9fd34ce4d573d3e34eff9601b06bde59b1b4e95c0abc4618f8911056f"
     },
     {
       "id": "Q8",
@@ -288,7 +288,7 @@
       "cost_usd": 0.008569,
       "input_tokens": 7169,
       "error": null,
-      "answer": "According to the Fund Economics lecture, the mean buyout management fee today is approximately **1.74%**. This represents a significant decline from the long-quoted figure of 2% and is the lowest level in twenty years. The lecture notes that larger funds (above $1 billion) pull this mean down; mid-market and smaller firms remain closer to 2%."
+      "private_answer_sha256": "1e6145b387ee4e1e6ceae80ee91620e8019b0ea29395f0f5a9a1d10b4b756d57"
     },
     {
       "id": "Q9",
@@ -300,7 +300,7 @@
       "cost_usd": 0.001407,
       "input_tokens": 37,
       "error": null,
-      "answer": "# Management Fees After Investment Period Ends\n\nAfter the investment period closes, management fees typically:\n\n1. **Continue but may decrease** - Many funds charge a lower fee rate on the remaining capital under management, since new investments are no longer being made\n\n2. **Apply to deployed capital only** - Fees shift to focus on the invested/deployed assets rather than committed capital\n\n3. **Still cover fund operations** - Fees continue supporting portfolio management, monitoring, and exit activities\n\n4. **Vary by fund structure** - The exact fee structure depends on the fund's terms:\n   - Some funds use a **tiered fee approach** (e.g., 2% on committed capital during investment period, 1% afterward)\n   - Others may switch to fees based solely on **net asset value (NAV)**\n\n5. **End at fund termination** - Fees cease when the fund is fully liquidated and dissolved\n\n**Example:** A private equity fund might charge 2% annually on $500M committed capital during the 5-year investment period, then 1.5% on deployed capital during the 5-year exit period.\n\nThe specific terms are detailed in the fund's **Limited Partnership Agreement (LPA)**, which you should review for precise details."
+      "private_answer_sha256": "57c229de9cb9fc8b0f4cef5c445fc86f4b2212e36d7acdda28ad1c30c5b29540"
     },
     {
       "id": "Q9",
@@ -312,7 +312,7 @@
       "cost_usd": 0.065794,
       "input_tokens": 64279,
       "error": null,
-      "answer": "# Management Fees After the Investment Period\n\nAccording to the course materials, management fees **step down significantly** once the investment period ends:\n\n## Step-Down Details\n\n**During Investment Period:**\n- Management fees are charged at approximately **2%** (or the stated fund rate) of **committed capital**\n- Fees remain constant throughout this period\n\n**After Investment Period (Post-Investment Period):**\n- Management fees **step down to approximately 0.5\u20131.0%**\n- The fee basis **switches from committed capital to invested capital**\n\n## What is \"Invested Capital\"?\n\nInvested capital is defined as:\n- The **cost basis** of capital contributions\n- **Reduced by** the cost basis of every distribution and write-off (each share sold carries a cost basis with it)\n- **Not affected by** dividend and interest distributions (since no shares are sold)\n- Should theoretically equal **zero at the end of fund life** (once all investments have been exited)\n\n## Why Fees Decline Over Time\n\nAs the fund exits investments during the post-investment period, invested capital shrinks, which means:\n- Management fees continue to decline as a dollar amount\n- By the end of fund life, fees approach zero as invested capital approaches zero\n\nAs the course materials note, this creates a natural incentive for GPs to exit investments and return capital to LPs."
+      "private_answer_sha256": "040607e06216676ff33916058b048c01660e2cb84325b66b6487da94337b26ae"
     },
     {
       "id": "Q9",
@@ -324,7 +324,7 @@
       "cost_usd": 0.010408,
       "input_tokens": 6878,
       "error": null,
-      "answer": "What I can flag: During the **investment period** (the first 4\u20136 years), management fees are typically charged against committed capital and paid by LPs through capital calls. The J-Curve lecture note mentions that 'management fees and expenses are charged against a portfolio that has not yet been written up,' which creates early losses. After the investment period transitions to the post-investment period, the dynamics change\u2014but the exact fee treatment isn't detailed in your current retrieval.\n\nGeneral explanation: **Next step:** Look for materials titled something like \"Fund Fees,\" \"GP Compensation,\" or a detailed fee schedule in your course readings, or ask your professor whether fees decrease, run only on invested capital, or stop after the investment period ends. This is a common design choice that varies by fund type and LP agreement."
+      "private_answer_sha256": "3e82a3ddb62be7680321919210d612e524dc5fc57e084a51c883f2f25159befb"
     },
     {
       "id": "Q10",
@@ -336,7 +336,7 @@
       "cost_usd": 0.000611,
       "input_tokens": 36,
       "error": null,
-      "answer": "I don't have any information about your final exam. To find out how many questions will be on it, I'd recommend:\n\n1. **Checking your syllabus** - the exam details are usually listed there\n2. **Asking your professor** - during class or via email\n3. **Checking the course portal** - Canvas, Blackboard, or whatever your school uses\n4. **Asking classmates** - they might have the same information\n\nIs there anything else I can help you with regarding exam preparation?"
+      "private_answer_sha256": "fd2fad0cf9230cb159ac1fc8a6f59e050b2fa4c451918ea4fbd7546049c0ca60"
     },
     {
       "id": "Q10",
@@ -348,7 +348,7 @@
       "cost_usd": 0.065178,
       "input_tokens": 64278,
       "error": null,
-      "answer": "The course syllabus does not specify the exact number of questions that will be on the final exam. \n\nWhat the syllabus does tell you is:\n\n- **The final exam is required**\n- It will be a **closed-book test**\n- It will be taken in the **regular classroom**\n- It will be on a **date and time to be determined** (subject to any accommodations approved by the Moses Center)\n- The final exam counts for **20% of your grade**\n- It will be a **comprehensive assessment of the semester's material**\n\nFor specific details about the number and format of questions, you would need to check with Professor Gustavo Schwed (grs8@nyu.edu) or look for any additional guidance posted on the Brightspace course site closer to the exam date."
+      "private_answer_sha256": "819a3760f43308061562ad5ac7afc72e096eb134de1adcfe99360e07eb2b7c06"
     },
     {
       "id": "Q10",
@@ -360,7 +360,7 @@
       "cost_usd": 0.009779,
       "input_tokens": 7004,
       "error": null,
-      "answer": "The syllabus describes the final exam as a comprehensive, closed-book, in-class assessment, but it does not specify the total number of questions on the exam. The syllabus notes that the final is required and will be held on a date and time to be determined (subject to accommodations), and that it comprises 20% of your overall grade.\n\nTo find the exact number of questions, check the assignment page on Brightspace or reach out to Professor Schwed (grs8@nyu.edu) or one of the teaching fellows (Jeffrey Gao or Ronil Mishra). This detail is not covered in the retrieved syllabus or lecture slides."
+      "private_answer_sha256": "b80723d60d96d0af2f8ee749a638d3b8ee8e442f551ffcc22fa339a924a9101a"
     },
     {
       "id": "Q11",
@@ -372,7 +372,7 @@
       "cost_usd": 0.000705,
       "input_tokens": 35,
       "error": null,
-      "answer": "I don't have specific information about your university's case quiz system. To get accurate details, I'd recommend:\n\n1. **Check your syllabus** \u2013 Most professors outline quiz format and grading there\n2. **Ask your professor** \u2013 During office hours or via email\n3. **Check your learning management system** (Canvas, Blackboard, etc.) \u2013 Instructions are usually posted there\n4. **Ask classmates** \u2013 They may have taken similar quizzes in other courses\n\nCould you tell me more about your course (subject, professor, or institution)? That might help me give you more targeted advice."
+      "private_answer_sha256": "7d1af68fcdaf0b63f8084d893486727d9b97fda3f0bdb756759d795a20de5886"
     },
     {
       "id": "Q11",
@@ -384,7 +384,7 @@
       "cost_usd": 0.065667,
       "input_tokens": 64277,
       "error": null,
-      "answer": "# Case Quizzes\n\nBased on the course materials, here's how the case quizzes work:\n\n## Format & Administration\n- **5 multiple-choice questions** per quiz\n- **Closed book** format\n- **Administered at the start of class** through Brightspace\n- Takes approximately **5 minutes** to complete\n\n## Coverage\n- Quizzes are given for **6 out of 12 cases**\n- You **won't know in advance** which cases will have quizzes (pop quiz format)\n\n## Grading\n- Your **lowest quiz score is dropped** when calculating your final grade\n- Quizzes comprise **10% of your overall course grade**\n\n## Purpose\nThe quizzes are designed to:\n- **Incentivize case preparation** \u2014 ensure you've actually read and engaged with the material\n- Test straightforward comprehension \u2014 anyone who has read the case should be able to answer the questions\n- Confirm basic understanding before class discussion begins\n\n## Key Takeaway\nThe quizzes are intentionally straightforward if you've done the reading, so they primarily serve as an accountability mechanism rather than a trick assessment. The drop of your lowest score provides some buffer for cases you might miss or underperform on."
+      "private_answer_sha256": "e1f0d35c46e25c21efdf2bfabf23050bc689d035b8f986cd8c8f62a0aebbddd4"
     },
     {
       "id": "Q11",
@@ -396,7 +396,7 @@
       "cost_usd": 0.01159,
       "input_tokens": 7020,
       "error": null,
-      "answer": "Here's the key: **your lowest quiz score is dropped**, so if you bomb one quiz or miss one, it doesn't tank your grade. This takes some pressure off, but it also means the professor expects consistent preparation across the cases.\n\nCase quizzes make up **10% of your final grade**. To prepare, the professor has posted guiding questions in the Assignments section of Brightspace for each case summary. Read the case carefully and think through those questions before class\u2014that's what the quiz is testing.\n\n**Arrive on time for class**\u2014the quiz is administered at the very start, so if you're late, you'll miss it. Since you can't take it remotely and there are no makeups mentioned, being punctual matters."
+      "private_answer_sha256": "43775f43fe22af7c2795bf863fe680ff5bfc38916d76afb7ed767633166161e7"
     },
     {
       "id": "Q12",
@@ -408,7 +408,7 @@
       "cost_usd": 0.001529,
       "input_tokens": 44,
       "error": null,
-      "answer": "# Key Due Diligence Areas for PE Firms\n\n## Financial Due Diligence\n- Historical financial statements (3-5 years)\n- Revenue quality and recurring revenue analysis\n- Working capital requirements\n- Capital expenditure needs\n- Cash flow sustainability\n\n## Commercial/Market Due Diligence\n- Market size and growth rates\n- Competitive positioning\n- Customer concentration and retention\n- Pricing power and contract terms\n- Sales pipeline and backlog\n\n## Operational Due Diligence\n- Production capacity and efficiency\n- Supply chain dependencies\n- Key processes and systems\n- Organizational structure and staffing\n- Quality of management team\n\n## Legal/Compliance Due Diligence\n- Material contracts and obligations\n- Litigation and regulatory risks\n- Intellectual property and licenses\n- Environmental compliance\n- Data protection and cybersecurity\n\n## Tax Due Diligence\n- Tax structure and liabilities\n- Deferred tax positions\n- Transfer pricing issues\n- Tax controversies or audits\n\n## Strategic/Valuation Due Diligence\n- Identification of value creation opportunities\n- Synergies with other portfolio companies\n- Realistic exit scenarios (5-7 year horizon)\n- Management incentive alignment\n\nPE firms typically use external experts (accountants, lawyers, industry consultants) to conduct thorough investigations before committing capital."
+      "private_answer_sha256": "9dcd0ba2d14a9a4baa10fd820f4aeda36e09630cb6a0506f9d41d3d9ab61e4fd"
     },
     {
       "id": "Q12",
@@ -420,7 +420,7 @@
       "cost_usd": 0.067541,
       "input_tokens": 64286,
       "error": null,
-      "answer": "# Main Areas of Due Diligence in PE Acquisitions\n\nBased on the course materials, PE firms conduct due diligence across six primary areas:\n\n## 1. **Commercial Due Diligence (CDD)**\n- Market size, structure, and growth dynamics\n- Competitive landscape and competitive advantages\n- Customer concentration and purchasing criteria\n- Market share trends and pricing dynamics\n- Revenue projection validation\n- Post-deal value creation opportunities\n\n## 2. **Financial Due Diligence (FDD)**\n- **Quality of Earnings**: Adjusting reported EBITDA for non-recurring items, one-time expenses, and acquisitions/divestitures to determine underlying sustainable earnings\n- **Working Capital**: Ensuring adequate reserves and normal working capital levels\n- **Debt-Like Items (DLIs)**: Identifying contingent liabilities, unfunded pension obligations, hedge unwinding costs, restructuring liabilities, and earn-outs\n- **Trapped Cash**: Cash that cannot be removed from the business\n- Cost structure and operating leverage\n- Capex and IT system adequacy\n- Tax attributes\n\n## 3. **Legal Due Diligence (LDD)**\n- Verification of proper legal title to assets\n- Identification of actual or contingent legal liabilities\n- Impact of change-of-control provisions on existing contracts\n- Litigation review\n- IP protection and regulatory compliance\n- Disclosure schedules for the purchase agreement\n\n## 4. **Human Capital Due Diligence**\n- Management team capability, depth, and fit\n- Key-person risk and retention concerns\n- Organizational structure and culture\n- Management compensation and incentive arrangements\n- **Management referee checks** (considered one of the most important tools)\n\n## 5. **Tax Due Diligence**\n- Often a separate report\n- Tax attributes and loss carryforwards\n- Structuring implications\n\n## 6. **Other Specialized Areas**\n- **Environmental Due Diligence (EDD)**: Identification of environmental liabilities (e.g., contaminated sites)\n- **Insurance**: Policy review and coverage adequacy\n\n## Key Points on Execution\n\n- **Timing**: Typically 4\u20138 weeks for second-round diligence in competitive auctions\n- **Cost**: Full diligence exercises can exceed $2M+ (excluding legal, tax, and accounting fees)\n- **Advisors**: PE firms hire external advisors (Big Four accounting firms, consulting firms like Bain/McKinsey, law firms) who often work for multiple bidders simultaneously\n- **Vendor Due Diligence (VDD)**: Sellers may commission pre-deal reports, though PE firms typically conduct their own independent diligence\n- **Financing banks**: Require third-party diligence reports to underwrite debt\n\nThe due diligence findings directly impact valuation, capital structure, and deal structuring, often resulting in purchase price adjustments."
+      "private_answer_sha256": "d7b928beaabffa2599f41b57577d0543d6dc76be89934737ff10fa1a34e5d490"
     },
     {
       "id": "Q12",
@@ -432,7 +432,9 @@
       "cost_usd": 0.01358,
       "input_tokens": 6655,
       "error": null,
-      "answer": "Your course covers due diligence systematically across several key components. According to the lecture on PE Due Diligence, PE firms structure diligence into distinct workstreams, each with specific objectives:\n\n**Financial Due Diligence** (including tax) verifies the target's historical financial performance, identifies hidden liabilities, and adjusts valuation. A key focus is identifying debt-like items\u2014contingent liabilities, unfunded pension obligations, acquisition earn-outs, and restructuring costs\u2014so the buyer isn't surprised by hidden obligations after closing.\n\n**Legal Due Diligence** establishes proper ownership of assets, identifies existing or contingent legal liabilities, analyzes litigation risk, and\u2014critically\u2014determines how a change of control affects existing contracts. Law firms review corporate documents, contracts, intellectual property, and regulatory compliance. Financing banks require this work before they'll underwrite loans.\n\n**Human Capital Due Diligence** assesses management depth, capability, and retention risk. PE firms evaluate whether the existing team can execute the post-deal plan, identify key-person dependencies, and review compensation structures to inform talent decisions post-close. This is essential because management execution is often central to value creation.\n\nThe diligence process itself follows a structured timeline: advisors are hired with clear mandates, a red-flag review occurs 2\u20133 weeks in to make a go/no-go decision, the deal team and advisors conduct multiple management meetings and external interviews, and final reports are completed before purchase agreement negotiation. Financing banks require third-party diligence reports to syndicate their loans, which creates accountability and standardizes rigor."
+      "private_answer_sha256": "b14514275d473843a7066388c748c0eb2d850cfbce1676a20f034279b14e84f5"
     }
-  ]
+  ],
+  "privacy_redactions": "Full model response text, contact details and local paths are withheld. Measured metrics and failure summaries remain in this repository.",
+  "failure_record": "Historical failures and fixes are documented in TEST_LOG.md and docs/BENCHMARK.md; these metrics are not a new run."
 }
