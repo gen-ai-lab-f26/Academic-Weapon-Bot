@@ -16,9 +16,11 @@ The assignments in your Brightspace calendar in one view, with optional light / 
 **With Academic Weapon:** press Sync and the assignments in your Brightspace calendar appear by week and day. Press *Estimate effort with Claude* to add a light / medium / heavy label and a one-line reason to each. Open any assignment to add lecture notes; lines Claude picks out are shown only if that exact wording appears in your notes.
 
 ## See it work
-![Academic Weapon dashboard: an assignment card with a heavy effort label, a due date read from the source wording, and lecture quotes whose wording was found in the pasted notes](screenshot-dashboard.png)
+**[▶ Watch the 90-second demo](https://drive.google.com/file/d/1hkgLZnM2dvBb7JVerEBKXnCT8moxXNrw/view)**
 
-*Screenshot uses an invented sample assignment. 90-second demo video: [link pending].*
+![Academic Weapon home screen on the current build: Sync Brightspace, Connect lecture notes and setup actions above the student's class cards, each showing saved syllabus and slide files](product-screenshot.png)
+
+*Screenshot: current merged build on December 8, 2026, from a real student workspace; no emails, keys or private messages shown.*
 
 ## How it works
 1. **My week:** Sync Brightspace reads your private Brightspace calendar link (or an uploaded .ics file) and lists the upcoming assignments in it by week and day. Syncing sends nothing to Claude. Events with only a date show *Time not provided* rather than a made-up time.
