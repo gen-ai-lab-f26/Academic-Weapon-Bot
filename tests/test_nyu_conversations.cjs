@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const src=fs.readFileSync('academic_assistant/static/app.js','utf8'),start=src.indexOf('async function selectClass('),end=src.indexOf('$("nav-materials")',start);
 const nodes=new Map(),pending=[];let rendered;
 const $=id=>{if(!nodes.has(id))nodes.set(id,{value:'',setAttribute(){},focus(){}});return nodes.get(id);};
-const context={$,currentClass:'',currentThread:'',activeAssignment:'',loadingConversation:false,conversationRequest:0,closeCoachPanels(){},resetPracticeRecord(){},libraryData:{courses:[{id:'a',name:'Ethics'},{id:'b',name:'Finance'}],threads:[{id:'ta',course_id:'a'},{id:'tb',course_id:'b'}]},document:{querySelectorAll(){return [];}},api:async(path,body)=>new Promise(resolve=>pending.push({body,resolve})),renderChatWelcome(){},updateThreads(){},renderMessages(rows){rendered=rows;},showError(){},message(){},tab(){}};
+const context={$,window:{},currentClass:'',currentThread:'',activeAssignment:'',loadingConversation:false,conversationRequest:0,closeCoachPanels(){},resetPracticeRecord(){},libraryData:{courses:[{id:'a',name:'Ethics'},{id:'b',name:'Finance'}],threads:[{id:'ta',course_id:'a'},{id:'tb',course_id:'b'}]},document:{querySelectorAll(){return [];}},api:async(path,body)=>new Promise(resolve=>pending.push({body,resolve})),renderChatWelcome(){},updateThreads(){},renderMessages(rows){rendered=rows;},showError(){},message(){},tab(){}};
 vm.createContext(context);vm.runInContext(src.slice(start,end),context);
 (async()=>{
  await context.selectClass('a');assert.equal(context.currentThread,'');assert.equal(pending.length,0,'opening the app/class must not automatically fetch old history');

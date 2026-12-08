@@ -46,6 +46,22 @@ class StudyTests(unittest.TestCase):
         ids=[p['material_id'] for p in materials.retrieve(self.course,'What happens to management fees after the investment period ends?')][:3]
         self.assertIn(post['id'],ids)
 
+    def test_assignment_mode_pulls_instructions_and_linked_lecture(self):
+        materials.add_material(self.course,'Assignment: Revenue Model','Build a SaaS revenue model with cohort churn and ARR bridge.',kind='assignment',lock_kind=True)
+        deck=materials.add_material(self.course,'SaaS revenue lecture','Cohort churn drives the ARR bridge in a SaaS revenue model.',kind='slides')
+        materials.add_material(self.course,'Unrelated','Distressed debt and loan-to-own strategies.')
+        client=self.client()
+        tutor.chat(self.course,'Prep me for the Revenue Model assignment',mode='assignment',consent=True,client=client)
+        payload=json.loads(client.messages.create.call_args.kwargs['messages'][0]['content'])
+        ids={p['material_id'] for p in payload['passages']}
+        self.assertIn(deck['id'],ids)
+        self.assertEqual(payload['mode'],'assignment')
+
+    def test_guide_mode_is_accepted(self):
+        client=self.client()
+        result=tutor.chat(self.course,'Make me a study guide for the final',mode='guide',consent=True,client=client)
+        self.assertTrue(result['blocks'])
+
     def test_rare_terms_outrank_common_words(self):
         for i in range(4):
             materials.add_material(self.course,'Lecture %d'%i,'In this lecture the main firm topics are covered before class.')

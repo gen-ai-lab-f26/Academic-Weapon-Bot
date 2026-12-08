@@ -183,7 +183,7 @@ function renderCalendar(data){
     if(item.effort_reason&&item.effort_reason!==emphasis.reason)body.append(el("p","cal-reason",item.effort_reason));
     const actions=el("div","cal-actions");
     const notes=el("button","text-button","Add lecture notes →");notes.type="button";
-    notes.textContent=emphasis.category==="exam"?"Prepare for this exam →":"Open Academic Weapon Bot →";attachStudyOrb(notes);
+    notes.textContent=emphasis.category==="exam"?"Prepare for this exam →":"Prep this assignment →";attachStudyOrb(notes);
     notes.addEventListener("click",()=>openAssignmentStudy(item));
     actions.append(notes);
     if(item.url){const a=el("a","cal-link","Open in Brightspace ↗");a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";actions.append(a);}
@@ -252,6 +252,7 @@ function updateThreads(){
   $("chat-coverage").textContent=docs.length?"Available: "+docs.length+" documents in this class. Only matching passages are retrieved for each question.":"No class text saved yet. You can still ask general questions once an AI provider is connected, or choose Fix missing materials.";
 }
 async function selectClass(id,fresh=false){
+  window.awNextMode="auto";window.awDraftText=null;window.awAssignmentTitle="";if(window.awToolReset)window.awToolReset();
   if(id===currentClass&&currentThread&&!fresh){updateThreads();return;}
   ++conversationRequest;loadingConversation=false;pendingStudyTool=null;closeCoachPanels();resetPracticeRecord();
   $("source-results").hidden=true;$("study-pack").value="";activeAssignment="";currentClass=id;currentThread="";
@@ -262,6 +263,7 @@ async function selectClass(id,fresh=false){
 async function openPastConversation(id){
   if(!id){await selectClass(currentClass,true);return;}
   if(!(libraryData?.threads||[]).some(t=>t.id===id&&t.course_id===currentClass)){showError("chat-error",Error("Choose a saved conversation for this class."));return;}
+  window.awNextMode="auto";window.awDraftText=null;window.awAssignmentTitle="";if(window.awToolReset)window.awToolReset();
   const course=currentClass,request=++conversationRequest;currentThread=id;activeAssignment="";loadingConversation=true;
   $("chat-consent").checked=false;$("source-results").hidden=true;renderChatWelcome();$("chat-messages").setAttribute("aria-busy","true");updateThreads();
   try{const result=await api("/api/thread",{id,course_id:course});if(request===conversationRequest&&course===currentClass)renderMessages(result.messages);}
@@ -272,6 +274,7 @@ function openAssignmentStudy(item){
   const course=libraryData?.courses.find(c=>c.name===item.course);if(!course){message("Choose this class in Classes this semester first.");return;}
   selectClass(course.id,true);tab("study");activeAssignment=item.emphasis?.category==="exam"?"":item.title;
   $("chat-question").value=item.emphasis?.category==="exam"?(item.emphasis.study_prompt||"Help me prepare for "+item.title):'Help me prepare for "'+item.title+'". Read the saved assignment instructions first. Identify the deliverable, requirements and any rubric; adapt your help to this assignment type. Explain what directions are missing before making assumptions.';
+  window.awNextMode=item.emphasis?.category==="exam"?"guide":"assignment";window.awDraftText=$("chat-question").value;window.awAssignmentTitle=activeAssignment;if(window.awToolReset)window.awToolReset(window.awNextMode);
   $("chat-question").focus();
 }
 $("nav-materials").addEventListener("click",()=>{detailClass=currentClass||libraryData?.courses[0]?.id||"";$("class-detail-title").textContent="Your class materials.";renderLibrary();$("manual-materials").open=true;});
@@ -324,7 +327,7 @@ $("chat-form").onsubmit=async event=>{
   if(!$("chat-consent").checked){$("chat-error").textContent="Check Allow AI for this conversation before sending class text. It does not create a key or change your account.";return;}
   const sentCourse=currentClass,sentRequest=++conversationRequest;
   const button=$("chat-send");document.body.dataset.chatState="thinking";button.disabled=true;button.textContent="Reading sources…";$("chat-messages").setAttribute("aria-busy","true");
-  try{const result=await api("/api/chat",{course_id:currentClass,question:$("chat-question").value,mode:"auto",thread_id:currentThread||null,consent:$("chat-consent").checked,provider:$("chat-provider").value,assignment_title:activeAssignment||null,study_tool:pendingStudyTool?.question===$("chat-question").value?pendingStudyTool.value:null});if(sentCourse!==currentClass||sentRequest!==conversationRequest)return;pendingStudyTool=null;currentThread=result.thread_id;renderMessages(result.messages);$("chat-question").value="";await loadLibrary();}
+  try{const result=await api("/api/chat",{course_id:currentClass,question:$("chat-question").value,mode:window.awDraftText===$("chat-question").value?(window.awNextMode||"auto"):"auto",thread_id:currentThread||null,consent:$("chat-consent").checked,provider:$("chat-provider").value,assignment_title:window.awDraftText===$("chat-question").value?(activeAssignment||window.awAssignmentTitle||null):null,study_tool:pendingStudyTool?.question===$("chat-question").value?pendingStudyTool.value:null});if(sentCourse!==currentClass||sentRequest!==conversationRequest)return;pendingStudyTool=null;window.awNextMode="auto";window.awDraftText=null;window.awAssignmentTitle="";if(window.awToolReset)window.awToolReset();currentThread=result.thread_id;renderMessages(result.messages);$("chat-question").value="";await loadLibrary();}
   catch(e){showError("chat-error",e);}finally{document.body.dataset.chatState="idle";button.disabled=false;renderProviderConnection();$("chat-messages").setAttribute("aria-busy","false");}
 };
 async function syncDrive(button){if(!libraryData?.drive.configured){showSetup(3);return;}const previous=button.textContent;button.disabled=true;button.textContent="Checking notes…";try{await api("/api/drive/sync",{});await loadLibrary();message("Transcript sync finished. Materials shows what was imported and skipped.");}catch(e){message(e.message);}finally{button.disabled=false;button.textContent=previous;}}

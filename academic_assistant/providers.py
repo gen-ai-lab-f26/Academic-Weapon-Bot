@@ -58,19 +58,27 @@ def usage_summary():
             'cost_usd':round(sum(costs),4),'avg_cost_per_call_usd':round(sum(costs)/len(costs),5) if costs else None,
             'active_days':len({r.get('at','')[:10] for r in rows if r.get('at')}),'first_day':min((r['at'][:10] for r in rows if r.get('at')),default=None)}
 
-def generate(payload,system,provider='claude',client=None):
+def generate(payload,system,provider='claude',client=None,max_tokens=4000,schema=None):
     if not ai_preferences()['enabled']:raise ProviderError('AI is switched off on this Mac. Turn it on in AI setup before sending.')
     if provider=='claude':
         if client is None:
             if not available()['claude']:raise ProviderError('Claude is not connected on this computer yet. Ask the app owner to enable it.')
             client=assignments.Anthropic(api_key=os.environ['ANTHROPIC_API_KEY'])
-        message=client.messages.create(model=os.environ.get('ANTHROPIC_MODEL',assignments.MODEL),max_tokens=4000,system=system,messages=[{'role':'user','content':json.dumps(payload,ensure_ascii=False)}])
+        extra={}
+        if schema:
+            # Tool use makes Claude return the answer as structured data, so long answers
+            # cannot break on a stray quote the way free-text JSON can.
+            extra=dict(tools=[{'name':'answer','description':'Return the tutor answer in this structure.','input_schema':schema}],
+                       tool_choice={'type':'tool','name':'answer'})
+        message=client.messages.create(model=os.environ.get('ANTHROPIC_MODEL',assignments.MODEL),max_tokens=max_tokens,system=system,messages=[{'role':'user','content':json.dumps(payload,ensure_ascii=False)}],**extra)
         _record_usage('claude',getattr(message,'model',None) or os.environ.get('ANTHROPIC_MODEL',assignments.MODEL),getattr(message,'usage',None))
         if getattr(message,'stop_reason',None)=='max_tokens':raise ProviderError('The answer was too long and got cut off. Ask a narrower question.')
+        for b in message.content:
+            if getattr(b,'type',None)=='tool_use' and isinstance(getattr(b,'input',None),dict):return json.dumps(b.input)
         return ''.join(getattr(b,'text','') for b in message.content)
     if provider=='openai':
         response=_openai({'model':os.environ.get('OPENAI_MODEL','gpt-4.1-mini'),'instructions':system,
-            'input':json.dumps(payload,ensure_ascii=False),'max_output_tokens':2200,'store':False})
+            'input':json.dumps(payload,ensure_ascii=False),'max_output_tokens':max_tokens,'store':False})
         return ''.join(c.get('text','') for o in response.get('output',[]) for c in o.get('content',[]) if c.get('type')=='output_text')
     raise ProviderError('Choose Claude or OpenAI.')
 

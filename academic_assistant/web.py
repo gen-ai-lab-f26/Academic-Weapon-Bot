@@ -144,8 +144,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_data(200, student_calendar())
             elif path in ("/hand-connection.webp","/hands-cutout.webp","/hands-cobalt.webp","/course-swirl.webp","/halftone-clouds.webp","/card-water.webp","/card-forest.webp","/card-architecture.webp","/card-mountain.webp","/card-dunes.webp","/card-moon.webp","/card-ice.webp"):
                 self.send_data(200,(STATIC / path.lstrip("/")).read_bytes(),"image/webp")
-            elif path in ("/", "/app.js", "/style.css", "/glass.css", "/motion.css", "/motion.js", "/atmosphere.css", "/cobalt.css", "/survey.css", "/survey-motion.js", "/refined.css"):
-                name, mime = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"), "/glass.css": ("glass.css", "text/css"), "/motion.css": ("motion.css", "text/css"), "/motion.js": ("motion.js", "text/javascript"), "/atmosphere.css": ("atmosphere.css", "text/css"), "/cobalt.css": ("cobalt.css", "text/css"), "/refined.css": ("refined.css", "text/css"), "/survey.css": ("survey.css", "text/css"), "/survey-motion.js": ("survey-motion.js", "text/javascript")}[path]
+            elif path in ("/", "/app.js", "/bs_sync.js", "/study_tools.js", "/style.css", "/glass.css", "/motion.css", "/motion.js", "/atmosphere.css", "/cobalt.css", "/survey.css", "/survey-motion.js", "/refined.css"):
+                name, mime = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/bs_sync.js": ("bs_sync.js", "text/javascript"), "/study_tools.js": ("study_tools.js", "text/javascript"), "/style.css": ("style.css", "text/css"), "/glass.css": ("glass.css", "text/css"), "/motion.css": ("motion.css", "text/css"), "/motion.js": ("motion.js", "text/javascript"), "/atmosphere.css": ("atmosphere.css", "text/css"), "/cobalt.css": ("cobalt.css", "text/css"), "/refined.css": ("refined.css", "text/css"), "/survey.css": ("survey.css", "text/css"), "/survey-motion.js": ("survey-motion.js", "text/javascript")}[path]
                 content = (STATIC / name).read_text().replace("APP_TOKEN_PLACEHOLDER", self.server.token)
                 self.send_data(200, content.encode(), mime)
             else:
@@ -159,7 +159,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             path = urlsplit(self.path).path
             is_assignments = path == "/api/assignments"
-            limit = 30000000 if path == "/api/import/file" else _ICS_LIMIT if path == "/api/calendar/import" else 850000 if path == "/api/material" else _ASSIGN_LIMIT if is_assignments else 16384
+            limit = 30000000 if path in ("/api/import/file","/api/brightspace/item") else _ICS_LIMIT if path == "/api/calendar/import" else 850000 if path == "/api/material" else _ASSIGN_LIMIT if is_assignments else 16384
             length = int(self.headers.get("Content-Length", "0"))
             if length < 1 or length > limit:
                 raise ValueError("Request is empty or too large")
@@ -169,7 +169,10 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(value, dict):
                 raise ValueError("Expected a JSON object")
             if path in ("/api/assignments","/api/calendar/effort") and not providers.ai_preferences()["enabled"]:raise ValueError("AI is switched off on this Mac.")
-            if path == "/api/import/file":
+            if path == "/api/brightspace/item":
+                try:self.send_data(200,course_import.import_brightspace_item(value))
+                except (course_import.ImportError,ValueError) as exc:self.send_data(400,{'error':str(exc)})
+            elif path == "/api/import/file":
                 import base64
                 try:
                     data=base64.b64decode(value.get('data',''),validate=True)
