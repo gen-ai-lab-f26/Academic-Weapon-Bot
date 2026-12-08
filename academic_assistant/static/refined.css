@@ -179,3 +179,12 @@ body .connection-hero .hand-touch-glow{animation:none!important;opacity:.2;scale
 #profile-form .privacy-brief{margin-top:18px;text-align:left;border-top:1px solid #42617a;padding-top:14px}#profile-form .privacy-brief summary{font-size:15px;cursor:pointer;color:#c6e3f5}#profile-form .privacy-brief p{font-size:15px;line-height:1.65;color:#b7cfe2}
 
 .home-class-card.illustrated-class{border-top:4px solid var(--class-color,#a8d0ff)}#study #study-classes button{border-left:3px solid var(--class-color,#a8d0ff)}
+
+/* Course covers use actual distinct images, confined to their own card. */
+.illustrated-class[data-art] .course-cover{position:relative;overflow:hidden;isolation:isolate}
+.illustrated-class[data-art] .cover-sculpture{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.illustrated-class[data-art] .reference-swirl{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none;object-fit:cover!important;object-position:center!important;filter:none!important;transform:none!important;animation:none!important}
+.illustrated-class[data-art] .course-cover::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 25%,#06172f33 50%,#06172fe6 100%);z-index:0}
+.illustrated-class .cover-topline,.illustrated-class .course-cover h3{position:relative;z-index:1}
+
+.illustrated-class[data-art] .cover-sculpture{z-index:0;filter:none!important;perspective:none}

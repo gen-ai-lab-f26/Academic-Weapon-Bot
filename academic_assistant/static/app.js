@@ -1,7 +1,7 @@
 "use strict";
 const token = document.querySelector('meta[name="app-token"]').content;
 const $ = id => document.getElementById(id);
-let courseVisuals={};try{courseVisuals=JSON.parse(localStorage.getItem("aw-course-visuals")||"{}");}catch{}
+let courseVisuals={};try{courseVisuals=JSON.parse(localStorage.getItem("aw-course-visuals-v2")||"{}");}catch{}
 let state, repairCourse="", step = 0, goalsDirty=false, setupActive=false, setupStage=1, detailClass="",setupReturnTab="overview",activeAssignment="",loadingConversation=false,conversationRequest=0;
 const classThreads=new Map();
 async function api(path, body) {
@@ -359,8 +359,8 @@ function renderDriveSetup(){
 function classCard(course,review=false){
   const docs=libraryData.materials.filter(d=>d.course_id===course.id),card=el("article","home-class-card illustrated-class");markCalendarClass(card,course.name);
   const calendar=docs.filter(d=>d.origin==="calendar"),files=docs.filter(d=>d.origin!=="calendar"),counts=Object.fromEntries(Object.keys(materialLabels).map(k=>[k,files.filter(d=>d.kind===k).length]));
-  const hash=[...course.name].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0);const visual=courseVisuals[course.id]??hash%12;card.dataset.palette=String(visual%6);card.dataset.art=["water","forest","architecture","glass"][visual%4];card.dataset.crop=String(Math.floor(visual/4));
-  const cover=el("div","course-cover");const art=el("div","cover-sculpture");art.setAttribute("aria-hidden","true");const sculpture=el("img","reference-swirl");sculpture.src=visual%4===3?"/course-swirl.webp":"/card-"+["water","forest","architecture"][visual%4]+".webp";sculpture.alt="";sculpture.loading="lazy";sculpture.width=1536;sculpture.height=1024;art.append(sculpture);
+  const hash=[...course.name].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0),visual=courseVisuals[course.id]??hash%8,artwork=courseArtwork(visual);card.dataset.palette=String(visual%6);card.dataset.art=artwork.name;
+  const cover=el("div","course-cover");const art=el("div","cover-sculpture");art.setAttribute("aria-hidden","true");const sculpture=el("img","reference-swirl");sculpture.src=artwork.src;sculpture.alt="";sculpture.loading="lazy";sculpture.width=1536;sculpture.height=1024;art.append(sculpture);
   const top=el("div","cover-topline");top.append(el("span","cover-count",files.length+" saved file"+(files.length===1?"":"s")));
   const heading=el("h3"),openClass=el("button","cover-open",course.name);openClass.type="button";openClass.onclick=()=>openClassInfo(course.id);heading.append(openClass);cover.append(art,top,heading);card.append(cover);
   const body=el("div","course-card-body"),health=el("div","cover-health");
@@ -374,7 +374,7 @@ function classCard(course,review=false){
   card.append(body);return card;
 }
 function renderHomeClasses(){
-  courseVisuals=allocateCourseVisuals(libraryData.courses,courseVisuals);try{localStorage.setItem("aw-course-visuals",JSON.stringify(courseVisuals));}catch{}
+  courseVisuals=allocateCourseVisuals(libraryData.courses,courseVisuals);try{localStorage.setItem("aw-course-visuals-v2",JSON.stringify(courseVisuals));}catch{}
   const root=$("home-classes");root.replaceChildren();
   if(!libraryData.courses.length){const empty=el("div","empty");empty.append(el("h3",null,"Let’s find your classes."),el("p",null,"Choose this semester’s classes first. Calendar and Drive can discover additional classes, but they wait for your selection."));const button=el("button","dark","Connect Brightspace →");button.onclick=()=>showSetup(2);empty.append(button);root.append(empty);return;}
   libraryData.courses.forEach(c=>root.append(classCard(c)));
@@ -569,9 +569,13 @@ $("copy-browser-install").onclick=async()=>{try{await navigator.clipboard.writeT
 try{const draft=sessionStorage.getItem("aw-draft");if(draft){sessionStorage.removeItem("aw-draft");const box=document.getElementById("chat-question");if(box&&!box.value)box.value=draft;}}catch(e){}
 
 function allocateCourseVisuals(courses,saved={}){
-  const result={};for(const [id,value] of Object.entries(saved||{}))if(Number.isInteger(value)&&value>=0&&value<12)result[id]=value;
-  const used=new Set(Object.values(result));
-  for(const course of [...courses].sort((a,b)=>a.id.localeCompare(b.id))){if(Object.hasOwn(result,course.id))continue;const seed=[...course.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0)%12;let value=Array.from({length:12},(_,i)=>(seed+i*5)%12).find(i=>!used.has(i));if(value===undefined)value=[...course.id].reduce((n,c)=>n+c.charCodeAt(0),0)%12;result[course.id]=value;used.add(value);}
+  const result={};for(const [id,value] of Object.entries(saved||{}))if(Number.isInteger(value)&&value>=0&&value<8)result[id]=value;
+  const ordered=[...courses].sort((a,b)=>a.id.localeCompare(b.id)),used=new Set();
+  for(const course of ordered){const value=result[course.id];if(Number.isInteger(value)&&!used.has(value))used.add(value);else delete result[course.id];}
+  for(const course of ordered){if(Object.hasOwn(result,course.id))continue;const seed=[...course.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0)%8;const value=Array.from({length:8},(_,i)=>(seed+i*5)%8).find(i=>!used.has(i))??seed;result[course.id]=value;used.add(value);}
   return result;
 }
-
+function courseArtwork(index){
+  const names=["water","forest","architecture","glass","mountain","dunes","moon","ice"],name=names[index%names.length];
+  return {name,src:name==="glass"?"/course-swirl.webp":"/card-"+name+".webp"};
+}

@@ -138,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_data(200,google_connection.status())
             elif path == "/api/calendar":
                 self.send_data(200, student_calendar())
-            elif path in ("/hand-connection.webp","/hands-cutout.webp","/hands-cobalt.webp","/course-swirl.webp","/halftone-clouds.webp","/card-water.webp","/card-forest.webp","/card-architecture.webp"):
+            elif path in ("/hand-connection.webp","/hands-cutout.webp","/hands-cobalt.webp","/course-swirl.webp","/halftone-clouds.webp","/card-water.webp","/card-forest.webp","/card-architecture.webp","/card-mountain.webp","/card-dunes.webp","/card-moon.webp","/card-ice.webp"):
                 self.send_data(200,(STATIC / path.lstrip("/")).read_bytes(),"image/webp")
             elif path in ("/", "/app.js", "/style.css", "/glass.css", "/motion.css", "/motion.js", "/atmosphere.css", "/cobalt.css", "/survey.css", "/survey-motion.js", "/refined.css"):
                 name, mime = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"), "/glass.css": ("glass.css", "text/css"), "/motion.css": ("motion.css", "text/css"), "/motion.js": ("motion.js", "text/javascript"), "/atmosphere.css": ("atmosphere.css", "text/css"), "/cobalt.css": ("cobalt.css", "text/css"), "/refined.css": ("refined.css", "text/css"), "/survey.css": ("survey.css", "text/css"), "/survey-motion.js": ("survey-motion.js", "text/javascript")}[path]
