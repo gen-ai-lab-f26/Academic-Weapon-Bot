@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1050" viewBox="0 0 1600 1050">
+<rect x="0" y="0" width="1600" height="1050" rx="0" fill="#091e33" stroke="#091e33" stroke-width="1.2"/>
+<text x="60" y="58" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#a9d7f2">ACADEMIC WEAPON  /  OBSERVABLE TOOL WORKFLOW</text>
+<text x="60" y="115" font-family="DejaVu Sans,Arial,sans-serif" font-size="38" font-weight="700" fill="#eff7fc">From course context to a useful next action</text>
+<text x="60" y="154" font-family="DejaVu Sans,Arial,sans-serif" font-size="22" font-weight="400" fill="#b4cbdc">Local tools prepare context. AI teaches. The student controls the request.</text>
+<rect x="60" y="198" width="700" height="135" rx="20" fill="#15364f" stroke="#3d617b" stroke-width="1.2"/>
+<text x="84" y="230" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#9edfcf">01  PRIVATE CLASS WORKSPACE</text>
+<text x="84" y="263" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="400" fill="#eff7fc">Brightspace + saved calendar + optional Drive + manual uploads</text>
+<text x="84" y="309" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" fill="#b4cbdc">Local imports; compare text versions on re-sync. No AI call.</text>
+<rect x="820" y="198" width="720" height="135" rx="20" fill="#15364f" stroke="#3d617b" stroke-width="1.2"/>
+<text x="844" y="230" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#a9d7f2">02  THE STUDENT ASKS</text>
+<text x="844" y="264" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="400" fill="#eff7fc">Ask freely, prepare an assignment, or enter available study time and</text>
+<text x="844" y="290" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="400" fill="#eff7fc">progress.</text>
+<text x="844" y="309" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" fill="#b4cbdc">The latest request wins; tools do not force a fixed study mode.</text>
+<polyline points="260,333 260,398" fill="none" stroke="#9edfcf" stroke-width="2"/>
+<polygon points="260,398 264.0,389.0 256.0,389.0" fill="#9edfcf"/>
+<polyline points="1180,333 1180,359 300,359 300,398" fill="none" stroke="#a9d7f2" stroke-width="2"/>
+<polygon points="300,398 304.0,389.0 296.0,389.0" fill="#a9d7f2"/>
+<rect x="60" y="398" width="340" height="238" rx="20" fill="#15364f" stroke="#3d617b" stroke-width="1.2"/>
+<text x="82" y="430" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="700" fill="#9edfcf">03  /  LOCAL CODE</text>
+<text x="82" y="466" font-family="DejaVu Sans,Arial,sans-serif" font-size="22" font-weight="700" fill="#eff7fc">Review evidence</text>
+<text x="82" y="501" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">Search the selected class.</text>
+<text x="82" y="525" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">Put assignment directions first.</text>
+<text x="82" y="549" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">If essential evidence is missing:</text>
+<text x="82" y="573" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">one additional targeted search.</text>
+<text x="82" y="597" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">Report gaps; coverage is partial.</text>
+<rect x="440" y="398" width="340" height="238" rx="20" fill="#15364f" stroke="#3d617b" stroke-width="1.2"/>
+<text x="462" y="430" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="700" fill="#9edfcf">04  /  PERMISSION</text>
+<text x="462" y="466" font-family="DejaVu Sans,Arial,sans-serif" font-size="22" font-weight="700" fill="#eff7fc">Prepare context</text>
+<text x="462" y="501" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">Check AI on, key and consent.</text>
+<text x="462" y="525" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">Add recent chat and relevant</text>
+<text x="462" y="549" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">same-class learning notes.</text>
+<text x="462" y="573" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">Brief: directions + support.</text>
+<text x="462" y="597" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">Plan: time + progress + dates.</text>
+<rect x="820" y="398" width="340" height="238" rx="20" fill="#15364f" stroke="#3d617b" stroke-width="1.2"/>
+<text x="842" y="430" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="700" fill="#c7b7f7">05  /  AI</text>
+<text x="842" y="466" font-family="DejaVu Sans,Arial,sans-serif" font-size="22" font-weight="700" fill="#eff7fc">Draft useful help</text>
+<text x="842" y="501" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">One normal model request.</text>
+<text x="842" y="525" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">Follow the latest question.</text>
+<text x="842" y="549" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">Short sections and next steps;</text>
+<text x="842" y="573" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">expand when asked for depth.</text>
+<text x="842" y="597" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">Propose evidenced learning notes.</text>
+<rect x="1200" y="398" width="340" height="238" rx="20" fill="#15364f" stroke="#3d617b" stroke-width="1.2"/>
+<text x="1222" y="430" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="700" fill="#9edfcf">06  /  CODE + STUDENT</text>
+<text x="1222" y="466" font-family="DejaVu Sans,Arial,sans-serif" font-size="22" font-weight="700" fill="#eff7fc">Check and show</text>
+<text x="1222" y="501" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">Check quotes against excerpts.</text>
+<text x="1222" y="525" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">Withhold unsupported course text.</text>
+<text x="1222" y="549" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">Show sources; save local chat.</text>
+<text x="1222" y="573" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">Keep suggestions distinct.</text>
+<text x="1222" y="597" font-family="DejaVu Sans,Arial,sans-serif" font-size="15.5" font-weight="400" fill="#b4cbdc">Student reviews key claims.</text>
+<polyline points="400,516 440,516" fill="none" stroke="#a9d7f2" stroke-width="2"/>
+<polygon points="440,516 431.0,512.0 431.0,520.0" fill="#a9d7f2"/>
+<polyline points="780,516 820,516" fill="none" stroke="#a9d7f2" stroke-width="2"/>
+<polygon points="820,516 811.0,512.0 811.0,520.0" fill="#a9d7f2"/>
+<polyline points="1160,516 1200,516" fill="none" stroke="#a9d7f2" stroke-width="2"/>
+<polygon points="1200,516 1191.0,512.0 1191.0,520.0" fill="#a9d7f2"/>
+<text x="60" y="682" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="700" fill="#a9d7f2">FOCUSED TOOLS  /  EXPAND ONLY WHEN NEEDED</text>
+<rect x="60" y="702" width="480" height="172" rx="16" fill="#102d44" stroke="#33556e" stroke-width="1.2"/>
+<text x="80" y="737" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" fill="#eff7fc">Learning memory - included</text>
+<text x="80" y="767" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="400" fill="#b4cbdc">Specific practice observations carry across chats in</text>
+<text x="80" y="790" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="400" fill="#b4cbdc">this class. Code requires a quote from the student.</text>
+<text x="80" y="813" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="400" fill="#b4cbdc">Notes are editable, removable and never certify</text>
+<text x="80" y="836" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="400" fill="#b4cbdc">mastery.</text>
+<rect x="560" y="702" width="480" height="172" rx="16" fill="#102d44" stroke="#33556e" stroke-width="1.2"/>
+<text x="580" y="737" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" fill="#eff7fc">Time-based session plan</text>
+<text x="580" y="767" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="400" fill="#b4cbdc">Student enters 10-240 minutes, focus and progress. A</text>
+<text x="580" y="790" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="400" fill="#b4cbdc">local allocation fits that budget; AI uses it with</text>
+<text x="580" y="813" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="400" fill="#b4cbdc">learning notes and saved dates. No promise of</text>
+<text x="580" y="836" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="400" fill="#b4cbdc">completion.</text>
+<rect x="1060" y="702" width="480" height="172" rx="16" fill="#102d44" stroke="#33556e" stroke-width="1.2"/>
+<text x="1080" y="737" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" fill="#eff7fc">Source changes</text>
+<text x="1080" y="767" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="400" fill="#b4cbdc">Re-import compares saved text versions. Show</text>
+<text x="1080" y="790" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="400" fill="#b4cbdc">before/after changed lines and timestamps. Changes</text>
+<text x="1080" y="813" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="400" fill="#b4cbdc">do not silently settle date conflicts or edit the</text>
+<text x="1080" y="836" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="400" fill="#b4cbdc">calendar.</text>
+<polyline points="1420,636 1420,658 300,658 300,702" fill="none" stroke="#9edfcf" stroke-width="2"/>
+<polygon points="300,702 304.0,693.0 296.0,693.0" fill="#9edfcf"/>
+<text x="515" y="651" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#9edfcf">A validated practice observation can update learning memory</text>
+<polyline points="300,874 300,925 550,925 550,670 607,670 607,636" fill="none" stroke="#9edfcf" stroke-width="2" stroke-dasharray="5 5"/>
+<polygon points="607,636 603.0,645.0 611.0,645.0" fill="#9edfcf"/>
+<text x="625" y="924" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" fill="#9edfcf">Relevant learning notes inform the next consented request.</text>
+<text x="60" y="978" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#9edfcf">GUARDRAILS</text>
+<text x="181" y="978" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="400" fill="#b4cbdc">Quote matching checks wording, not truth. No automatic coursework submissions or calendar edits.</text>
+<text x="60" y="1018" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#8eabc1">Prototype PR #14, study-tools revision. Local fixture checks; live model quality and Mac acceptance testing remain pending.</text>
+</svg>

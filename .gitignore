@@ -67,3 +67,8 @@ onboarding.json
 
 google_oauth_client.json
 google_drive_token.json
+
+# Private per-student reminder installers and connection records.
+student_reminders.json
+student-reminder-*.tmp
+AcademicWeapon-Private.gs

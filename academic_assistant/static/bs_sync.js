@@ -16,17 +16,17 @@
     Object.assign(box.style, {position: "fixed", right: "16px", bottom: "16px", zIndex: 99999, background: "#10203a", color: "#fff", padding: "14px 18px", borderRadius: "10px", font: "14px system-ui", maxWidth: "360px", boxShadow: "0 8px 30px #0006"});
     document.body.appendChild(box);
     const say = t => { box.textContent = "Academic Weapon: " + t; };
-    let appOrigin = null, seq = 0;
+    let appOrigin = null, sessionNonce = null, seq = 0;
     const waits = {};
     window.addEventListener("message", e => {
       const d = e.data || {};
       if (e.source !== app) return;
-      if (d.aw === "bs-ready" && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(e.origin)) { appOrigin = e.origin; if (waits.ready) waits.ready(); }
-      if (e.origin !== appOrigin) return;
+      if (d.aw === "bs-ready" && /^[a-f0-9]{32}$/.test(d.nonce||"") && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(e.origin)) { appOrigin = e.origin; sessionNonce=d.nonce; if (waits.ready) waits.ready(); }
+      if (e.origin !== appOrigin || d.nonce !== sessionNonce) return;
       if (d.aw === "bs-plan" && waits.plan) waits.plan(d);
       if (d.aw === "bs-ack" && waits[d.n]) { waits[d.n](d); delete waits[d.n]; }
     });
-    const post = m => app.postMessage(m, appOrigin);
+    const post = m => app.postMessage(Object.assign({nonce:sessionNonce},m), appOrigin);
     const send = m => new Promise(res => { const n = ++seq; waits[n] = res; post(Object.assign({aw: "bs-item", n}, m)); setTimeout(() => { if (waits[n]) { delete waits[n]; res({ok: false, error: "No reply from the app"}); } }, 120000); });
     const api = async p => { const r = await fetch(p, {credentials: "same-origin"}); if (!r.ok) throw new Error("HTTP " + r.status); return r; };
     const b64 = buf => { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
@@ -39,7 +39,9 @@
       say("reading your courses…");
       const en = await (await api("/d2l/api/lp/1.30/enrollments/myenrollments/?orgUnitTypeId=3&pageSize=200")).json();
       const all = (en.Items || []).map(i => ({id: i.OrgUnit.Id, name: i.OrgUnit.Name, code: i.OrgUnit.Code}));
-      const latest = Math.max(...all.map(c => termRank(c.code)));
+      const now=new Date(),month=now.getMonth(),currentRank=(now.getFullYear()%100)*10+(month<5?1:month<8?2:3);
+      const ranks=all.map(c=>termRank(c.code)).filter(r=>r>=0&&r<=currentRank);
+      const latest=ranks.length?Math.max(...ranks):-1;
       const courses = all.filter(c => termRank(c.code) === latest);
       post({aw: "bs-courses", courses});
       say("choose classes in the Academic Weapon tab.");
@@ -101,14 +103,14 @@
   // ---- App side ----
   const $ = id => document.getElementById(id);
   const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  let bsTab = null, bsCourses = [], stats = {saved: 0, skipped: 0, errors: []}, queue = Promise.resolve();
+  let bsTab = null, bsNonce = "", allowedCourseNames = new Set(), bsCourses = [], stats = {saved: 0, skipped: 0, errors: []}, queue = Promise.resolve();
 
   function node(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 
   function buildDialog() {
     if ($("bs-dialog")) return $("bs-dialog");
     const d = node("dialog", "bs-dialog"); d.id = "bs-dialog";
-    d.append(node("h2", null, "Sync everything from Brightspace"));
+    d.append(node("h2", null, "Sync course materials from Brightspace"));
     d.append(node("p", "bs-lead", "Imports syllabi, lecture decks, PDFs, spreadsheets, assignment instructions and announcements for the classes you choose. It uses your own Brightspace sign-in in Chrome. Nothing is sent to an AI provider."));
     const one = node("div", "bs-step");
     one.append(node("strong", null, "One-time setup: "), document.createTextNode("drag this button onto your bookmarks bar (Cmd+Shift+B shows the bar)."));
@@ -119,7 +121,7 @@
     const two = node("div", "bs-step");
     two.append(node("strong", null, "Each sync: "), document.createTextNode("open Brightspace from here, then click the bookmark in that tab."));
     const open = node("button", "dark", "Open Brightspace →"); open.type = "button";
-    open.onclick = () => { bsTab = window.open(BS + "/d2l/home", "aw-brightspace"); $("bs-status").textContent = "In the Brightspace tab, sign in if asked, then click “Send to Academic Weapon” in your bookmarks bar."; };
+    open.onclick = () => { bsNonce=crypto.randomUUID().replaceAll("-","");allowedCourseNames=new Set();bsTab = window.open(BS + "/d2l/home", "aw-brightspace"); $("bs-status").textContent = "In the Brightspace tab, sign in if asked, then click “Send to Academic Weapon” in your bookmarks bar."; };
     two.append(open);
     const list = node("div", "bs-courses"); list.id = "bs-courses";
     const status = node("p", "bs-status"); status.id = "bs-status"; status.setAttribute("role", "status");
@@ -149,25 +151,28 @@
       const ids = [...list.querySelectorAll("input:checked")].map(x => Number(x.value));
       if (!ids.length) { $("bs-status").textContent = "Choose at least one class."; return; }
       stats = {saved: 0, skipped: 0, errors: []};
-      source.postMessage({aw: "bs-plan", ids}, BS);
+      allowedCourseNames=new Set(bsCourses.filter(c=>ids.includes(c.id)).map(c=>norm(c.name)));
+      source.postMessage({aw: "bs-plan", ids, nonce:bsNonce}, BS);
       list.replaceChildren(node("p", null, "Importing… keep both tabs open. Big decks take a few seconds each."));
     };
     list.append(go);
   }
 
   window.addEventListener("message", e => {
-    if (e.origin !== BS) return;
+    if (e.origin !== BS || e.source !== bsTab || !bsTab) return;
     const d = e.data || {};
     if (!$("bs-dialog")) buildDialog();
     if (!$("bs-dialog").open) $("bs-dialog").showModal();
-    if (d.aw === "bs-hello") { e.source.postMessage({aw: "bs-ready"}, BS); $("bs-status").textContent = "Connected to Brightspace."; return; }
+    if (d.aw === "bs-hello") { e.source.postMessage({aw: "bs-ready",nonce:bsNonce}, BS); $("bs-status").textContent = "Connected to Brightspace."; return; }
+    if (d.nonce !== bsNonce) return;
     if (d.aw === "bs-courses" && Array.isArray(d.courses)) { bsCourses = d.courses.slice(0, 30); renderCourseChoice(e.source); return; }
     if (d.aw === "bs-item") {
+      if(!allowedCourseNames.has(norm(d.course_name)))return;
       const source = e.source, n = d.n;
       const payload = {course_name: d.course_name, item_type: d.item_type, category: d.category, title: d.title, filename: d.filename, data: d.data, text: d.text, context: d.context, external_id: d.external_id, source_url: d.source_url};
       queue = queue.then(async () => {
-        try { await api("/api/brightspace/item", payload); stats.saved++; source.postMessage({aw: "bs-ack", n, ok: true}, BS); }
-        catch (err) { stats.skipped++; stats.errors.push(d.title + ": " + err.message); source.postMessage({aw: "bs-ack", n, ok: false, error: err.message}, BS); }
+        try { await api("/api/brightspace/item", payload); stats.saved++; source.postMessage({aw: "bs-ack", n, nonce:bsNonce, ok: true}, BS); }
+        catch (err) { stats.skipped++; stats.errors.push(d.title + ": " + err.message); source.postMessage({aw: "bs-ack", n, nonce:bsNonce, ok: false, error: err.message}, BS); }
         $("bs-status").textContent = stats.saved + " items saved · " + stats.skipped + " skipped · latest: " + (d.course_name || "") + " — " + (d.title || "");
       });
       return;
@@ -176,7 +181,7 @@
       queue.then(async () => {
         try { if (typeof loadLibrary === "function") await loadLibrary(); } catch (err) {}
         $("bs-courses").replaceChildren(node("p", null, "Done. " + stats.saved + " items saved to your classes." + (stats.errors.length ? " Not imported: " + stats.errors.slice(0, 6).join(" · ") : "")));
-        $("bs-status").textContent = "Sync finished. Ask the study partner about any of it; answers cite the Brightspace page.";
+        $("bs-status").textContent = "Sync finished. Ask the study partner about any of it; answers can cite saved source passages; review important claims in Brightspace.";
       });
     }
   });

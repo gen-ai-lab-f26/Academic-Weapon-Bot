@@ -1,0 +1,2 @@
+import React from 'react';
+export default function Page(){return React.createElement('main',{style:{fontFamily:'Arial,sans-serif',maxWidth:640,margin:'80px auto',padding:24,color:'#15374e'}},React.createElement('h1',null,'Academic Weapon reminders'),React.createElement('p',null,'Connect and verify your email from Academic Weapon → Setup & help → Email notifications.'),React.createElement('p',null,'Saved reminders can run while your laptop is closed. New course changes still require a successful sync.'));}

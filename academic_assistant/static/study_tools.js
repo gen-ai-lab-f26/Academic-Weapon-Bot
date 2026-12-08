@@ -33,9 +33,10 @@
       list.forEach(a => picker.append(new Option(a, a)));
       box.value = "Prep me for the assignment ";
     } else box.value = t.text;
+    window.awDraftText=box.value;window.awAssignmentTitle="";
     box.focus(); box.setSelectionRange(box.value.length, box.value.length);
   }
-  picker.onchange = () => { if (picker.value) { box.value = "Prep me for the assignment “" + picker.value + "”."; box.focus(); } };
+  picker.onchange = () => { if (picker.value) { box.value = "Prep me for the assignment “" + picker.value + "”."; window.awDraftText=box.value;window.awAssignmentTitle=picker.value;box.focus(); } };
   window.awToolReset = mode => {
     const t = tools.find(x => x.mode === mode);
     buttons.forEach(([x, b]) => b.classList.toggle("active", !!t && x === t));
