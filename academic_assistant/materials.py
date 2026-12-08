@@ -1,5 +1,6 @@
 """Private, course-scoped text library and conversations. No network calls."""
 import hashlib
+import difflib
 import json
 import os
 import re
@@ -91,9 +92,20 @@ def add_material(course, title, text, kind='lecture', origin='manual', external_
             raise ValueError('Choose a class first')
         previous=db['materials'].get(key,{})
         if previous.get('category_override'):kind=previous['kind']
+        changes=list(previous.get('changes',[]))
+        version=hashlib.sha256(text.encode()).hexdigest()
+        if previous.get('version') and previous['version']!=version:
+            removed=[];added=[]
+            for line in difflib.unified_diff(previous['text'].splitlines(),text.splitlines(),n=0):
+                if line.startswith('-') and not line.startswith('---'):removed.append(line[1:])
+                elif line.startswith('+') and not line.startswith('+++'):added.append(line[1:])
+            changes.append(dict(saved_at=stamp(),previous_saved_at=previous.get('saved_at'),
+                previous_version=previous['version'],version=version,
+                before='\n'.join(removed)[:1200],after='\n'.join(added)[:1200],
+                coverage='Changed lines, capped at 1,200 characters per side. Review the original; no dates were automatically resolved.'))
         db['materials'][key] = dict(id=key, course_id=course, title=title, text=text, kind=kind,
             origin=origin, modified_at=modified_at, saved_at=stamp(), source_url=source_url,
-            active=True, coverage=coverage, source_context=source_context, category_override=previous.get('category_override',False), version=hashlib.sha256(text.encode()).hexdigest())
+            active=True, coverage=coverage, source_context=source_context, category_override=previous.get('category_override',False), version=version, changes=changes[-5:])
         _save(db)
     return db['materials'][key]
 

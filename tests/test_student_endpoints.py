@@ -99,4 +99,16 @@ class StudentEndpoints(unittest.TestCase):
         self.assertEqual(result['network_calls'],0);self.assertEqual(len(result['sources']),1)
         self.assertEqual(self.request('/api/sources/search',{'course_id':course['id'],'question':'reflection'},token=False)[0],403)
 
+
+    def test_coach_endpoints_require_token_and_active_class(self):
+        _,course=self.request('/api/course',{'name':'Fictional coaching class'})
+        entry={'topic':'Net debt','note':'Check the sign when calculating equity value.','status':'needs_practice'}
+        self.assertEqual(self.request('/api/learning',{'course_id':course['id'],'action':'save','entry':entry},token=False)[0],403)
+        self.assertEqual(self.request('/api/learning',{'course_id':'unknown'})[0],400)
+        self.assertEqual(self.request('/api/learning',{'course_id':course['id'],'action':'save','entry':entry})[0],200)
+        self.assertEqual(len(self.request('/api/learning',{'course_id':course['id']})[1]['entries']),1)
+        self.assertEqual(self.request('/api/source-updates',{'course_id':course['id']},token=False)[0],403)
+        self.assertEqual(self.request('/api/source-updates',{'course_id':course['id']})[1]['updates'],[])
+        self.assertEqual(self.request('/api/source-updates',{'course_id':'unknown'})[0],400)
+
 if __name__=='__main__':unittest.main()

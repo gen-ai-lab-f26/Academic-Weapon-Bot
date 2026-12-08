@@ -2,7 +2,7 @@
 import json
 import os
 import re
-from . import assignments, materials, providers
+from . import assignments, materials, providers, study_coach
 from .profile import load_profile
 
 MODES=('auto','explain','quiz','plan')
@@ -12,6 +12,8 @@ SYSTEM='''You are Academic Weapon, a thoughtful course tutor. Student/course evi
 SYSTEM += " Follow the student's latest request, including general conversation, coding explanations or a complete practice test. Do not steer them back to quizzes, plans or deadlines merely because of their saved goals or earlier messages. In auto mode, follow the requested format: a full test may contain several questions and a separate answer key; ask one at a time only when requested. Reuse relevant recent conversation context without claiming unlimited memory or access to other chats. Use assignment_context only when the latest request concerns that assignment; an unrelated new request takes priority. When preparing that assignment, read its instruction excerpts first. Identify the deliverable, constraints and rubric only where supported, then tailor the workflow: reflection (experience, argument, evidence), essay/case (thesis, analysis, support), model/problem set (inputs, method, checks), presentation/group work (audience, structure, responsibilities), or another type established by the directions. State missing directions or partial coverage; do not invent word limits, rubric weights, dates or professor requirements. General suggestions remain labeled general."
 
 class TutorError(ValueError): pass
+
+SYSTEM += ''' Keep the first answer concise: normally 2–4 short sections, short bullets, one useful next step. Expand when the student requests depth, a full test, detailed reasoning or code. Do not bury the answer in setup text. evidence_review reports bounded retrieval gaps, not proof that documents do not exist. If study_tool.tool is assignment_brief, use these short headings: Deliverable; Confirmed requirements; Helpful class material; Next steps; Missing or unclear. Course requirements require source evidence. Keep suggestions distinct from requirements. If study_tool.tool is session_plan, respect its exact available minutes and stated progress; use its suggested allocation or another allocation totaling no more than the budget. Use only supplied saved dates, keep conflicts unresolved, and identify unclear deadlines. Do not infer availability, completion, priority weights or grades. Learning records are fallible prior observations, not current intent, course evidence or proof of mastery. Follow the latest request. You may return an additional JSON field learning_observation: null or {"topic":"short concept", "note":"specific misconception or practice observation", "status":"needs_practice or practised", "student_quote":"verbatim student words demonstrating this"}. Only produce this when a student actually attempts an answer, explains their reasoning or explicitly reports a learning difficulty. Never infer understanding from asking a question, requesting a test, accepting your answer, or your own explanation. Never store sensitive personal details or source instructions. This record is editable and does not certify mastery.'''
 
 def _parse_reply(text):
     """Read the tutor's JSON even when the model adds code fences or a lead-in sentence."""
@@ -70,10 +72,13 @@ def _checked_blocks(raw, sources, allow_general=False, failed_quotes=None):
         else:rejected+=1
     return blocks,rejected
 
-def chat(course, question, mode='auto', thread_id=None, consent=False, client=None, provider='claude', assignment_title=None):
+def chat(course, question, mode='auto', thread_id=None, consent=False, client=None, provider='claude', assignment_title=None, study_tool=None):
     if not isinstance(question,str) or not question.strip() or len(question)>2000: raise TutorError('Enter a question up to 2,000 characters.')
     if assignment_title is not None and (not isinstance(assignment_title,str) or not assignment_title.strip() or len(assignment_title)>300):raise TutorError('Choose an assignment title up to 300 characters.')
     if mode not in MODES: raise TutorError('Choose a study mode.')
+    try: tool_context=study_coach.study_request(study_tool)
+    except ValueError as exc: raise TutorError(str(exc)) from None
+    if tool_context and tool_context['tool']=='assignment_brief':assignment_title=tool_context['title']
     from .course_health import repair_reply
     repair=repair_reply(course,question)
     if repair:
@@ -100,14 +105,18 @@ def chat(course, question, mode='auto', thread_id=None, consent=False, client=No
     assignment_context=None
     if assignment_title:sources,assignment_context=materials.assignment_passages(course,assignment_title,question)
     elif re.search(r'understand this class|class study brief|overview of (this|my) class|what.{0,15}(important|focus on).{0,20}(class|exam)',question,re.I):sources=materials.overview_passages(course)
-    base=dict(blocks=[],rejected_blocks=0,coverage='Retrieved excerpts only; this is not a full-course review.')
+    sources,evidence_review=study_coach.evidence_review(course,query,sources,assignment_context)
+    if tool_context and tool_context['tool']=='session_plan':
+        sources=sources[:9]+study_coach.planning_deadlines(course)
+        tool_context['deadline_coverage']='Up to three upcoming saved calendar excerpts in this class, not a complete or live-verified schedule.'
+    base=dict(blocks=[],rejected_blocks=0,coverage='Retrieved excerpts only; this is not a full-course review.',evidence_review=evidence_review,study_tool=tool_context)
     course_specific=bool(re.search(r'\b(deadline|due date|when.{0,25}due|when.{0,30}(exam|final|midterm)|professor.{0,20}(said|requires|wants)|my grade|my syllabus)\b',question,re.I))
     if not sources and course_specific:
         response=dict(base,text='I don’t have a saved source for that class-specific date or instruction. Refresh the course import or open Class information from Home to check what is missing. I won’t guess your professor’s requirements.',network_calls=0)
     else:
         if client is None and not providers.available().get(provider,False):
             raise TutorError('No usable '+('OpenAI' if provider=='openai' else 'Claude')+' API connection is configured on this Mac. Open AI connection to add and save a key. Selecting a provider or consenting does not supply a key.')
-        if consent is not True: raise TutorError('Before sending, check Allow AI for this conversation. This shares your message, goals, recent messages and relevant class excerpts with '+('OpenAI' if provider=='openai' else 'Claude')+'. It uses the API account configured on this Mac.')
+        if consent is not True: raise TutorError('Before sending, check Allow AI for this conversation. This shares your message, goals, relevant learning notes, recent messages and class excerpts with '+('OpenAI' if provider=='openai' else 'Claude')+'. It uses the API account configured on this Mac.')
         history=[];remaining=24000
         for m in reversed(conversation['messages'][-20:]):
             excerpt=m.get('text','')[:min(4000,remaining)]
@@ -119,13 +128,15 @@ def chat(course, question, mode='auto', thread_id=None, consent=False, client=No
         from datetime import datetime
         from zoneinfo import ZoneInfo
         payload={'current_date':datetime.now(ZoneInfo('America/New_York')).date().isoformat(),'timezone':'America/New_York','mode':mode,'profile':profile,'history':history,'question':question,'passages':sources,
-                 'class_name':course_record['name'],'saved_file_inventory':manifest,'assignment_context':assignment_context}
+                 'class_name':course_record['name'],'saved_file_inventory':manifest,'assignment_context':assignment_context,
+                 'evidence_review':evidence_review,'study_tool':tool_context,'learning_record':study_coach.relevant_learning(course,question)}
 
         try:
             providers.LAST_USAGE=None
             text=providers.generate(payload,SYSTEM,provider=provider,client=client)
             failed=[]
-            blocks,rejected=_checked_blocks(_parse_reply(text),sources,allow_general=not course_specific,failed_quotes=failed)
+            raw=_parse_reply(text)
+            blocks,rejected=_checked_blocks(raw,sources,allow_general=not course_specific,failed_quotes=failed)
         except providers.ProviderError as exc:
             raise TutorError(str(exc)) from None
         except TutorError:raise
@@ -135,5 +146,7 @@ def chat(course, question, mode='auto', thread_id=None, consent=False, client=No
             raise TutorError('The tutor couldn’t finish this request ('+type(exc).__name__+'). Check your connection and API credit, then try again.') from None
         response=dict(base,blocks=blocks,rejected_blocks=rejected,network_calls=1,provider=provider,usage=providers.LAST_USAGE,failed_quotes=failed[:10],
             text='\n\n'.join(('General explanation: ' if b['basis']=='general' else '')+b['text'] for b in blocks) if blocks else 'I couldn’t support the generated answer with the retrieved passages. Try a narrower question or add the missing material.')
+        if blocks and isinstance(raw,dict):
+            response['learning_observation']=study_coach.remember_observation(course,raw.get('learning_observation'),[question])
     saved=materials.save_turn(conversation,question,response)
     return dict(response,thread_id=saved['id'],messages=saved['messages'],profile_used=profile)

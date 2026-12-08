@@ -188,3 +188,7 @@ body .connection-hero .hand-touch-glow{animation:none!important;opacity:.2;scale
 .illustrated-class .cover-topline,.illustrated-class .course-cover h3{position:relative;z-index:1}
 
 .illustrated-class[data-art] .cover-sculpture{z-index:0;filter:none!important;perspective:none}
+
+/* Quiet, expandable coaching tools using the existing glass palette. */
+.study-tools{margin:1rem 0;padding:.8rem 1rem;border:1px solid #aacde22b;border-radius:20px;background:#b5d8e507}
+.study-tools>summary{font-size:1.05rem;cursor:pointer}.coach-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}.coach-actions button{font-size:1rem;padding:.6rem 1rem;background:#b9d8e50c}.study-tools form{display:grid;gap:.6rem;margin:1rem 0;max-width:650px}.study-tools form[hidden]{display:none}.study-tools label{font-size:1rem}.study-tools input,.study-tools textarea,.study-tools select{width:100%;box-sizing:border-box;font:inherit}.coach-note{padding:.8rem 0;border-bottom:1px solid #b7d6e32a}.coach-note p{margin:.4rem 0}.coach-note button{margin-right:1rem}#coach-update-list p{white-space:pre-wrap;overflow-wrap:anywhere}#coach-plan-fields{display:grid;gap:.6rem}#coach-plan-fields[hidden]{display:none}

@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from .profile import USES, GOALS, STYLES, data_directory, load_profile, save_profile, load_secrets
 from .workflow import TOOLS, plan_request, verify_deadline
 from .assignments import analyze_assignments, _BODY_LIMIT as _ASSIGN_LIMIT
-from . import calendar_feed, materials, tutor, drive_sync, onboarding, providers, google_connection, course_import, course_health
+from . import calendar_feed, materials, tutor, drive_sync, onboarding, providers, google_connection, course_import, course_health, study_coach
 _ICS_LIMIT = 3_200_000
 
 STATIC = Path(__file__).parent / "static"
@@ -250,10 +250,14 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_data(200, materials.thread(value.get("id"),value.get("course_id")))
             elif path == "/api/sources/search":
                 self.send_data(200,materials.source_search(value.get("course_id"),value.get("question")))
+            elif path == "/api/learning":
+                self.send_data(200,study_coach.learning_record(value.get('course_id'),value.get('action','read'),value.get('entry'),key=value.get('id')))
+            elif path == "/api/source-updates":
+                self.send_data(200,{'updates':study_coach.source_updates(value.get('course_id'))})
             elif path == "/api/chat":
                 try:
                     load_secrets()
-                    result=tutor.chat(value.get("course_id"),value.get("question"),value.get("mode","auto"),value.get("thread_id"),value.get("consent"),provider=value.get("provider","claude"),assignment_title=value.get("assignment_title"))
+                    result=tutor.chat(value.get("course_id"),value.get("question"),value.get("mode","auto"),value.get("thread_id"),value.get("consent"),provider=value.get("provider","claude"),assignment_title=value.get("assignment_title"),study_tool=value.get('study_tool'))
                     self.send_data(200,result)
                 except tutor.TutorError as exc:
                     self.send_data(400,{"error":str(exc)})

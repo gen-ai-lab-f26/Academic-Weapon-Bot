@@ -24,7 +24,9 @@ class NYUFeedbackTests(unittest.TestCase):
   response=json.dumps({'blocks':[{'text':'Use sorted(values) to return a sorted list.','basis':'general','evidence':[]}]})
   with patch.object(tutor.providers,'generate',return_value=response) as generate,patch.object(materials,'retrieve',return_value=[]) as retrieve:
    result=tutor.chat(self.course,'How do I sort a Python list?',thread_id=thread['id'],consent=True,client=object())
-  self.assertEqual(retrieve.call_args.args[1],'How do I sort a Python list?')
+  self.assertEqual(retrieve.call_args_list[0].args[1],'How do I sort a Python list?')
+  self.assertLessEqual(retrieve.call_count,2)
+  self.assertTrue(all('leadership' not in call.args[1].lower() for call in retrieve.call_args_list))
   payload=generate.call_args.args[0];self.assertEqual(payload['mode'],'auto');self.assertEqual(len(payload['history']),2)
   self.assertIn('sorted(values)',result['text']);self.assertIn('General explanation:',result['text'])
  def test_assignment_context_is_supplied_to_model(self):

@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const src=fs.readFileSync('academic_assistant/static/app.js','utf8');
+const nodes=new Map();const $=id=>{if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',hidden:true,focus(){},reset(){},replaceChildren(){},append(){}});return nodes.get(id);};
+let calls=0;const ctx={$,coachTool:'',activeAssignment:'Leadership reflection',pendingStudyTool:null,currentClass:'a',api:async()=>{calls++;return {entries:[]};},el:()=>({append(){}}),document:{createElement(){return {append(){}};}}};
+vm.createContext(ctx);vm.runInContext(src.slice(src.indexOf('function closeCoachPanels('),src.indexOf('function allocateCourseVisuals(')),ctx);
+$('coach-brief').onclick();assert.equal($('coach-focus').value,'Leadership reflection');assert.equal($('coach-plan-fields').hidden,true);
+$('coach-tool-form').onsubmit({preventDefault(){}});assert.equal(calls,0,'drafting never sends private data or spends API credit');assert.equal(ctx.pendingStudyTool.value.tool,'assignment_brief');assert.match($('chat-question').value,/Separate confirmed/);
+$('coach-plan').onclick();$('coach-minutes').value='45';$('coach-progress').value='started';$('coach-focus').value='LBO model';$('coach-tool-form').onsubmit({preventDefault(){}});assert.equal(ctx.pendingStudyTool.value.minutes,45);assert.equal(calls,0);
+assert.match(src,/sentCourse!==currentClass\|\|sentRequest!==conversationRequest/,'late chat responses cannot replace a different active class');
+assert.match(src,/pendingStudyTool\?\.question===\$\("chat-question"\)\.value/,'editing the drafted request must not force an old tool');
+console.log('Study-tool drafting, explicit send, time inputs and stale-response guards passed.');
